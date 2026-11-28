@@ -1,7 +1,10 @@
-# 每日低延迟节点订阅 (Daily Low-Latency Nodes)
+# 每日低延迟节点订阅 (Daily Low-Latency Nodes) — v2
 # 每天北京时间 08:00 自动运行一次, 也可手动触发。
-# 流程: 抓取公开免费节点 -> 测延迟 -> 取前 100 个 -> 生成 Base64 订阅
+# 流程: 抓取公开免费节点 -> TCP 预筛 -> sing-box 端到端实测
+#      -> 取前 100 个真正能代理的 -> 生成 Base64 订阅
 #      -> 邮件发到 chen168@live.com, 并把订阅文件提交回本仓库。
+# v2 改动: v1 只测 TCP 通断, Cloudflare 前置节点全“通过”但没一个能用;
+#         v2 用 sing-box 真正经节点抓取, 拿到 HTTP 响应才算有效。
 name: Daily Low-Latency Nodes
 
 on:
@@ -25,7 +28,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch nodes, test latency, send email
+      - name: Install sing-box
+        run: |
+          SB_VERSION="1.14.6"
+          curl -sL -o /tmp/sb.tar.gz "https://github.com/SagerNet/sing-box/releases/download/v${SB_VERSION}/sing-box-${SB_VERSION}-linux-amd64.tar.gz"
+          mkdir -p /tmp/sb && tar xzf /tmp/sb.tar.gz -C /tmp/sb
+          echo "/tmp/sb/sing-box-${SB_VERSION}-linux-amd64" >> $GITHUB_PATH
+          sing-box version
+
+      - name: Fetch nodes, test via sing-box, send email
         env:
           QQ_SMTP_CODE: ${{ secrets.QQ_SMTP_CODE }}
           SMTP_USER: 858931168@qq.com
