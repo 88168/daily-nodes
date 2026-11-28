@@ -1,57 +1,80 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-每日低延迟节点订阅抓取 + Base64 + QQ 邮箱发送
-================================================
+每日低延迟节点订阅抓取 + 真实代理实测 + Base64 + QQ 邮箱发送  (v2)
+====================================================================
+v2 相对 v1 的关键改动:
+  v1 只测 TCP 连接是否通, 结果是 Cloudflare 前置的 vmess 节点
+  (add 是 104.16/172.67 等 Cloudflare IP, 端口 443) 全部“通过”,
+  因为 Cloudflare 边缘永远接受 TCP, 但背后的 Worker/UUID 早已失效,
+  所以发出的 100 个节点没有一个能真正代理。
+  v2 改为用 sing-box 做端到端实测: 把每个候选节点配成 sing-box
+  的 outbound, 真正经它去抓 https://www.google.com/generate_204,
+  拿到 HTTP 响应才算有效, 并按实测耗时排序取前 100 个。
+  TCP 测速只保留为廉价预筛 (筛掉服务器根本不通的)。
+
 流程:
   1. 从多个公开免费节点订阅源抓取节点链接
-     (vmess / vless / trojan / ss / ssr / hysteria2 / tuic)
+     (vmess / vless / trojan / ss / hysteria2 / tuic;
+      ssr / hysteria v1 sing-box 不支持, 跳过)
   2. 去重 (按链接全文, 再按 host:port)
-  3. 并发 TCP 测延迟, 过滤不通 / 超时的节点
-  4. 按延迟从低到高取前 TARGET_COUNT 个
+  3. TCP 预筛 (快速去掉服务器不通的)
+  4. sing-box 端到端实测 (分批, 够 100 个有效即停)
   5. 生成两个文件:
        nodes.txt          明文节点列表 (每行一个链接, 仅供查看)
        subscription.txt   Base64 订阅文件 (可直接粘贴到 QX/Clash 等客户端做订阅)
   6. 用 QQ 邮箱 SMTP 把 Base64 订阅文件作为附件发到指定邮箱
 
-运行方式 (GitHub Actions 见 .github/workflows/daily-nodes.yml):
-  本地测试(不发邮件):
+依赖:
+  sing-box 可执行文件 (GitHub Actions 工作流里自动安装)。
+  若本机找不到 sing-box, 脚本会回退到 v1 的纯 TCP 排序
+  并在邮件里明确标注“未验证”。
+
+运行方式:
+  本地测试(不发邮件, 需 sing-box 在 PATH):
       DRY_RUN=1 python3 fetch_nodes.py
   本地真实发送:
       QQ_SMTP_CODE=你的QQ邮箱授权码 python3 fetch_nodes.py
 
 环境变量:
   QQ_SMTP_CODE   QQ 邮箱 SMTP 授权码 (必填, 不是 QQ 密码; QQ邮箱设置里生成)
-                 GitHub Actions 里放在 Secrets 中
   SMTP_USER      发件邮箱, 默认 858931168@qq.com
   SMTP_TO        收件邮箱, 默认 chen168@live.com
   TARGET_COUNT   要保留的节点数, 默认 100
-  MAX_LATENCY_MS 延迟上限(毫秒), 超过则丢弃, 默认 3000
+  MAX_LATENCY_MS TCP 预筛延迟上限(毫秒), 默认 3000
   CONNECT_TIMEOUT 单个节点 TCP 连接超时(秒), 默认 3.0
-  MAX_WORKERS    并发测速线程数, 默认 200
+  SING_BOX       sing-box 可执行文件路径, 默认自动找
+  TEST_URL       代理实测用的目标 URL, 默认 https://www.google.com/generate_204
+  PROXY_TIMEOUT  单个节点代理实测超时(秒), 默认 6.0
+  PROXY_WORKERS  并发实测进程数, 默认 30
+  MAX_PROXY_CANDIDATES 最多实测多少个候选节点, 默认 1000
+  PROXY_BATCH_SIZE 每批实测多少个, 默认 200
   DRY_RUN        设为 1 时只生成文件、不发邮件 (用于测试)
 
 注意:
-  - 延迟是在运行本脚本的机器上测的 TCP 连接延迟 (GitHub Actions
-    的服务器在境外), 主要作用是筛掉死节点和明显慢的节点;
-    具体到你手机上的快慢还受当地网络影响, 排名仅供参考。
-  - 免费公开节点质量参差, 每天都会变, 建议每天更新订阅。
+  - 延迟是在运行本脚本的机器上测的 (GitHub Actions 的服务器在境外),
+    主要作用是筛掉死节点; 具体到你手机上的快慢还受当地网络影响,
+    排名仅供参考。免费公开节点质量参差、每天会变, 建议每天更新订阅。
 """
 import base64
 import concurrent.futures
 import json
 import os
 import re
+import shutil
 import smtplib
 import socket
+import subprocess
 import sys
+import tempfile
+import threading
 import time
 from datetime import datetime, timezone, timedelta
 from email import encoders
 from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urlparse, parse_qs
 from urllib.request import Request, urlopen
 
 # ---------------------------------------------------------------- 配置
@@ -77,17 +100,42 @@ QQ_SMTP_CODE = os.environ.get("QQ_SMTP_CODE", "")
 TARGET_COUNT = int(os.environ.get("TARGET_COUNT", "100"))
 MAX_LATENCY_MS = int(os.environ.get("MAX_LATENCY_MS", "3000"))
 CONNECT_TIMEOUT = float(os.environ.get("CONNECT_TIMEOUT", "3"))
-MAX_WORKERS = int(os.environ.get("MAX_WORKERS", "200"))
 DRY_RUN = os.environ.get("DRY_RUN", "") == "1"
+
+TEST_URL = os.environ.get("TEST_URL", "https://www.google.com/generate_204")
+PROXY_TIMEOUT = float(os.environ.get("PROXY_TIMEOUT", "6"))
+PROXY_WORKERS = int(os.environ.get("PROXY_WORKERS", "30"))
+MAX_PROXY_CANDIDATES = int(os.environ.get("MAX_PROXY_CANDIDATES", "1000"))
+PROXY_BATCH_SIZE = int(os.environ.get("PROXY_BATCH_SIZE", "200"))
 
 OUT_PLAIN = "nodes.txt"
 OUT_B64 = "subscription.txt"
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
+# sing-box 支持实测的协议 (ssr / hysteria v1 不支持, 跳过)
+TESTABLE = {"vmess", "vless", "trojan", "ss", "shadowsocks", "hysteria2", "tuic"}
+
 
 def log(msg):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+# ---------------------------------------------------------------- 找 sing-box
+def find_singbox():
+    env = os.environ.get("SING_BOX", "")
+    if env and os.path.isfile(env) and os.access(env, os.X_OK):
+        return env
+    for cand in ("./sing-box", "./sing-box/sing-box"):
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    found = shutil.which("sing-box")
+    if found:
+        return found
+    return None
+
+
+SING_BOX = find_singbox()
 
 
 # ---------------------------------------------------------------- 抓取与解析
@@ -115,19 +163,15 @@ def decode_maybe_b64(data: bytes) -> str:
 def fetch_all_sources():
     """返回去重后的节点链接列表。"""
     all_links = []
-    per_source = {}
     for name, url in SOURCES:
         try:
             status, raw = fetch_url(url)
             text = decode_maybe_b64(raw)
             links = PROTO_RE.findall(text)
-            per_source[name] = len(links)
             all_links.extend(links)
             log(f"源 {name}: HTTP {status}, {len(links)} 个节点")
         except Exception as e:
-            per_source[name] = 0
             log(f"源 {name}: 抓取失败 ({type(e).__name__}: {e}), 跳过")
-    # 按全文去重 (保持首次出现顺序)
     seen = set()
     uniq = []
     for l in all_links:
@@ -135,10 +179,10 @@ def fetch_all_sources():
             seen.add(l)
             uniq.append(l)
     log(f"合计 {len(all_links)} 个, 去重后 {len(uniq)} 个")
-    return uniq, per_source
+    return uniq
 
 
-# ---------------------------------------------------------------- 解析 host:port
+# ---------------------------------------------------------------- 解析 host:port (TCP 预筛用)
 def b64_json_decode(s):
     pad = (-len(s)) % 4
     raw = base64.urlsafe_b64decode(s + "=" * pad)
@@ -166,15 +210,11 @@ def parse_host_port(link):
             return None
         if link.startswith("ss://"):
             return parse_ss(link)
-        # vless / trojan / hysteria2 / tuic / hysteria: 标准 URL 形式
         body = link.split("#", 1)[0]
         name = unquote(link.split("#", 1)[1]) if "#" in link else ""
-        # 去掉 scheme://
         rest = body.split("://", 1)[1]
-        # 去掉 userinfo@
         if "@" in rest:
             rest = rest.rsplit("@", 1)[1]
-        # 去掉 path/query
         rest = re.split(r"[/?]", rest, 1)[0]
         host, port = split_host_port(rest)
         if host and port:
@@ -189,14 +229,12 @@ def parse_ss(link):
     name = unquote(link.split("#", 1)[1]) if "#" in link else ""
     main = body.split("#", 1)[0].strip()
     try:
-        # 形式1: ss://base64(method:password@host:port)
         if "@" not in main:
             dec = base64.urlsafe_b64decode(main + "=" * ((-len(main)) % 4)).decode(
                 "utf-8", errors="ignore"
             )
             main = dec
         else:
-            # 形式2: ss://base64(method:password)@host:port
             user_b64, _, hostport = main.rpartition("@")
             try:
                 dec = base64.urlsafe_b64decode(
@@ -237,11 +275,16 @@ def split_host_port(s):
             return h, int(p)
         except ValueError:
             return None, None
-    # 裸 IPv6 无端口, 无法测速
+    if s.count(":") > 1:
+        # 无括号 IPv6, 如 2001:db8::1:22000 -> host=2001:db8::1, port=22000
+        h, _, p = s.rpartition(":")
+        if p.isdigit() and h:
+            return h, int(p)
+        return None, None
     return None, None
 
 
-# ---------------------------------------------------------------- 测延迟
+# ---------------------------------------------------------------- TCP 预筛
 def tcp_latency(host, port, timeout=CONNECT_TIMEOUT):
     """TCP 连接延迟 (毫秒)。失败返回 None。"""
     try:
@@ -252,9 +295,9 @@ def tcp_latency(host, port, timeout=CONNECT_TIMEOUT):
         return None
 
 
-def test_all(parsed):
-    """parsed: [(link, host, port, name)]。返回 [(latency_ms, link, host, port, name)]。"""
-    # 先按 host:port 去重 (多个订阅源常含同一服务器)
+def tcp_prefilter(parsed):
+    """parsed: [(link, host, port, name)]。
+    返回按 TCP 延迟排好序的 [(tcp_ms, link, host, port, name)]。"""
     seen_hp = set()
     uniq = []
     for item in parsed:
@@ -265,7 +308,7 @@ def test_all(parsed):
         uniq.append(item)
     log(f"按 host:port 去重后待测 {len(uniq)} 个")
     results = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=200) as ex:
         futs = {
             ex.submit(tcp_latency, host, port): (link, host, port, name)
             for link, host, port, name in uniq
@@ -276,47 +319,386 @@ def test_all(parsed):
             if ms is not None and ms <= MAX_LATENCY_MS:
                 results.append((ms, link, host, port, name))
     results.sort(key=lambda x: x[0])
-    log(f"测速完成: {len(results)} 个可达且延迟 ≤{MAX_LATENCY_MS}ms")
+    log(f"TCP 预筛完成: {len(results)} 个可达且延迟 ≤{MAX_LATENCY_MS}ms")
     return results
 
 
+# ---------------------------------------------------------------- 节点 -> sing-box outbound
+def _tls_block(server_name, insecure=True, alpn=None, fp=None, reality=None):
+    tls = {"enabled": True, "server_name": server_name, "insecure": insecure}
+    if alpn:
+        tls["alpn"] = [a.strip() for a in alpn.split(",") if a.strip()]
+    if fp:
+        tls["utls"] = {"enabled": True, "fingerprint": fp}
+    if reality:
+        tls["reality"] = reality
+    return tls
+
+
+def _transport_block(net, type_, host, path, service_name=None):
+    """net: ws/grpc/h2/tcp/kcp ; type_: none/http 等。返回 transport dict 或 None。"""
+    net = (net or "").lower()
+    type_ = (type_ or "").lower()
+    if net == "ws":
+        t = {"type": "ws", "path": path or "/"}
+        if host:
+            t["headers"] = {"Host": host}
+        return t
+    if net == "grpc":
+        return {"type": "grpc", "service_name": service_name or path or ""}
+    if net == "h2" or (net == "tcp" and type_ == "http"):
+        t = {"type": "http", "path": path or "/"}
+        if host:
+            t["host"] = [host]
+        return t
+    return None
+
+
+def _split_params(link):
+    """返回 (scheme, user, password, host, port, query_dict, name)。
+    手动解析 authority, 兼容无括号 IPv6 (urlparse 会抛 ValueError)。"""
+    scheme = link.split("://", 1)[0].lower()
+    rest = link.split("://", 1)[1]
+    name = ""
+    if "#" in rest:
+        rest, frag = rest.split("#", 1)
+        name = unquote(frag)
+    q = {}
+    if "?" in rest:
+        rest, query = rest.split("?", 1)
+        q = {k: v[0] for k, v in parse_qs(query).items()}
+    if "/" in rest:
+        rest = rest.split("/", 1)[0]
+    if "@" in rest:
+        userinfo, hostport = rest.rsplit("@", 1)
+    else:
+        userinfo, hostport = "", rest
+    if ":" in userinfo:
+        user, pw = userinfo.split(":", 1)
+        user, pw = unquote(user), unquote(pw)
+    else:
+        user, pw = unquote(userinfo), ""
+    host, port = split_host_port(hostport)
+    return scheme, user, pw, host, port or 0, q, name
+
+
+def node_to_outbound(link):
+    """节点链接 -> sing-box outbound dict。无法转换返回 None。"""
+    try:
+        scheme = link.split("://", 1)[0].lower()
+        if scheme == "vmess":
+            d = b64_json_decode(link[8:].split("#")[0].strip())
+            server = (d.get("add") or "").strip()
+            port = int(d.get("port") or 0)
+            if not server or not port:
+                return None
+            ob = {
+                "type": "vmess", "tag": "node",
+                "server": server, "server_port": port,
+                "uuid": str(d.get("id") or ""),
+                "alter_id": int(d.get("aid") or 0),
+                "security": str(d.get("scy") or "auto"),
+            }
+            tr = _transport_block(d.get("net"), d.get("type"), d.get("host"),
+                                  d.get("path"))
+            if tr:
+                ob["transport"] = tr
+            if str(d.get("tls") or "").lower() == "tls":
+                sni = d.get("sni") or d.get("host") or server
+                ob["tls"] = _tls_block(sni, alpn=d.get("alpn"), fp=d.get("fp"))
+            return ob
+
+        if scheme == "vless":
+            _, user, _pw, host, port, q, _name = _split_params(link)
+            if not host or not port or not user:
+                return None
+            ob = {"type": "vless", "tag": "node",
+                  "server": host, "server_port": port, "uuid": user}
+            if q.get("flow"):
+                ob["flow"] = q["flow"]
+            tr = _transport_block(q.get("type"), q.get("headerType"),
+                                  q.get("host"), q.get("path"),
+                                  q.get("serviceName"))
+            if tr:
+                ob["transport"] = tr
+            sec = (q.get("security") or "").lower()
+            sni = q.get("sni") or q.get("host") or host
+            if sec == "tls":
+                ob["tls"] = _tls_block(sni, alpn=q.get("alpn"), fp=q.get("fp"))
+            elif sec == "reality":
+                reality = {"enabled": True}
+                if q.get("pbk"):
+                    reality["public_key"] = q["pbk"]
+                if q.get("sid"):
+                    reality["short_id"] = q["sid"]
+                ob["tls"] = _tls_block(sni, fp=q.get("fp"), reality=reality)
+            return ob
+
+        if scheme == "trojan":
+            _, user, _pw, host, port, q, _name = _split_params(link)
+            if not host or not port or not user:
+                return None
+            ob = {"type": "trojan", "tag": "node",
+                  "server": host, "server_port": port, "password": user}
+            tr = _transport_block(q.get("type"), q.get("headerType"),
+                                  q.get("host"), q.get("path"),
+                                  q.get("serviceName"))
+            if tr:
+                ob["transport"] = tr
+            sni = q.get("sni") or q.get("host") or host
+            ob["tls"] = _tls_block(sni, alpn=q.get("alpn"), fp=q.get("fp"))
+            return ob
+
+        if scheme in ("ss", "shadowsocks"):
+            hp = parse_host_port(link)
+            if not hp:
+                return None
+            host, port, _name = hp
+            body = link[5:].split("#", 1)[0].strip()
+            method, password = "", ""
+            try:
+                if "@" not in body:
+                    dec = base64.urlsafe_b64decode(
+                        body + "=" * ((-len(body)) % 4)
+                    ).decode("utf-8", errors="ignore")
+                    body = dec
+                else:
+                    ub64, _, _hp2 = body.rpartition("@")
+                    try:
+                        dec = base64.urlsafe_b64decode(
+                            ub64 + "=" * ((-len(ub64)) % 4)
+                        ).decode("utf-8", errors="ignore")
+                        if "@" not in dec:
+                            body = dec + "@" + _hp2
+                        else:
+                            body = dec
+                    except Exception:
+                        pass
+                userinfo = body.rsplit("@", 1)[0] if "@" in body else body
+                if ":" in userinfo:
+                    method, password = userinfo.split(":", 1)
+                    method = unquote(method)
+                    password = unquote(password)
+            except Exception:
+                pass
+            if not method or not password:
+                return None
+            ob = {"type": "shadowsocks", "tag": "node",
+                  "server": host, "server_port": port,
+                  "method": method, "password": password}
+            u = urlparse(link)
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            plugin = q.get("plugin", "")
+            if plugin:
+                parts = unquote(plugin).split(";")
+                ob["plugin"] = parts[0]
+                if len(parts) > 1:
+                    ob["plugin_opts"] = ";".join(parts[1:])
+            return ob
+
+        if scheme == "hysteria2":
+            _, user, _pw, host, port, q, _name = _split_params(link)
+            if not host or not port or not user:
+                return None
+            ob = {"type": "hysteria2", "tag": "node",
+                  "server": host, "server_port": port, "password": user}
+            sni = q.get("sni") or host
+            ob["tls"] = _tls_block(sni)
+            obfs_pw = q.get("obfs-password") or ""
+            if obfs_pw:
+                ob["obfs"] = {"type": "salamander", "password": obfs_pw}
+            return ob
+
+        if scheme == "tuic":
+            _, user, pw, host, port, q, _name = _split_params(link)
+            if not host or not port or not user:
+                return None
+            ob = {"type": "tuic", "tag": "node",
+                  "server": host, "server_port": port,
+                  "uuid": user, "password": pw or ""}
+            sni = q.get("sni") or host
+            ob["tls"] = _tls_block(sni)
+            return ob
+
+        return None  # ssr / hysteria v1 等不支持
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- sing-box 端到端实测
+_port_lock = threading.Lock()
+_next_port = [18200]
+
+
+def _alloc_port():
+    with _port_lock:
+        p = _next_port[0]
+        _next_port[0] += 1
+        if _next_port[0] > 18999:
+            _next_port[0] = 18200
+        return p
+
+
+def test_one_node(link, timeout=PROXY_TIMEOUT):
+    """经 sing-box 用该节点抓 TEST_URL。
+    返回 (是否有效, 实测耗时毫秒或 None)。"""
+    ob = node_to_outbound(link)
+    if ob is None:
+        return False, None
+    port = _alloc_port()
+    cfg = {
+        "log": {"level": "error"},
+        "inbounds": [
+            {"type": "mixed", "tag": "mixed-in",
+             "listen": "127.0.0.1", "listen_port": port}
+        ],
+        "outbounds": [ob, {"type": "direct", "tag": "direct"}],
+        "route": {"final": "node"},
+    }
+    tmpdir = tempfile.mkdtemp(prefix="sbtest_")
+    cfg_path = os.path.join(tmpdir, "config.json")
+    try:
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        proc = subprocess.Popen(
+            [SING_BOX, "run", "-c", cfg_path],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        try:
+            # 等 sing-box 起监听 (最多 2 秒)
+            deadline = time.monotonic() + 2.0
+            up = False
+            while time.monotonic() < deadline:
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=0.2):
+                        up = True
+                        break
+                except Exception:
+                    time.sleep(0.05)
+            if not up:
+                return False, None
+            t0 = time.monotonic()
+            curl = subprocess.run(
+                ["curl", "-s", "-o", "/dev/null",
+                 "-w", "%{http_code}",
+                 "--max-time", str(timeout),
+                 "-x", f"socks5h://127.0.0.1:{port}",
+                 TEST_URL],
+                capture_output=True, timeout=timeout + 5,
+            )
+            elapsed = (time.monotonic() - t0) * 1000.0
+            code = (curl.stdout or b"").decode(errors="ignore").strip()
+            ok = curl.returncode == 0 and code.startswith("2")
+            return ok, (elapsed if ok else None)
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=3)
+            except Exception:
+                proc.kill()
+    except Exception:
+        return False, None
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def proxy_test(candidates):
+    """candidates: 按 TCP 延迟排好序的 [(tcp_ms, link, host, port, name)]。
+    分批实测, 够 TARGET_COUNT 个有效即停。
+    返回 [(实测耗时毫秒, link)] (按耗时升序)。"""
+    if SING_BOX is None:
+        log("未找到 sing-box, 跳过代理实测 (回退到纯 TCP 排序)")
+        return None
+    log(f"sing-box: {SING_BOX}, 开始端到端实测 (目标 {TARGET_COUNT} 个有效)")
+    testable = []
+    skipped = 0
+    for item in candidates:
+        if item[1].split("://", 1)[0].lower() in TESTABLE:
+            testable.append(item)
+        else:
+            skipped += 1
+    if skipped:
+        log(f"跳过 sing-box 不支持的协议 (ssr/hysteria v1 等): {skipped} 个")
+    testable = testable[:MAX_PROXY_CANDIDATES]
+    log(f"待实测 {len(testable)} 个候选节点 (每批 {PROXY_BATCH_SIZE} 个)")
+    passing = []
+    tested = 0
+    for start in range(0, len(testable), PROXY_BATCH_SIZE):
+        if len(passing) >= TARGET_COUNT:
+            break
+        batch = testable[start:start + PROXY_BATCH_SIZE]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=PROXY_WORKERS) as ex:
+            futs = {ex.submit(test_one_node, item[1]): item for item in batch}
+            for fut in concurrent.futures.as_completed(futs):
+                tested += 1
+                item = futs[fut]
+                try:
+                    ok, ms = fut.result()
+                except Exception:
+                    ok, ms = False, None
+                if ok:
+                    passing.append((ms, item[1]))
+        passing.sort(key=lambda x: x[0])
+        if passing:
+            log(f"已测 {tested} 个, 有效 {len(passing)} 个 "
+                f"(最快 {passing[0][0]:.0f}ms, 最慢 {passing[-1][0]:.0f}ms)")
+        else:
+            log(f"已测 {tested} 个, 有效 0 个")
+    passing.sort(key=lambda x: x[0])
+    log(f"代理实测完成: 共测 {tested} 个, 有效 {len(passing)} 个")
+    return passing
+
+
 # ---------------------------------------------------------------- 输出文件
-def build_outputs(results):
-    top = results[:TARGET_COUNT]
-    lines = [r[1] for r in top]
+def build_outputs(passing, verified=True):
+    """passing: [(耗时毫秒, link)]。返回 (top, plain, b64)。"""
+    top = passing[:TARGET_COUNT]
+    lines = [link for _ms, link in top]
     plain = "\n".join(lines) + "\n"
     with open(OUT_PLAIN, "w", encoding="utf-8") as f:
         f.write(plain)
     b64 = base64.b64encode(plain.encode("utf-8")).decode("ascii")
     with open(OUT_B64, "w", encoding="utf-8") as f:
         f.write(b64)
-    log(f"已生成 {OUT_PLAIN} ({len(lines)} 条) 与 {OUT_B64} (Base64, {len(b64)} 字符)")
+    log(f"已生成 {OUT_PLAIN} ({len(lines)} 条) 与 {OUT_B64} "
+        f"(Base64, {len(b64)} 字符) {'[已实测有效]' if verified else '[仅 TCP, 未验证]'}")
     return top, plain, b64
 
 
 # ---------------------------------------------------------------- 发邮件
-def send_email(top, date_str):
+def send_email(top, date_str, verified=True):
     if not QQ_SMTP_CODE:
         log("未设置 QQ_SMTP_CODE, 跳过发邮件 (GitHub Secrets 里加 QQ_SMTP_CODE)")
         return False
-    lat = [r[0] for r in top]
+    lat = [ms for ms, _ in top]
     msg = MIMEMultipart()
     msg["From"] = SMTP_USER
     msg["To"] = SMTP_TO
-    msg["Subject"] = f"每日低延迟节点订阅 {date_str} ({len(top)}个)"
+    tag = "" if verified else "【未验证】"
+    msg["Subject"] = f"{tag}每日低延迟节点订阅 {date_str} ({len(top)}个)"
     top_lines = []
-    for i, (ms, link, host, port, name) in enumerate(top[:10], 1):
-        label = name.strip() or host
-        top_lines.append(f"{i}. {label} ({host}:{port}) — {ms:.0f}ms")
+    for i, (ms, link) in enumerate(top[:10], 1):
+        hp = parse_host_port(link)
+        label = (hp[2].strip() if hp and hp[2].strip() else
+                 (hp[0] if hp else link[:40]))
+        hostport = f"{hp[0]}:{hp[1]}" if hp else ""
+        top_lines.append(f"{i}. {label} ({hostport}) — {ms:.0f}ms")
+    if verified:
+        note = ("附件节点均已通过 sing-box 端到端实测 (经节点抓取成功), "
+                "非仅 TCP 通。\n")
+    else:
+        note = ("注意: 本次实测未找到有效节点 (或 sing-box 未安装), "
+                "附件仅按 TCP 排序, 可能无法使用, 请检查 Actions 日志。\n")
     body = (
         f"日期: {date_str}\n"
-        f"节点数: {len(top)} 个 (按延迟从低到高)\n"
-        f"延迟范围: {lat[0]:.0f}ms ~ {lat[-1]:.0f}ms\n\n"
+        f"节点数: {len(top)} 个 (按实测耗时从低到高)\n"
+        f"耗时范围: {lat[0]:.0f}ms ~ {lat[-1]:.0f}ms\n\n"
         f"最快的 10 个:\n" + "\n".join(top_lines) + "\n\n"
+        + note + "\n"
         "附件说明:\n"
         "  subscription.txt — Base64 订阅文件, 直接导入 QX / Clash / Shadowrocket 等客户端\n"
         "  nodes.txt — 明文节点列表, 供查看核对\n\n"
-        "注意: 延迟是在 GitHub 服务器上测的 TCP 连接延迟, 用于筛掉死节点;\n"
+        "注意: 耗时是在 GitHub 服务器上测的, 用于筛掉死节点;\n"
         "手机上的实际快慢还受当地网络影响, 排名仅供参考。免费节点每天会变, 建议每天更新订阅。"
     )
     msg.attach(MIMEText(body, "plain", "utf-8"))
@@ -339,7 +721,11 @@ def main():
     bj = timezone(timedelta(hours=8))
     date_str = datetime.now(bj).strftime("%Y-%m-%d")
     log(f"开始抓取节点, 日期 {date_str}, 目标 {TARGET_COUNT} 个")
-    links, per_source = fetch_all_sources()
+    if SING_BOX:
+        log(f"sing-box: {SING_BOX}")
+    else:
+        log("警告: 未找到 sing-box, 将回退到纯 TCP 排序 (节点可能无法使用)")
+    links = fetch_all_sources()
     if not links:
         log("所有订阅源都失败, 退出")
         return 2
@@ -352,18 +738,31 @@ def main():
     if not parsed:
         log("没有可测速的节点, 退出")
         return 2
-    results = test_all(parsed)
-    if not results:
-        log("没有节点通过延迟测试, 退出")
+    tcp_ranked = tcp_prefilter(parsed)
+    if not tcp_ranked:
+        log("没有节点通过 TCP 预筛, 退出")
         return 2
-    top, plain, b64 = build_outputs(results)
+
+    verified = True
+    passing = proxy_test(tcp_ranked)
+    if passing is None:
+        # sing-box 不可用: 回退到 TCP 排序
+        verified = False
+        passing = [(ms, link) for ms, link, _h, _p, _n in tcp_ranked]
+    elif len(passing) == 0:
+        # 实测 0 个有效: 回退到 TCP 排序, 但明确标注未验证
+        log("警告: 代理实测 0 个有效, 回退到 TCP 排序 (附件可能无法使用)")
+        verified = False
+        passing = [(ms, link) for ms, link, _h, _p, _n in tcp_ranked]
+
+    top, plain, b64 = build_outputs(passing, verified=verified)
     if DRY_RUN:
         log("DRY_RUN=1, 不发邮件")
     else:
-        send_email(top, date_str)
-    # 打印摘要供 Actions 日志查看
-    lat = [r[0] for r in top]
-    log(f"完成: 取前 {len(top)} 个, 延迟 {lat[0]:.0f}~{lat[-1]:.0f}ms")
+        send_email(top, date_str, verified=verified)
+    lat = [ms for ms, _ in top]
+    log(f"完成: 取前 {len(top)} 个, 耗时 {lat[0]:.0f}~{lat[-1]:.0f}ms "
+        f"{'[已实测有效]' if verified else '[仅 TCP, 未验证]'}")
     return 0
 
 
