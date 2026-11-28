@@ -47,7 +47,7 @@ v2 相对 v1 的关键改动:
   TEST_URL       代理实测用的目标 URL, 默认 https://www.google.com/generate_204
   PROXY_TIMEOUT  单个节点代理实测超时(秒), 默认 6.0
   PROXY_WORKERS  并发实测进程数, 默认 30
-  MAX_PROXY_CANDIDATES 最多实测多少个候选节点, 默认 1000
+  MAX_PROXY_CANDIDATES 最多实测多少个候选节点, 默认 2500
   PROXY_BATCH_SIZE 每批实测多少个, 默认 200
   DRY_RUN        设为 1 时只生成文件、不发邮件 (用于测试)
 
@@ -105,7 +105,7 @@ DRY_RUN = os.environ.get("DRY_RUN", "") == "1"
 TEST_URL = os.environ.get("TEST_URL", "https://www.google.com/generate_204")
 PROXY_TIMEOUT = float(os.environ.get("PROXY_TIMEOUT", "6"))
 PROXY_WORKERS = int(os.environ.get("PROXY_WORKERS", "30"))
-MAX_PROXY_CANDIDATES = int(os.environ.get("MAX_PROXY_CANDIDATES", "1000"))
+MAX_PROXY_CANDIDATES = int(os.environ.get("MAX_PROXY_CANDIDATES", "2500"))
 PROXY_BATCH_SIZE = int(os.environ.get("PROXY_BATCH_SIZE", "200"))
 
 OUT_PLAIN = "nodes.txt"
