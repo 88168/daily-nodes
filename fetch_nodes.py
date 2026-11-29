@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-每日低延迟节点订阅抓取 + 真实代理实测 + Base64 + QQ 邮箱发送  (v4.1)
+每日低延迟节点订阅抓取 + 真实代理实测 + Base64 + QQ 邮箱发送  (v5)
 ====================================================================
 v2 相对 v1 的关键改动:
   v1 只测 TCP 连接是否通, 结果是 Cloudflare 前置的 vmess 节点
@@ -20,6 +20,16 @@ v2 相对 v1 的关键改动:
       并按下载耗时排序 (越快越靠前)。
   (b) 名字里含 v2nodes 的节点直接跳过 (用户实测基本全死, 占 100 个里的 23 个)。
       关键词可用环境变量 BLOCKED_NAME_KEYWORDS 改, 逗号分隔。
+  v5 相对 v4.1 的关键改动 (2026-11-29 用户反馈: 100 个里只有 1 个真正能用):
+  诊断当前订阅: 100 个里 94 个在美国/英国 (US 41 + GB 38 + CA 8 + FR 6),
+  亚太 (香港/日本/新加坡/台湾/韩国) 0 个。节点从 GitHub 测着快 (GitHub 在美国),
+  但从国内用全被墙/绕路, 所以只有 1 个能用。根因不是源不好, 是排序只看
+  GitHub 测速、没看地区。
+  (a) 地区优先: 从节点名字解析地区 (旗帜/国家代码/中文名), 亚太节点
+      (HK/JP/SG/TW/KR/MO/MY/TH/VN/ID/PH/IN) 优先测试、优先入选, 排序按
+      (地区层级, 下载耗时) 而非只按耗时。亚太不够时再补其他地区。
+  (b) 测试地址加入 Telegram (api.telegram.org): 节点须能连 Telegram +
+      Gemini + Grok + ChatGPT 四个服务才算有效。
   v4.1 相对 v4 的小改动 (2026-11-29 用户说明常用 AI: Gemini 最多, Grok 其次,
   ChatGPT 偶尔): AI 测试地址加入 Grok (xAI api.x.ai/v1/models)。
   v4 相对 v3 的关键改动 (2026-11-29 用户要求: 再加一层 AI 可达性):
@@ -69,7 +79,7 @@ v2 相对 v1 的关键改动:
   SPEED_TIMEOUT  下载测速超时(秒), 默认 15
   MIN_SPEED_KBPS 下载测速最低速度(KB/s), 默认 100; 设为 0 跳过下载测速 (只测 204)
   BLOCKED_NAME_KEYWORDS 名字屏蔽关键词(逗号分隔), 默认 v2nodes
-  AI_TEST_URLS   AI 可达性测试地址(逗号分隔), 默认 Gemini API + OpenAI API; 设为空跳过 AI 测试
+  AI_TEST_URLS   服务可达性测试地址(逗号分隔), 默认 Telegram + Gemini API + Grok API + OpenAI API; 设为空跳过该测试
   AI_TIMEOUT     单个 AI 地址测试超时(秒), 默认 6
   DRY_RUN        设为 1 时只生成文件、不发邮件 (用于测试)
 
@@ -139,7 +149,7 @@ BLOCKED_NAME_KEYWORDS = [k.strip().lower() for k in os.environ.get("BLOCKED_NAME
 # v4: AI 可达性测试 (逗号分隔; 无 key 时返回 4xx 即算通; 设为空则跳过 AI 测试)
 AI_TEST_URLS = [u.strip() for u in os.environ.get(
     "AI_TEST_URLS",
-    "https://generativelanguage.googleapis.com/v1beta/models,https://api.x.ai/v1/models,https://api.openai.com/v1/models",
+    "https://api.telegram.org/,https://generativelanguage.googleapis.com/v1beta/models,https://api.x.ai/v1/models,https://api.openai.com/v1/models",
 ).split(",") if u.strip()]
 AI_TIMEOUT = float(os.environ.get("AI_TIMEOUT", "6"))
 # 响应里出现这些词说明该地区不支持该 AI 服务, 视为被挡
@@ -163,6 +173,29 @@ def name_blocked(name):
     """名字里含屏蔽关键词 (如 v2nodes) 的节点直接跳过。"""
     low = (name or "").lower()
     return any(kw in low for kw in BLOCKED_NAME_KEYWORDS)
+
+
+# v5: 地区分层 —— 亚太节点离中国近、路由好, 从国内用最稳, 优先。
+# 从节点名字解析地区 (旗帜 emoji / 国家代码 / 中文名)。
+ASIA_FLAGS = ("🇭🇰", "🇯🇵", "🇸🇬", "🇹🇼", "🇰🇷", "🇲🇴", "🇲🇾", "🇹🇭", "🇻🇳", "🇮🇩", "🇵🇭", "🇮🇳")
+ASIA_CODES = ("HK", "JP", "SG", "TW", "KR", "MO", "MY", "TH", "VN", "ID", "PH", "IN", "CN")
+ASIA_NAMES = ("香港", "日本", "新加坡", "台湾", "韩国", "澳门", "马来西亚", "泰国", "越南", "印尼", "菲律宾", "印度", "中国")
+
+
+def region_tier(name):
+    """节点名字里的地区 -> 0=亚太(优先), 1=其他。名字无地区信息时按 1 处理。"""
+    nm = name or ""
+    for flag in ASIA_FLAGS:
+        if flag in nm:
+            return 0
+    up = nm.upper()
+    for code in ASIA_CODES:
+        if re.search(rf"(?<![A-Z]){code}(?![A-Z])", up):
+            return 0
+    for cn in ASIA_NAMES:
+        if cn in nm:
+            return 0
+    return 1
 
 
 # ---------------------------------------------------------------- 找 sing-box
@@ -714,7 +747,11 @@ def proxy_test(candidates):
     if skipped:
         log(f"跳过 sing-box 不支持的协议 (ssr/hysteria v1 等): {skipped} 个")
     testable = testable[:MAX_PROXY_CANDIDATES]
-    log(f"待实测 {len(testable)} 个候选节点 (每批 {PROXY_BATCH_SIZE} 个)")
+    # v5: 亚太节点优先测试 (地区层级, 再按 TCP 延迟)。GitHub 在美国,
+    # 只按 TCP 延迟排会让美英节点占满前 100, 亚太节点根本轮不到测。
+    testable.sort(key=lambda it: (region_tier(it[4]), it[0]))
+    n_asia = sum(1 for it in testable if region_tier(it[4]) == 0)
+    log(f"待实测 {len(testable)} 个候选节点 (其中亚太 {n_asia} 个, 每批 {PROXY_BATCH_SIZE} 个)")
     passing = []
     tested = 0
     for start in range(0, len(testable), PROXY_BATCH_SIZE):
@@ -731,16 +768,18 @@ def proxy_test(candidates):
                 except Exception:
                     ok, ms = False, None
                 if ok:
-                    passing.append((ms, item[1]))
-        passing.sort(key=lambda x: x[0])
+                    passing.append((region_tier(item[4]), ms, item[1]))
+        passing.sort(key=lambda x: (x[0], x[1]))
         if passing:
-            log(f"已测 {tested} 个, 有效 {len(passing)} 个 "
-                f"(最快 {passing[0][0]:.0f}ms, 最慢 {passing[-1][0]:.0f}ms)")
+            n_asia_ok = sum(1 for t, _m, _l in passing if t == 0)
+            log(f"已测 {tested} 个, 有效 {len(passing)} 个 (其中亚太 {n_asia_ok} 个) "
+                f"(最快 {passing[0][1]:.0f}ms, 最慢 {passing[-1][1]:.0f}ms)")
         else:
             log(f"已测 {tested} 个, 有效 0 个")
-    passing.sort(key=lambda x: x[0])
-    log(f"代理实测完成: 共测 {tested} 个, 有效 {len(passing)} 个")
-    return passing
+    passing.sort(key=lambda x: (x[0], x[1]))
+    log(f"代理实测完成: 共测 {tested} 个, 有效 {len(passing)} 个 "
+        f"(其中亚太 {sum(1 for t, _m, _l in passing if t == 0)} 个)")
+    return [(ms, link) for _tier, ms, link in passing]
 
 
 # ---------------------------------------------------------------- 输出文件
@@ -779,8 +818,10 @@ def send_email(top, date_str, verified=True):
         top_lines.append(f"{i}. {label} ({hostport}) — {ms:.0f}ms")
     if verified:
         note = ("附件节点均已通过 sing-box 端到端实测: 先抓通 Google 204, "
-                "再经节点下载 1MB 文件测速 (>= 100 KB/s), 最后连通 Gemini / Grok / ChatGPT "
-                "AI 服务 (三步全过才算有效), 非仅 TCP 通。\n")
+                "再经节点下载 1MB 文件测速 (>= 100 KB/s), 最后连通 Telegram + "
+                "Gemini / Grok / ChatGPT (四项全过才算有效), 非仅 TCP 通。\n"
+                "节点按地区优先排序: 亚太 (香港/日本/新加坡/台湾/韩国等) 在前, "
+                "从国内用更稳。\n")
     else:
         note = ("注意: 本次实测未找到有效节点 (或 sing-box 未安装), "
                 "附件仅按 TCP 排序, 可能无法使用, 请检查 Actions 日志。\n")
