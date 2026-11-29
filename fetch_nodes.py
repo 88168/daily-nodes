@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-每日低延迟节点订阅抓取 + 真实代理实测 + Base64 + QQ 邮箱发送  (v3)
+每日低延迟节点订阅抓取 + 真实代理实测 + Base64 + QQ 邮箱发送  (v4.1)
 ====================================================================
 v2 相对 v1 的关键改动:
   v1 只测 TCP 连接是否通, 结果是 Cloudflare 前置的 vmess 节点
@@ -20,6 +20,13 @@ v2 相对 v1 的关键改动:
       并按下载耗时排序 (越快越靠前)。
   (b) 名字里含 v2nodes 的节点直接跳过 (用户实测基本全死, 占 100 个里的 23 个)。
       关键词可用环境变量 BLOCKED_NAME_KEYWORDS 改, 逗号分隔。
+  v4.1 相对 v4 的小改动 (2026-11-29 用户说明常用 AI: Gemini 最多, Grok 其次,
+  ChatGPT 偶尔): AI 测试地址加入 Grok (xAI api.x.ai/v1/models)。
+  v4 相对 v3 的关键改动 (2026-11-29 用户要求: 再加一层 AI 可达性):
+  在 204 + 1MB 下载测速都通过后, 再经同一节点去连 AI 服务
+  (默认 Gemini API + OpenAI API, 无 key 时返回 4xx 即算通;
+  响应里含地区不支持字样则视为被挡)。只有三步全过才算有效,
+  这样出来的节点既能跑数据、又能连 Gemini/ChatGPT 等 AI。
 
 流程:
   1. 从多个公开免费节点订阅源抓取节点链接
@@ -62,6 +69,8 @@ v2 相对 v1 的关键改动:
   SPEED_TIMEOUT  下载测速超时(秒), 默认 15
   MIN_SPEED_KBPS 下载测速最低速度(KB/s), 默认 100; 设为 0 跳过下载测速 (只测 204)
   BLOCKED_NAME_KEYWORDS 名字屏蔽关键词(逗号分隔), 默认 v2nodes
+  AI_TEST_URLS   AI 可达性测试地址(逗号分隔), 默认 Gemini API + OpenAI API; 设为空跳过 AI 测试
+  AI_TIMEOUT     单个 AI 地址测试超时(秒), 默认 6
   DRY_RUN        设为 1 时只生成文件、不发邮件 (用于测试)
 
 注意:
@@ -127,6 +136,15 @@ SPEED_TIMEOUT = float(os.environ.get("SPEED_TIMEOUT", "15"))
 MIN_SPEED_KBPS = float(os.environ.get("MIN_SPEED_KBPS", "100"))
 # v3: 名字含这些关键词的节点直接跳过 (逗号分隔, 不区分大小写)
 BLOCKED_NAME_KEYWORDS = [k.strip().lower() for k in os.environ.get("BLOCKED_NAME_KEYWORDS", "v2nodes").split(",") if k.strip()]
+# v4: AI 可达性测试 (逗号分隔; 无 key 时返回 4xx 即算通; 设为空则跳过 AI 测试)
+AI_TEST_URLS = [u.strip() for u in os.environ.get(
+    "AI_TEST_URLS",
+    "https://generativelanguage.googleapis.com/v1beta/models,https://api.x.ai/v1/models,https://api.openai.com/v1/models",
+).split(",") if u.strip()]
+AI_TIMEOUT = float(os.environ.get("AI_TIMEOUT", "6"))
+# 响应里出现这些词说明该地区不支持该 AI 服务, 视为被挡
+AI_BLOCK_WORDS = ("location is not supported", "not supported for the api",
+                  "unsupported region", "not available in your country")
 
 OUT_PLAIN = "nodes.txt"
 OUT_B64 = "subscription.txt"
@@ -566,9 +584,11 @@ def _alloc_port():
 
 
 def test_one_node(link, timeout=PROXY_TIMEOUT):
-    """经 sing-box 用该节点先抓 TEST_URL (204 连通性), 再下 1MB 测速度。
-    两步都通过才算有效。返回 (是否有效, 下载耗时毫秒或 None)。
-    下载耗时用于排序 (越快越靠前)。MIN_SPEED_KBPS<=0 时跳过下载测速。"""
+    """经 sing-box 用该节点三步实测: 抓 TEST_URL (204 连通性) ->
+    下 1MB 测速度 -> 连 AI 服务 (Gemini/OpenAI) 验可达性。
+    三步都通过才算有效。返回 (是否有效, 下载耗时毫秒或 None)。
+    下载耗时用于排序 (越快越靠前)。MIN_SPEED_KBPS<=0 时跳过下载测速;
+    AI_TEST_URLS 为空时跳过 AI 测试。"""
     ob = node_to_outbound(link)
     if ob is None:
         return False, None
@@ -641,6 +661,28 @@ def test_one_node(link, timeout=PROXY_TIMEOUT):
             speed_kbps = dl_size / (dl_elapsed / 1000.0) / 1024.0
             if speed_kbps < MIN_SPEED_KBPS:
                 return False, None
+            # 第三步 (v4): AI 可达性 —— 须能连上 Gemini / OpenAI。
+            # 无 key 时返回 4xx 即算通 (说明到了 AI 服务, 只是缺 key);
+            # 响应里含地区不支持字样则视为被挡。
+            for ai_url in AI_TEST_URLS:
+                ai = subprocess.run(
+                    ["curl", "-s",
+                     "-w", "\n@@CODE@@%{http_code}",
+                     "--max-time", str(AI_TIMEOUT),
+                     "-x", f"socks5h://127.0.0.1:{port}",
+                     ai_url],
+                    capture_output=True, timeout=AI_TIMEOUT + 5,
+                )
+                out = (ai.stdout or b"").decode(errors="ignore")
+                if ai.returncode != 0 or "@@CODE@@" not in out:
+                    return False, None
+                body, code = out.rsplit("@@CODE@@", 1)
+                code = code.strip()
+                if not (len(code) == 3 and code.isdigit()):
+                    return False, None
+                low = body.lower()
+                if any(w in low for w in AI_BLOCK_WORDS):
+                    return False, None
             return True, dl_elapsed
         finally:
             proc.terminate()
@@ -737,7 +779,8 @@ def send_email(top, date_str, verified=True):
         top_lines.append(f"{i}. {label} ({hostport}) — {ms:.0f}ms")
     if verified:
         note = ("附件节点均已通过 sing-box 端到端实测: 先抓通 Google 204, "
-                "再经节点下载 1MB 文件测速 (>= 100 KB/s 才算有效), 非仅 TCP 通。\n")
+                "再经节点下载 1MB 文件测速 (>= 100 KB/s), 最后连通 Gemini / Grok / ChatGPT "
+                "AI 服务 (三步全过才算有效), 非仅 TCP 通。\n")
     else:
         note = ("注意: 本次实测未找到有效节点 (或 sing-box 未安装), "
                 "附件仅按 TCP 排序, 可能无法使用, 请检查 Actions 日志。\n")
