@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-每日低延迟节点订阅抓取 + 真实代理实测 + Base64 + QQ 邮箱发送  (v2)
+每日低延迟节点订阅抓取 + 真实代理实测 + Base64 + QQ 邮箱发送  (v3)
 ====================================================================
 v2 相对 v1 的关键改动:
   v1 只测 TCP 连接是否通, 结果是 Cloudflare 前置的 vmess 节点
@@ -12,6 +12,14 @@ v2 相对 v1 的关键改动:
   的 outbound, 真正经它去抓 https://www.google.com/generate_204,
   拿到 HTTP 响应才算有效, 并按实测耗时排序取前 100 个。
   TCP 测速只保留为廉价预筛 (筛掉服务器根本不通的)。
+  v3 相对 v2 的关键改动 (2026-11-29 用户反馈: 100 个里只有 4 个真正能用,
+  v2nodes.com 的 23 个基本全死):
+  (a) 只抓一个空 204 响应太容易通过 —— 慢/假节点也能在 6 秒内拿到 204,
+      但实际用 (Telegram/看视频) 根本跑不动。v3 在 204 通过后再经同一节点
+      下一个 1MB 文件 (Cloudflare 测速地址), 要求速度 >= 100 KB/s 才算有效,
+      并按下载耗时排序 (越快越靠前)。
+  (b) 名字里含 v2nodes 的节点直接跳过 (用户实测基本全死, 占 100 个里的 23 个)。
+      关键词可用环境变量 BLOCKED_NAME_KEYWORDS 改, 逗号分隔。
 
 流程:
   1. 从多个公开免费节点订阅源抓取节点链接
@@ -49,6 +57,11 @@ v2 相对 v1 的关键改动:
   PROXY_WORKERS  并发实测进程数, 默认 30
   MAX_PROXY_CANDIDATES 最多实测多少个候选节点, 默认 2500
   PROXY_BATCH_SIZE 每批实测多少个, 默认 200
+  SPEED_URL      下载测速地址, 默认 https://speed.cloudflare.com/__down?bytes=1000000
+  SPEED_BYTES    下载测速字节数, 默认 1000000 (1MB)
+  SPEED_TIMEOUT  下载测速超时(秒), 默认 15
+  MIN_SPEED_KBPS 下载测速最低速度(KB/s), 默认 100; 设为 0 跳过下载测速 (只测 204)
+  BLOCKED_NAME_KEYWORDS 名字屏蔽关键词(逗号分隔), 默认 v2nodes
   DRY_RUN        设为 1 时只生成文件、不发邮件 (用于测试)
 
 注意:
@@ -107,6 +120,13 @@ PROXY_TIMEOUT = float(os.environ.get("PROXY_TIMEOUT", "6"))
 PROXY_WORKERS = int(os.environ.get("PROXY_WORKERS", "30"))
 MAX_PROXY_CANDIDATES = int(os.environ.get("MAX_PROXY_CANDIDATES", "2500"))
 PROXY_BATCH_SIZE = int(os.environ.get("PROXY_BATCH_SIZE", "200"))
+# v3: 下载测速 (204 空响应太容易过, 必须真下 1MB 验速度)
+SPEED_URL = os.environ.get("SPEED_URL", "https://speed.cloudflare.com/__down?bytes=1000000")
+SPEED_BYTES = int(os.environ.get("SPEED_BYTES", "1000000"))
+SPEED_TIMEOUT = float(os.environ.get("SPEED_TIMEOUT", "15"))
+MIN_SPEED_KBPS = float(os.environ.get("MIN_SPEED_KBPS", "100"))
+# v3: 名字含这些关键词的节点直接跳过 (逗号分隔, 不区分大小写)
+BLOCKED_NAME_KEYWORDS = [k.strip().lower() for k in os.environ.get("BLOCKED_NAME_KEYWORDS", "v2nodes").split(",") if k.strip()]
 
 OUT_PLAIN = "nodes.txt"
 OUT_B64 = "subscription.txt"
@@ -119,6 +139,12 @@ TESTABLE = {"vmess", "vless", "trojan", "ss", "shadowsocks", "hysteria2", "tuic"
 
 def log(msg):
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def name_blocked(name):
+    """名字里含屏蔽关键词 (如 v2nodes) 的节点直接跳过。"""
+    low = (name or "").lower()
+    return any(kw in low for kw in BLOCKED_NAME_KEYWORDS)
 
 
 # ---------------------------------------------------------------- 找 sing-box
@@ -540,8 +566,9 @@ def _alloc_port():
 
 
 def test_one_node(link, timeout=PROXY_TIMEOUT):
-    """经 sing-box 用该节点抓 TEST_URL。
-    返回 (是否有效, 实测耗时毫秒或 None)。"""
+    """经 sing-box 用该节点先抓 TEST_URL (204 连通性), 再下 1MB 测速度。
+    两步都通过才算有效。返回 (是否有效, 下载耗时毫秒或 None)。
+    下载耗时用于排序 (越快越靠前)。MIN_SPEED_KBPS<=0 时跳过下载测速。"""
     ob = node_to_outbound(link)
     if ob is None:
         return False, None
@@ -577,6 +604,7 @@ def test_one_node(link, timeout=PROXY_TIMEOUT):
                     time.sleep(0.05)
             if not up:
                 return False, None
+            # 第一步: 204 连通性 (快, 死节点在这里就被筛掉)
             t0 = time.monotonic()
             curl = subprocess.run(
                 ["curl", "-s", "-o", "/dev/null",
@@ -586,10 +614,34 @@ def test_one_node(link, timeout=PROXY_TIMEOUT):
                  TEST_URL],
                 capture_output=True, timeout=timeout + 5,
             )
-            elapsed = (time.monotonic() - t0) * 1000.0
             code = (curl.stdout or b"").decode(errors="ignore").strip()
-            ok = curl.returncode == 0 and code.startswith("2")
-            return ok, (elapsed if ok else None)
+            if curl.returncode != 0 or not code.startswith("2"):
+                return False, None
+            if MIN_SPEED_KBPS <= 0:
+                elapsed = (time.monotonic() - t0) * 1000.0
+                return True, elapsed
+            # 第二步: 下 1MB 测真实速度 (204 空响应太容易过, 慢/假节点也能过)
+            t1 = time.monotonic()
+            dl = subprocess.run(
+                ["curl", "-s", "-o", "/dev/null",
+                 "-w", "%{http_code} %{size_download}",
+                 "--max-time", str(SPEED_TIMEOUT),
+                 "-x", f"socks5h://127.0.0.1:{port}",
+                 SPEED_URL],
+                capture_output=True, timeout=SPEED_TIMEOUT + 5,
+            )
+            dl_elapsed = (time.monotonic() - t1) * 1000.0
+            parts = (dl.stdout or b"").decode(errors="ignore").strip().split()
+            dl_code = parts[0] if parts else ""
+            dl_size = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
+            if dl.returncode != 0 or not dl_code.startswith("2"):
+                return False, None
+            if dl_size < SPEED_BYTES * 0.9:
+                return False, None
+            speed_kbps = dl_size / (dl_elapsed / 1000.0) / 1024.0
+            if speed_kbps < MIN_SPEED_KBPS:
+                return False, None
+            return True, dl_elapsed
         finally:
             proc.terminate()
             try:
@@ -684,8 +736,8 @@ def send_email(top, date_str, verified=True):
         hostport = f"{hp[0]}:{hp[1]}" if hp else ""
         top_lines.append(f"{i}. {label} ({hostport}) — {ms:.0f}ms")
     if verified:
-        note = ("附件节点均已通过 sing-box 端到端实测 (经节点抓取成功), "
-                "非仅 TCP 通。\n")
+        note = ("附件节点均已通过 sing-box 端到端实测: 先抓通 Google 204, "
+                "再经节点下载 1MB 文件测速 (>= 100 KB/s 才算有效), 非仅 TCP 通。\n")
     else:
         note = ("注意: 本次实测未找到有效节点 (或 sing-box 未安装), "
                 "附件仅按 TCP 排序, 可能无法使用, 请检查 Actions 日志。\n")
@@ -735,6 +787,13 @@ def main():
         if hp:
             parsed.append((l, hp[0], hp[1], hp[2]))
     log(f"可解析 host:port 的节点 {len(parsed)} 个 (其余跳过)")
+    if BLOCKED_NAME_KEYWORDS:
+        before = len(parsed)
+        parsed = [p for p in parsed if not name_blocked(p[3])]
+        blocked = before - len(parsed)
+        if blocked:
+            log(f"按名字过滤掉已知不可用来源 {blocked} 个 "
+                f"(关键词: {', '.join(BLOCKED_NAME_KEYWORDS)})")
     if not parsed:
         log("没有可测速的节点, 退出")
         return 2
