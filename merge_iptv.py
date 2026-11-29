@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+合并 IPTV 播放列表：静态 webview.txt + 动态莆田台（官方直连）
+- 莆田台从官方接口 mapi.ptbtv.com/api/v1/channel.php 实时取签名 HLS 地址
+  （约 2 小时 45 分过期，须定时刷新；必须用 UA='node'，浏览器 UA 会被网宿拦截）
+- 静态源是用户 IPTV 仓库里的 webview.txt（TXT 格式：频道名,URL，每行一个）
+- 输出 merged.txt（TXT 格式，与 webview.txt 相同，电视直接用这一个地址）：
+  开头是“莆田台”分组（3 路官方直连），后面是 webview.txt 的全部频道，
+  其中旧的莆田条目（第三方中转 xiaogui、webview:// 网页链接）已去掉，避免重复。
+- 莆田接口失败时不覆盖旧的 merged.txt（旧地址在过期前仍可用），退出 1。
+- 用法：python3 merge_iptv.py [webview.txt 路径或 URL，默认本地 webview.txt，
+  本地没有则抓 https://raw.githubusercontent.com/88168/IPTV/main/webview.txt]
+  [输出文件，默认 merged.txt]
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone, timedelta
+
+CHANNEL_API = "https://mapi.ptbtv.com/api/v1/channel.php"
+CHANNELS = [
+    {"id": 4, "stream": "pttv1", "name": "莆田一套"},
+    {"id": 5, "stream": "pttv2", "name": "莆田二套"},
+    {"id": 6, "stream": "xytv", "name": "仙游电视台"},
+]
+UA = "node"
+TIMEOUT = 15
+MAX_RETRIES = 3
+URL_RE = re.compile(r"^https://live\d\.ptbtv\.com/([a-z0-9]+)/playlist\.m3u8\?_upt=([0-9a-f]{8})(\d{10})$", re.I)
+WEBVIEW_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/webview.txt"
+PUTIAN_GROUP = "莆田台"
+# 旧莆田条目：名字含这些词，或 URL 含这些特征（第三方中转 / 网页链接，均去掉）
+OLD_NAME_KWS = ("莆田", "仙游电视")
+OLD_URL_KWS = ("fujianputian", "ptbtv.com/live/", "xiaogui.yeyuaihao.club")
+
+
+def fetch_api():
+    last_err = None
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            req = urllib.request.Request(
+                CHANNEL_API,
+                headers={"User-Agent": UA, "Accept": "application/json, text/plain, */*"},
+            )
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                if resp.status != 200:
+                    raise RuntimeError("HTTP %s" % resp.status)
+                raw = resp.read()
+                if len(raw) > 512 * 1024:
+                    raise RuntimeError("响应过大")
+                return json.loads(raw.decode("utf-8"))
+        except Exception as e:
+            last_err = e
+            print("[尝试 %d/%d] 取莆田频道表失败: %s" % (attempt, MAX_RETRIES, e), flush=True)
+            if attempt < MAX_RETRIES:
+                time.sleep(5)
+    raise RuntimeError("取莆田频道表失败（已重试 %d 次）: %s" % (MAX_RETRIES, last_err))
+
+
+def pick_url(row, stream):
+    candidates = []
+    if isinstance(row.get("m3u8"), str):
+        candidates.append(row["m3u8"])
+    streams = row.get("channel_stream")
+    if isinstance(streams, list):
+        for s in streams:
+            if isinstance(s, dict):
+                if isinstance(s.get("m3u8"), str):
+                    candidates.append(s["m3u8"])
+                if isinstance(s.get("url"), str):
+                    candidates.append(s["url"])
+    for raw in candidates:
+        m = URL_RE.match((raw or "").strip())
+        if m and m.group(1) == stream:
+            return raw.strip(), int(m.group(3))
+    return None, None
+
+
+def fresh_putian(payload):
+    """返回 [(显示名, 签名地址)]。"""
+    if not isinstance(payload, list):
+        raise RuntimeError("莆田频道表结构不符合预期（不是 JSON 数组）")
+    now = int(time.time())
+    bj = timezone(timedelta(hours=8))
+    out = []
+    for ch in CHANNELS:
+        row = None
+        for item in payload:
+            if isinstance(item, dict) and item.get("id") == ch["id"]:
+                row = item
+                break
+        if row is None:
+            print("[警告] 频道表里没有 id=%s（%s），跳过" % (ch["id"], ch["name"]), flush=True)
+            continue
+        url, exp = pick_url(row, ch["stream"])
+        if not url:
+            print("[警告] %s 没有可用的签名地址，跳过" % ch["name"], flush=True)
+            continue
+        exp_str = datetime.fromtimestamp(exp, tz=bj).strftime("%H:%M")
+        left = (exp - now) // 60
+        prog = ""
+        cp = row.get("cur_program")
+        if isinstance(cp, dict) and cp.get("program"):
+            prog = cp["program"]
+        print("[OK] %s 当前节目：%s，地址过期 %s（剩余约 %d 分钟）" % (ch["name"], prog or "—", exp_str, left), flush=True)
+        out.append((ch["name"], url))
+    if not out:
+        raise RuntimeError("频道表里没有可用的莆田电视直播地址")
+    return out
+
+
+def load_webview(src):
+    """src 是本地路径或 http(s) URL。返回文本。"""
+    if src.startswith("http://") or src.startswith("https://"):
+        req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            if resp.status != 200:
+                raise RuntimeError("取 webview.txt 失败：HTTP %s" % resp.status)
+            return resp.read().decode("utf-8", errors="ignore")
+    with open(src, "r", encoding="utf-8", errors="ignore") as f:
+        return f.read()
+
+
+def is_old_putian(line):
+    """判断一行是不是旧的莆田条目（第三方中转或 webview 网页链接）。"""
+    s = line.strip()
+    if not s or s.startswith("#"):
+        return False
+    # TXT 格式：频道名,URL（名字里可能有逗号，只按第一个逗号分）
+    if "," not in s:
+        return False
+    name, url = s.split(",", 1)
+    name = name.strip()
+    url = url.strip()
+    if any(kw in name for kw in OLD_NAME_KWS):
+        return True
+    if any(kw in url for kw in OLD_URL_KWS):
+        return True
+    return False
+
+
+def main():
+    src = sys.argv[1] if len(sys.argv) > 1 else "webview.txt"
+    out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
+    # 本地没有 webview.txt 时，改抓 IPTV 仓库的 raw 地址
+    if not src.startswith("http") and not os.path.exists(src):
+        print("[提示] 本地没有 %s，改抓 %s" % (src, WEBVIEW_RAW), flush=True)
+        src = WEBVIEW_RAW
+    try:
+        payload = fetch_api()
+        putian = fresh_putian(payload)
+    except Exception as e:
+        print("[失败] %s" % e, flush=True)
+        print("[失败] 保留旧的 %s，不覆盖（旧地址在过期前仍可用）" % out, flush=True)
+        return 1
+    try:
+        text = load_webview(src)
+    except Exception as e:
+        print("[失败] 取 webview.txt 失败：%s" % e, flush=True)
+        return 1
+    kept = []
+    removed = 0
+    for line in text.splitlines():
+        if is_old_putian(line):
+            removed += 1
+            continue
+        kept.append(line.rstrip())
+    # 去掉末尾多余空行
+    while kept and not kept[-1].strip():
+        kept.pop()
+    # 拼接：莆田台分组在最前，后面是原 webview.txt 内容
+    lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
+    for name, url in putian:
+        lines.append("%s,%s" % (name, url))
+    lines.append("")
+    lines.extend(kept)
+    merged = "\n".join(lines) + "\n"
+    print("[OK] 静态源：%d 行；去掉旧莆田条目 %d 条；新加莆田 %d 路（%s）"
+          % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian)), flush=True)
+    if os.path.exists(out):
+        try:
+            with open(out, "r", encoding="utf-8") as f:
+                if f.read() == merged:
+                    print("[OK] 内容无变化，%s 不用更新" % out, flush=True)
+                    return 0
+        except OSError:
+            pass
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(merged)
+    print("[OK] 已写入 %s（共 %d 行）" % (out, len(lines)), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
