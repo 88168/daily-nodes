@@ -1,0 +1,37 @@
+name: Putian IPTV Refresh
+
+# 每 30 分钟刷新一次莆田台直播源（签名地址约 2 小时 45 分过期，30 分钟刷新留足余量）
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:  # 允许在 Actions 页面手动点 Run workflow
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch Putian TV stream URLs
+        run: python3 fetch_putian.py putian.m3u
+
+      - name: Commit updated playlist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add putian.m3u
+          if git diff --cached --quiet; then
+            echo "播放列表未变化，不提交"
+          else
+            git commit -m "刷新莆田台直播源 $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
