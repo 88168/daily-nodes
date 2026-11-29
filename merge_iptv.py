@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-合并 IPTV 播放列表：静态 webview.txt + 动态莆田台（官方直连）
+合并 IPTV 播放列表：静态 live.txt + 动态莆田台（官方直连）
 - 莆田台从官方接口 mapi.ptbtv.com/api/v1/channel.php 实时取签名 HLS 地址
   （约 2 小时 45 分过期，须定时刷新；必须用 UA='node'，浏览器 UA 会被网宿拦截）
-- 静态源是用户 IPTV 仓库里的 webview.txt（TXT 格式：频道名,URL，每行一个）
-- 输出 merged.txt（TXT 格式，与 webview.txt 相同，电视直接用这一个地址）：
-  开头是“莆田台”分组（3 路官方直连），后面是 webview.txt 的全部频道，
-  其中旧的莆田条目（第三方中转 xiaogui、webview:// 网页链接）已去掉，避免重复。
+- 静态源是用户 IPTV 仓库里的 live.txt（TXT 格式：频道名,URL，每行一个）。
+  用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
+  webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
+- 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
+  开头是“莆田台”分组（3 路官方直连），后面是 live.txt 的全部频道，
+  其中旧的莆田条目（第三方中转 xiaogui 等）已去掉，避免重复。
 - 莆田接口失败时不覆盖旧的 merged.txt（旧地址在过期前仍可用），退出 1。
-- 用法：python3 merge_iptv.py [webview.txt 路径或 URL，默认本地 webview.txt，
-  本地没有则抓 https://raw.githubusercontent.com/88168/IPTV/main/webview.txt]
+- 用法：python3 merge_iptv.py [live.txt 路径或 URL，默认本地 live.txt，
+  本地没有则抓 https://raw.githubusercontent.com/88168/IPTV/main/live.txt]
   [输出文件，默认 merged.txt]
 """
 import json
@@ -31,7 +33,7 @@ UA = "node"
 TIMEOUT = 15
 MAX_RETRIES = 3
 URL_RE = re.compile(r"^https://live\d\.ptbtv\.com/([a-z0-9]+)/playlist\.m3u8\?_upt=([0-9a-f]{8})(\d{10})$", re.I)
-WEBVIEW_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/webview.txt"
+LIVE_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/live.txt"
 PUTIAN_GROUP = "莆田台"
 # 旧莆田条目：名字含这些词，或 URL 含这些特征（第三方中转 / 网页链接，均去掉）
 OLD_NAME_KWS = ("莆田", "仙游电视")
@@ -113,13 +115,13 @@ def fresh_putian(payload):
     return out
 
 
-def load_webview(src):
+def load_static(src):
     """src 是本地路径或 http(s) URL。返回文本。"""
     if src.startswith("http://") or src.startswith("https://"):
         req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=30) as resp:
             if resp.status != 200:
-                raise RuntimeError("取 webview.txt 失败：HTTP %s" % resp.status)
+                raise RuntimeError("取静态源失败：HTTP %s" % resp.status)
             return resp.read().decode("utf-8", errors="ignore")
     with open(src, "r", encoding="utf-8", errors="ignore") as f:
         return f.read()
@@ -144,12 +146,12 @@ def is_old_putian(line):
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else "webview.txt"
+    src = sys.argv[1] if len(sys.argv) > 1 else "live.txt"
     out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
-    # 本地没有 webview.txt 时，改抓 IPTV 仓库的 raw 地址
+    # 本地没有 live.txt 时，改抓 IPTV 仓库的 raw 地址
     if not src.startswith("http") and not os.path.exists(src):
-        print("[提示] 本地没有 %s，改抓 %s" % (src, WEBVIEW_RAW), flush=True)
-        src = WEBVIEW_RAW
+        print("[提示] 本地没有 %s，改抓 %s" % (src, LIVE_RAW), flush=True)
+        src = LIVE_RAW
     try:
         payload = fetch_api()
         putian = fresh_putian(payload)
@@ -158,9 +160,9 @@ def main():
         print("[失败] 保留旧的 %s，不覆盖（旧地址在过期前仍可用）" % out, flush=True)
         return 1
     try:
-        text = load_webview(src)
+        text = load_static(src)
     except Exception as e:
-        print("[失败] 取 webview.txt 失败：%s" % e, flush=True)
+        print("[失败] 取 live.txt 失败：%s" % e, flush=True)
         return 1
     kept = []
     removed = 0
@@ -172,7 +174,7 @@ def main():
     # 去掉末尾多余空行
     while kept and not kept[-1].strip():
         kept.pop()
-    # 拼接：莆田台分组在最前，后面是原 webview.txt 内容
+    # 拼接：莆田台分组在最前，后面是原 live.txt 内容
     lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
     for name, url in putian:
         lines.append("%s,%s" % (name, url))
