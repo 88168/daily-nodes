@@ -1,4 +1,4 @@
-name: Merge IPTV (webview + 莆田台)
+name: Merge IPTV (live + 莆田台)
 
 on:
   schedule:
@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 合并 webview.txt + 莆田台
-        run: python3 merge_iptv.py webview.txt merged.txt
+      - name: 合并 live.txt + 莆田台
+        run: python3 merge_iptv.py live.txt merged.txt
 
       - name: 提交 merged.txt
         run: |
