@@ -1,0 +1,37 @@
+name: Merge IPTV (webview + 莆田台)
+
+on:
+  schedule:
+    # 每 30 分钟跑一次（莆田签名地址约 2 小时 45 分过期）
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 合并 webview.txt + 莆田台
+        run: python3 merge_iptv.py webview.txt merged.txt
+
+      - name: 提交 merged.txt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add merged.txt
+          if git diff --cached --quiet; then
+            echo "merged.txt 无变化，不提交"
+          else
+            git commit -m "合并 IPTV：webview + 莆田台 $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
