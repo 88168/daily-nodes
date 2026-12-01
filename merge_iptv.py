@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-合并 IPTV 播放列表：静态 live.txt + 动态莆田台（官方直连）
+合并 IPTV 播放列表：静态 live.txt + 动态莆田台（官方直连）+ 华视界中国组
 - 莆田台从官方接口 mapi.ptbtv.com/api/v1/channel.php 实时取签名 HLS 地址
   （约 2 小时 45 分过期，须定时刷新；必须用 UA='node'，浏览器 UA 会被网宿拦截）
+- 华视界中国组（51 台，CCTV1–17 + 33 个卫视）从 huashijie-china.m3u 读入
+  （huashijie.py --dump 生成，地址是 live_resolve.php 解析地址，稳定不过期；
+  文件不存在时跳过该分组，不影响合并）
 - 静态源是用户 IPTV 仓库里的 live.txt（TXT 格式：频道名,URL，每行一个）。
   用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
 - 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
-  开头是“莆田台”分组（3 路官方直连），后面是 live.txt 的全部频道，
-  其中旧的莆田条目（第三方中转 xiaogui 等）已去掉，避免重复。
+  开头是“莆田台”分组（3 路官方直连），接着是“央视卫视-华视界”分组（51 路），
+  后面是 live.txt 的全部频道，其中旧的莆田条目（第三方中转 xiaogui 等）已去掉，避免重复。
 - 莆田接口失败时不覆盖旧的 merged.txt（旧地址在过期前仍可用），退出 1。
 - 用法：python3 merge_iptv.py [live.txt 路径或 URL，默认本地 live.txt，
   本地没有则抓 https://raw.githubusercontent.com/88168/IPTV/main/live.txt]
@@ -35,6 +38,8 @@ MAX_RETRIES = 3
 URL_RE = re.compile(r"^https://live\d\.ptbtv\.com/([a-z0-9]+)/playlist\.m3u8\?_upt=([0-9a-f]{8})(\d{10})$", re.I)
 LIVE_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/live.txt"
 PUTIAN_GROUP = "莆田台"
+HSJ_FILE = "huashijie-china.m3u"
+HSJ_GROUP = "央视卫视-华视界"
 # 旧莆田条目：名字含这些词，或 URL 含这些特征（第三方中转 / 网页链接，均去掉）
 OLD_NAME_KWS = ("莆田", "仙游电视")
 OLD_URL_KWS = ("fujianputian", "ptbtv.com/live/", "xiaogui.yeyuaihao.club")
@@ -145,6 +150,28 @@ def is_old_putian(line):
     return False
 
 
+def load_huashijie(path):
+    """读华视界 m3u（huashijie.py --dump 生成），返回 [(频道名, 解析地址)]。
+    m3u 格式：#EXTINF:-1 ... ,频道名，下一行是 live_resolve.php 地址。
+    文件不存在时返回 []（不报错，合并继续，只缺华视界分组）。"""
+    if not os.path.exists(path):
+        print("[提示] 没有 %s，跳过华视界分组" % path, flush=True)
+        return []
+    out = []
+    name = None
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        for raw in f:
+            line = raw.strip()
+            if line.startswith("#EXTINF:"):
+                # 逗号后是频道名
+                name = line.rsplit(",", 1)[1].strip() if "," in line else None
+            elif line.startswith("http") and name:
+                out.append((name, line))
+                name = None
+    print("[OK] 华视界：%d 台（%s）" % (len(out), path), flush=True)
+    return out
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else "live.txt"
     out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
@@ -174,11 +201,19 @@ def main():
     # 去掉末尾多余空行
     while kept and not kept[-1].strip():
         kept.pop()
-    # 拼接：莆田台分组在最前，后面是原 live.txt 内容
+    # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
+    hsj = load_huashijie(HSJ_FILE)
+    # 拼接：莆田台 → 华视界 → 原 live.txt 内容
     lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
     for name, url in putian:
         lines.append("%s,%s" % (name, url))
     lines.append("")
+    if hsj:
+        lines.append("%s,#genre#" % HSJ_GROUP)
+        lines.append("")
+        for name, url in hsj:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
     lines.extend(kept)
     merged = "\n".join(lines) + "\n"
     print("[OK] 静态源：%d 行；去掉旧莆田条目 %d 条；新加莆田 %d 路（%s）"
