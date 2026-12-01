@@ -109,6 +109,25 @@ from email.mime.text import MIMEText
 from urllib.parse import unquote, urlparse, parse_qs
 from urllib.request import Request, urlopen
 
+# ================================================================ v6.2 (2026-12-01)
+# v6 跑完 92 个只有 1 个能用，v6.1 对齐 QX 后用户又报 96 个一个也不行，
+# 用户判断“应该是源问题”。拉取当前订阅实测证实：100 个里美国 47 + 地区
+# 未知 45，可辨认的亚太只有 6 个；协议只有 ss/vmess/vless，Hysteria2
+# 一个都没有；25 个节点挤在 19999 这个非标准端口。v6 的“已验证聚合源”
+# 是从它们自己的位置（美/欧/伊朗）验证的，节点是为它们的用户优化的，
+# 不是为中国用户。v6.2 改用亚太分地区源 + 协议优先：
+# (a) Au1rxx 通用版改分地区亚太五地（JP/SG/HK/KR/TW，335 个）；
+# (b) 新增 NodesRadar 分地区五地（533 个，Hysteria2 91 个，新加坡实测）；
+# (c) 新增 NodeHub 中文站（291 个，Hysteria2 65 个）；
+# (d) 新增 freevpnkeys Hysteria2 专线（30 个全是 Hysteria2）；
+# (e) 排序改为（地区，协议，延迟）：Hysteria2/TUIC（UDP 抗封锁）优先，
+# 其次 VLESS/Trojan，最后 VMess/SS。
+# 保留 v6.1 的 Apple 检查与 v6 的 APAC 排序修复。
+# 诚实说明：源改成亚太+Hysteria2 优先后，从国内可用的概率应明显提高，
+# 但 GitHub 美国测仍不能保证国内能用；最终仍以用户手机实测为准。
+# 若 v6.2 仍是个位数可用，说明免费源这条路已到头，应转 Windows 本地测试
+# 或直接用 Oracle Hysteria2 主力 + 付费机场试用节点。
+# ================================================================
 # ================================================================ v6.1 (2026-12-01)
 # v6 跑完 92 个只有 1 个能用，用户指出 QX 测节点用的地址是
 # www.apple.com/generate_204（其 QX 配置 icloud____.conf 第 15 行
@@ -140,8 +159,24 @@ SOURCES = [
     ("0xRadikal/top100", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt"),
     # morpheusadam: 仅收录评分 85+ 的源，每个节点都开过真实 TLS 隧道，2000 个
     ("morpheusadam/best", "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt"),
-    # Au1rxx: 每小时刷新，每个发布节点都在发布前几分钟内经 sing-box 转发过真实 HTTP
-    ("Au1rxx/verified", "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt"),
+    # Au1rxx 分地区亚太订阅 (v6.2): 通用版 1584 个里多为美国节点，
+    # 改用 by-country 子目录的亚太五地（JP/SG/HK/KR/TW），只进亚太节点。
+    ("Au1rxx/JP", "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-JP.txt"),
+    ("Au1rxx/SG", "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-SG.txt"),
+    ("Au1rxx/HK", "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-HK.txt"),
+    ("Au1rxx/KR", "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-KR.txt"),
+    ("Au1rxx/TW", "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-TW.txt"),
+    # NodesRadar (v6.2 新增): 从德国和新加坡两地每 6 小时实测，分地区订阅；
+    # 亚太五地 533 个，Hysteria2 占 91 个（香港 33、台湾 22、韩国 26）。
+    ("NodesRadar/JP", "https://radarhub.top/by-country/japan.txt"),
+    ("NodesRadar/HK", "https://radarhub.top/by-country/hong-kong.txt"),
+    ("NodesRadar/SG", "https://radarhub.top/by-country/singapore.txt"),
+    ("NodesRadar/KR", "https://radarhub.top/by-country/south-korea.txt"),
+    ("NodesRadar/TW", "https://radarhub.top/by-country/taiwan.txt"),
+    # NodeHub (v6.2 新增): 中文站，每 2 小时检测，291 个，Hysteria2 65 个。
+    ("NodeHub/general", "https://crazygeeky.com/sub/base64.txt"),
+    # freevpnkeys Hysteria2 (v6.2 新增): 30 个全是 Hysteria2，含港新节点，端口多为 443。
+    ("freevpnkeys/hysteria2", "https://freevpnkeys.com/sub/protocol/hysteria2"),
     # MetaFetch: 7 源聚合（含 0xRadikal、Pawdroid 等），每日实测
     ("MetaFetch/list", "https://raw.githubusercontent.com/lanzm/MetaFetch/master/list.b64"),
     # free18: 每日刷新，第三方每天核验 3 次（378 个：vless 217 / ss 116 / vmess 25）
@@ -238,6 +273,17 @@ def region_tier(name):
         if cn in nm:
             return 0
     return 1
+
+
+# v6.2: 协议分层 —— Hysteria2/TUIC 走 UDP+QUIC，最难被墙识别，优先；
+# VLESS/Trojan 走 TCP+TLS，次之；VMess/SS 最容易被识别，靠后。
+def proto_tier(link):
+    proto = (link or "").split("://", 1)[0].lower()
+    if proto in ("hysteria2", "tuic", "hysteria"):
+        return 0
+    if proto in ("vless", "trojan"):
+        return 1
+    return 2
 
 
 # ---------------------------------------------------------------- 找 sing-box
@@ -807,7 +853,7 @@ def proxy_test(candidates):
     # v6 修 v5 的排序 bug: 原先先截断再按地区排, 导致亚太节点若在 GitHub
     # 测得 TCP 延迟高, 连前 2500 都进不去, 根本轮不到测。现在先按
     # (地区层级, TCP 延迟) 排好, 再截断, 保证亚太节点优先被测。
-    testable.sort(key=lambda it: (region_tier(it[4]), it[0]))
+    testable.sort(key=lambda it: (region_tier(it[4]), proto_tier(it[1]), it[0]))
     testable = testable[:MAX_PROXY_CANDIDATES]
     n_asia = sum(1 for it in testable if region_tier(it[4]) == 0)
     log(f"待实测 {len(testable)} 个候选节点 (其中亚太 {n_asia} 个, 每批 {PROXY_BATCH_SIZE} 个)")
@@ -827,18 +873,21 @@ def proxy_test(candidates):
                 except Exception:
                     ok, ms = False, None
                 if ok:
-                    passing.append((region_tier(item[4]), ms, item[1]))
-        passing.sort(key=lambda x: (x[0], x[1]))
+                    passing.append((region_tier(item[4]), proto_tier(item[1]), ms, item[1]))
+        passing.sort(key=lambda x: (x[0], x[1], x[2]))
         if passing:
-            n_asia_ok = sum(1 for t, _m, _l in passing if t == 0)
-            log(f"已测 {tested} 个, 有效 {len(passing)} 个 (其中亚太 {n_asia_ok} 个) "
-                f"(最快 {passing[0][1]:.0f}ms, 最慢 {passing[-1][1]:.0f}ms)")
+            n_asia_ok = sum(1 for t, _p, _m, _l in passing if t == 0)
+            n_hy2_ok = sum(1 for _t, p, _m, _l in passing if p == 0)
+            log(f"已测 {tested} 个, 有效 {len(passing)} 个 (其中亚太 {n_asia_ok} 个, "
+                f"Hysteria2/TUIC {n_hy2_ok} 个) "
+                f"(最快 {passing[0][2]:.0f}ms, 最慢 {passing[-1][2]:.0f}ms)")
         else:
             log(f"已测 {tested} 个, 有效 0 个")
-    passing.sort(key=lambda x: (x[0], x[1]))
+    passing.sort(key=lambda x: (x[0], x[1], x[2]))
     log(f"代理实测完成: 共测 {tested} 个, 有效 {len(passing)} 个 "
-        f"(其中亚太 {sum(1 for t, _m, _l in passing if t == 0)} 个)")
-    return [(ms, link) for _tier, ms, link in passing]
+        f"(其中亚太 {sum(1 for t, _p, _m, _l in passing if t == 0)} 个, "
+        f"Hysteria2/TUIC {sum(1 for _t, p, _m, _l in passing if p == 0)} 个)")
+    return [(ms, link) for _tier, _proto, ms, link in passing]
 
 
 # ---------------------------------------------------------------- 输出文件
