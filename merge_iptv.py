@@ -10,14 +10,22 @@
 - 凤凰台（资讯/中文/香港，3 台）从凤凰官方 API
   m.fengshows.com/api/v3/hub/live/auth-url 实时取签名地址（几小时过期，
   每次合并都取新的；海外生成的地址国内能播，不认 IP；取不到时跳过该分组）
+- 福建台（12 台）从静态 live.txt 里“福建移动频道”分组抽出，放到凤凰后面：
+  福建综合、东南卫视、福建公共、福建新闻、福建电视剧、福建旅游、
+  福建经济、福建文体、福建少儿、海峡卫视、福建教育、厦门卫视，
+  地址是福建移动 OTT（ott.fj.chinamobile.com），和 InfinityFree 的
+  福建 PHP 门户（fjxl.php，live.fjtv.net）是同一批台、不同源。
+  InfinityFree 的 PHP 地址不能放进电视播放列表（APTV 过不了
+  InfinityFree 的 JS 验证），所以用静态列表里已有的福建移动 OTT 地址。
 - 静态源是用户 IPTV 仓库里的 live.txt（TXT 格式：频道名,URL，每行一个）。
   用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
 - 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
   开头是“莆田台”分组（3 路官方直连），接着是“央视卫视-华视界”分组（51 路），
-  再接着是“凤凰台”分组（3 路），后面是 live.txt 的全部频道，
-  其中旧的莆田条目（第三方中转 xiaogui 等）和旧凤凰条目（过期签名 / fhx.php）
-  已去掉，避免重复。
+  再接着是“凤凰台”分组（3 路），再接着是“福建台”分组（12 路），
+  后面是 live.txt 的其余频道，其中旧的莆田条目（第三方中转 xiaogui 等）
+  和旧凤凰条目（过期签名 / fhx.php）已去掉，避免重复。
+  福建台的 12 路已从 live.txt 里抽出，不会在后面重复出现。
 - 莆田接口失败时不覆盖旧的 merged.txt（旧地址在过期前仍可用），退出 1。
   凤凰接口失败时只跳过凤凰分组，不影响合并。
 - 用法：python3 merge_iptv.py [live.txt 路径或 URL，默认本地 live.txt，
@@ -53,6 +61,8 @@ PHOENIX_CHANNELS = [
     {"id": "15e02d92-1698-416c-af2f-3e9a872b4d78", "name": "凤凰香港"},
 ]
 PHOENIX_GROUP = "凤凰台"
+FUJIAN_GROUP = "福建台"
+FUJIAN_NAME_KWS = ("福建", "东南卫视", "海峡卫视", "厦门卫视")
 # 旧莆田条目：名字含这些词，或 URL 含这些特征（第三方中转 / 网页链接，均去掉）
 OLD_NAME_KWS = ("莆田", "仙游电视")
 OLD_URL_KWS = ("fujianputian", "ptbtv.com/live/", "xiaogui.yeyuaihao.club")
@@ -183,6 +193,20 @@ def is_old_phoenix(line):
     return False
 
 
+def is_fujian_channel(line):
+    """判断一行是不是福建本地台（频道名含 福建 / 东南卫视 / 海峡卫视 / 厦门卫视）。
+    分组头（,#genre#）不是频道，不算。"""
+    s = line.strip()
+    if not s or s.startswith("#"):
+        return False
+    if "," not in s:
+        return False
+    if ",#genre#" in s:
+        return False
+    name = s.split(",", 1)[0].strip()
+    return any(kw in name for kw in FUJIAN_NAME_KWS)
+
+
 def fresh_phoenix():
     """返回 [(显示名, 签名地址)]。失败返回 []（不报错，合并继续）。"""
     out = []
@@ -273,7 +297,24 @@ def main():
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
     phoenix = fresh_phoenix()
-    # 拼接：莆田台 → 华视界 → 凤凰台 → 原 live.txt 内容
+    # 福建本地台从静态列表里抽出来，单独成组放凤凰后面；其余留在原处
+    # 去重：同名只留最后一条（福建移动频道在后，是官方源；网络频道里
+    # 有一条第三方 IP 的东南卫视会被去掉）
+    fujian_raw = []
+    rest = []
+    for line in kept:
+        if is_fujian_channel(line):
+            fujian_raw.append(line)
+        else:
+            rest.append(line)
+    seen_fj = set()
+    fujian = []
+    for l in reversed(fujian_raw):
+        nm = l.split(",", 1)[0].strip()
+        if nm not in seen_fj:
+            seen_fj.add(nm)
+            fujian.insert(0, l)
+    # 拼接：莆田台 → 华视界 → 凤凰台 → 福建台 → 原 live.txt 其余内容
     lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
     for name, url in putian:
         lines.append("%s,%s" % (name, url))
@@ -290,11 +331,17 @@ def main():
         for name, url in phoenix:
             lines.append("%s,%s" % (name, url))
         lines.append("")
-    lines.extend(kept)
+    if fujian:
+        lines.append("%s,#genre#" % FUJIAN_GROUP)
+        lines.append("")
+        for l in fujian:
+            lines.append(l)
+        lines.append("")
+    lines.extend(rest)
     merged = "\n".join(lines) + "\n"
-    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加莆田 %d 路（%s）；新加凤凰 %d 路（%s）"
+    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加莆田 %d 路（%s）；新加凤凰 %d 路（%s）；福建台 %d 路（抽出）"
           % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),
-             len(phoenix), "、".join(n for n, _ in phoenix) or "无"), flush=True)
+             len(phoenix), "、".join(n for n, _ in phoenix) or "无", len(fujian)), flush=True)
     if os.path.exists(out):
         try:
             with open(out, "r", encoding="utf-8") as f:
