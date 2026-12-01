@@ -109,6 +109,19 @@ from email.mime.text import MIMEText
 from urllib.parse import unquote, urlparse, parse_qs
 from urllib.request import Request, urlopen
 
+# ================================================================ v6.1 (2026-12-01)
+# v6 跑完 92 个只有 1 个能用，用户指出 QX 测节点用的地址是
+# www.apple.com/generate_204（其 QX 配置 icloud____.conf 第 15 行
+# server_check_url=http://www.apple.com/generate_204），而脚本一直用
+# Google generate_204。两者不一致：能通 Google 的节点未必能通 Apple，
+# 进了 QX 会被判不可用。v6.1 在 Google 204 之后加一道 Apple 检查，
+# 节点须同时收到 Google 与 Apple 的响应才算有效。
+# 注意：www.apple.com/generate_204 现在回 301（HTTP）/ 404（HTTPS），不是 204，
+# QX 只测延迟不要求 204，故这里只要求“收到响应”（拿到状态码），不要求 2xx。
+# 诚实说明：这只是测试口径对齐，不能解决 1/92 的根本问题——根本问题是
+# GitHub 在美国测，从国内看很多节点被墙。真正能破局的是在国内（用户电脑）
+# 跑测试，见 v6 README 末尾。
+# ================================================================
 # ================================================================ v6 (2026-12-01)
 # 升级原因：v5 只有 1/100 能用。根因是源的质量，不是测试：
 # 旧源多为未验证的原始聚合（尤其 SSAggregator ~5000 个，多为美英死节点），
@@ -158,6 +171,12 @@ CONNECT_TIMEOUT = float(os.environ.get("CONNECT_TIMEOUT", "3"))
 DRY_RUN = os.environ.get("DRY_RUN", "") == "1"
 
 TEST_URL = os.environ.get("TEST_URL", "https://www.google.com/generate_204")
+# v6.1: QX 对齐 —— 用户的 QX 配置 (icloud____.conf 第 15 行) 用
+# server_check_url=http://www.apple.com/generate_204 测节点。
+# QX 用 HEAD 方法，只要收到任何 HTTP 响应就算通（只测延迟，不要求 204）。
+# 注意 www.apple.com/generate_204 现在回 301（HTTP）/ 404（HTTPS），不是 204，
+# 所以下面的 Apple 检查只要求“收到响应”，不要求 2xx。
+QX_CHECK_URL = os.environ.get("QX_CHECK_URL", "http://www.apple.com/generate_204")
 PROXY_TIMEOUT = float(os.environ.get("PROXY_TIMEOUT", "6"))
 PROXY_WORKERS = int(os.environ.get("PROXY_WORKERS", "30"))
 MAX_PROXY_CANDIDATES = int(os.environ.get("MAX_PROXY_CANDIDATES", "3000"))
@@ -640,9 +659,10 @@ def _alloc_port():
 
 
 def test_one_node(link, timeout=PROXY_TIMEOUT):
-    """经 sing-box 用该节点三步实测: 抓 TEST_URL (204 连通性) ->
-    下 1MB 测速度 -> 连 AI 服务 (Gemini/OpenAI) 验可达性。
-    三步都通过才算有效。返回 (是否有效, 下载耗时毫秒或 None)。
+    """经 sing-box 用该节点实测: 抓 TEST_URL (Google 204 连通性) ->
+    抓 QX_CHECK_URL (Apple generate_204, 对齐用户 QX 的 server_check_url) ->
+    下 1MB 测速度 -> 连 AI 服务 (Telegram/Gemini/Grok/ChatGPT) 验可达性。
+    全部通过才算有效。返回 (是否有效, 下载耗时毫秒或 None)。
     下载耗时用于排序 (越快越靠前)。MIN_SPEED_KBPS<=0 时跳过下载测速;
     AI_TEST_URLS 为空时跳过 AI 测试。"""
     ob = node_to_outbound(link)
@@ -692,6 +712,21 @@ def test_one_node(link, timeout=PROXY_TIMEOUT):
             )
             code = (curl.stdout or b"").decode(errors="ignore").strip()
             if curl.returncode != 0 or not code.startswith("2"):
+                return False, None
+            # v6.1: QX 对齐 —— 再测 Apple generate_204（用户 QX 用的地址）。
+            # QX 只要收到任何 HTTP 响应就算通，故这里只要求拿到状态码，
+            # 不要求 2xx（www.apple.com/generate_204 现在回 301/404，不是 204）。
+            # 通不过 Apple 的节点，进了 QX 也会被判不可用，故直接筛掉。
+            qx = subprocess.run(
+                ["curl", "-s", "-o", "/dev/null",
+                 "-w", "%{http_code}",
+                 "--max-time", str(timeout),
+                 "-x", f"socks5h://127.0.0.1:{port}",
+                 QX_CHECK_URL],
+                capture_output=True, timeout=timeout + 5,
+            )
+            qx_code = (qx.stdout or b"").decode(errors="ignore").strip()
+            if qx.returncode != 0 or not qx_code.isdigit():
                 return False, None
             if MIN_SPEED_KBPS <= 0:
                 elapsed = (time.monotonic() - t0) * 1000.0
@@ -844,6 +879,8 @@ def send_email(top, date_str, verified=True):
         note = ("附件节点均已通过 sing-box 端到端实测: 先抓通 Google 204, "
                 "再经节点下载 1MB 文件测速 (>= 100 KB/s), 最后连通 Telegram + "
                 "Gemini / Grok / ChatGPT (四项全过才算有效), 非仅 TCP 通。\n"
+                "另：已按 QX 对齐，连通性同时测了 Apple generate_204 "
+                "(与用户 QX 的 server_check_url 相同)，通不过 Apple 的节点已筛掉。\n"
                 "节点按地区优先排序: 亚太 (香港/日本/新加坡/台湾/韩国等) 在前, "
                 "从国内用更稳。\n")
     else:
