@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-央视频 Yangshipin 直播源提取（官方匿名接口 bkliveinfo.ysp.cctv.cn）
-- 每次运行实时生成 TEA 签名 cKey，调 bkliveinfo 取各频道 playurl（签名 m3u8，约 4 小时有效）
+央视频 Yangshipin + 莆田台 直播源提取（合并且自动刷新）
+- 央视频：官方匿名接口 bkliveinfo.ysp.cctv.cn，实时生成 TEA 签名 cKey，
+  调接口取各频道 playurl（签名 m3u8，约 4 小时有效），63 个公开台
+- 莆田台：官方接口 mapi.ptbtv.com/api/v1/channel.php（UA=node），
+  三路电视频道（莆田一套/二套/仙游电视台），签名约 2 小时 45 分过期
 - 输出 ysp.txt（TXT 格式：频道名,播放地址）与 ysp.m3u（M3U 格式），供电视订阅
-- 失败保护：任一频道取流失败只记日志跳过；若成功频道 < 20 个，不覆写旧文件，退出 1
+  顺序：莆田台（3）→ 央视（30）→ 卫视（33）
+- 失败保护：央视频成功 < 20 个时不覆写旧文件，退出 1；莆田失败只记日志、不影响央视频
 - 用法：python3 fetch_ysp.py [输出目录，默认当前目录]
 - 依赖：同目录下的 ysp_ckey.py（TEA cKey 生成，build_ysp_url）
-- 频道表来源：akiralereal/iptv extractors/yangshipin/channels.js（63 个公开台）
+- 频道表来源：akiralereal/iptv extractors/yangshipin/channels.js（央视频 63 台）
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -86,10 +91,20 @@ CHANNELS = [
     ('xjws', '新疆卫视', '2019927403', '600152138', 'fhd'),
 ]
 
-MIN_OK = 20  # 成功少于这个数就不覆写旧文件
+# 莆田台：三路电视频道（id 是接口的 channel_id，stream 是 live1.ptbtv.com 上的路径名）
+PUTIAN_API = "https://mapi.ptbtv.com/api/v1/channel.php"
+PUTIAN_CHANNELS = [
+    {"id": 4, "stream": "pttv1", "name": "莆田一套"},
+    {"id": 5, "stream": "pttv2", "name": "莆田二套"},
+    {"id": 6, "stream": "xytv", "name": "仙游电视台"},
+]
+PUTIAN_URL_RE = re.compile(
+    r"^https://live\d\.ptbtv\.com/([a-z0-9]+)/playlist\.m3u8\?_upt=([0-9a-f]{8})(\d{10})$", re.I)
+
+MIN_OK = 20  # 央视频成功少于这个数就不覆写旧文件
 
 
-def fetch_playurl(channel_id, live_pid, defn, timeout=20):
+def fetch_ysp_playurl(channel_id, live_pid, defn, timeout=20):
     url = build_ysp_url(channel_id, live_pid, defn)
     req = urllib.request.Request(url, headers={
         'User-Agent': 'qqlive',
@@ -105,33 +120,101 @@ def fetch_playurl(channel_id, live_pid, defn, timeout=20):
     return playurl
 
 
+def fetch_putian():
+    """取莆田台三路签名地址。失败只返回空列表（不抛错），由调用方记日志。"""
+    req = urllib.request.Request(
+        PUTIAN_API,
+        headers={"User-Agent": "node", "Accept": "application/json, text/plain, */*"},
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        if resp.status != 200:
+            raise RuntimeError("HTTP %s" % resp.status)
+        payload = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(payload, list):
+        raise RuntimeError("频道表结构不符合预期（不是 JSON 数组）")
+    found = []
+    for ch in PUTIAN_CHANNELS:
+        row = None
+        for item in payload:
+            if isinstance(item, dict) and item.get("id") == ch["id"]:
+                row = item
+                break
+        if row is None:
+            print("[警告] 莆田频道表里没有 id=%s（%s），跳过" % (ch["id"], ch["name"]))
+            continue
+        candidates = []
+        if isinstance(row.get("m3u8"), str):
+            candidates.append(row["m3u8"])
+        streams = row.get("channel_stream")
+        if isinstance(streams, list):
+            for s in streams:
+                if isinstance(s, dict):
+                    if isinstance(s.get("m3u8"), str):
+                        candidates.append(s["m3u8"])
+                    if isinstance(s.get("url"), str):
+                        candidates.append(s["url"])
+        url = None
+        for raw in candidates:
+            m = PUTIAN_URL_RE.match((raw or "").strip())
+            if m and m.group(1) == ch["stream"]:
+                url = raw.strip()
+                break
+        if not url:
+            print("[警告] %s 没有可用的签名地址，跳过" % ch["name"])
+            continue
+        found.append((ch["name"], url))
+        print("[OK] %s" % ch["name"])
+    return found
+
+
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else '.'
     os.makedirs(outdir, exist_ok=True)
-    ok = []       # (name, playurl)
-    failed = []   # (name, reason)
+    # --- 央视频 ---
+    ok_y = []      # (name, playurl)
+    failed_y = []  # (name, reason)
     for key, name, cid, pid, defn in CHANNELS:
         try:
-            u = fetch_playurl(cid, pid, defn)
-            ok.append((name, u))
+            u = fetch_ysp_playurl(cid, pid, defn)
+            ok_y.append((name, u))
             print('[OK] %s' % name)
         except Exception as e:
-            failed.append((name, str(e)))
+            failed_y.append((name, str(e)))
             print('[FAIL] %s: %s' % (name, e))
         time.sleep(0.3)
-    print('成功 %d / %d，失败 %d' % (len(ok), len(CHANNELS), len(failed)))
-    if len(ok) < MIN_OK:
-        print('成功数不足 %d，不覆写旧文件' % MIN_OK)
+    print('央视频成功 %d / %d，失败 %d' % (len(ok_y), len(CHANNELS), len(failed_y)))
+    # --- 莆田台（失败不致命，只记日志）---
+    ok_p = []
+    try:
+        ok_p = fetch_putian()
+    except Exception as e:
+        print('[警告] 莆田台取流失败：%s（央视频部分不受影响）' % e)
+    print('莆田台成功 %d / 3' % len(ok_p))
+    # --- 失败保护：央视频成功太少就不覆写旧文件 ---
+    if len(ok_y) < MIN_OK:
+        print('央视频成功数不足 %d，不覆写旧文件' % MIN_OK)
         return 1
-    # TXT 格式（与 merged.txt 同款：频道名,地址），分央视 / 卫视两组
-    cctv_names = set(n for n, _ in ok if n.startswith('CCTV') or n.startswith('CGTN') or n in ('CETV1', '国学频道'))
-    lines = ['央视,#genre#', '']
-    for name, u in ok:
+    cctv_names = set(
+        n for n, _ in ok_y
+        if n.startswith('CCTV') or n.startswith('CGTN') or n in ('CETV1', '国学频道')
+    )
+    # TXT 格式（与 merged.txt 同款：频道名,地址），顺序：莆田台 → 央视 → 卫视
+    lines = []
+    if ok_p:
+        lines.append('莆田台,#genre#')
+        lines.append('')
+        for name, u in ok_p:
+            lines.append('%s,%s' % (name, u))
+        lines.append('')
+    lines.append('央视,#genre#')
+    lines.append('')
+    for name, u in ok_y:
         if name in cctv_names:
             lines.append('%s,%s' % (name, u))
     lines.append('')
-    lines.append('卫视,#genre#', '')
-    for name, u in ok:
+    lines.append('卫视,#genre#')
+    lines.append('')
+    for name, u in ok_y:
         if name not in cctv_names:
             lines.append('%s,%s' % (name, u))
     txt = '\n'.join(lines) + '\n'
@@ -139,12 +222,16 @@ def main():
         f.write(txt)
     # M3U 格式
     m3u = ['#EXTM3U']
-    for name, u in ok:
-        m3u.append('#EXTINF:-1,%s' % name)
+    for name, u in ok_p:
+        m3u.append('#EXTINF:-1 group-title="莆田台",%s' % name)
+        m3u.append(u)
+    for name, u in ok_y:
+        grp = '央视' if name in cctv_names else '卫视'
+        m3u.append('#EXTINF:-1 group-title="%s",%s' % (grp, name))
         m3u.append(u)
     with open(os.path.join(outdir, 'ysp.m3u'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(m3u) + '\n')
-    print('已写 ysp.txt / ysp.m3u（%d 台）' % len(ok))
+    print('已写 ysp.txt / ysp.m3u（央视频 %d 台 + 莆田台 %d 台）' % (len(ok_y), len(ok_p)))
     return 0
 
 
