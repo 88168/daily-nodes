@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-合并 IPTV 播放列表：静态 live.txt + 动态莆田台（官方直连）+ 华视界中国组
+合并 IPTV 播放列表：静态 live.txt + 动态莆田台（官方直连）+ 华视界中国组 + 凤凰台
 - 莆田台从官方接口 mapi.ptbtv.com/api/v1/channel.php 实时取签名 HLS 地址
   （约 2 小时 45 分过期，须定时刷新；必须用 UA='node'，浏览器 UA 会被网宿拦截）
 - 华视界中国组（51 台，CCTV1–17 + 33 个卫视）从 huashijie-china.m3u 读入
   （huashijie.py --dump 生成，地址是 live_resolve.php 解析地址，稳定不过期；
   文件不存在时跳过该分组，不影响合并）
+- 凤凰台（资讯/中文/香港，3 台）从凤凰官方 API
+  m.fengshows.com/api/v3/hub/live/auth-url 实时取签名地址（几小时过期，
+  每次合并都取新的；海外生成的地址国内能播，不认 IP；取不到时跳过该分组）
 - 静态源是用户 IPTV 仓库里的 live.txt（TXT 格式：频道名,URL，每行一个）。
   用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
 - 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
   开头是“莆田台”分组（3 路官方直连），接着是“央视卫视-华视界”分组（51 路），
-  后面是 live.txt 的全部频道，其中旧的莆田条目（第三方中转 xiaogui 等）已去掉，避免重复。
+  再接着是“凤凰台”分组（3 路），后面是 live.txt 的全部频道，
+  其中旧的莆田条目（第三方中转 xiaogui 等）和旧凤凰条目（过期签名 / fhx.php）
+  已去掉，避免重复。
 - 莆田接口失败时不覆盖旧的 merged.txt（旧地址在过期前仍可用），退出 1。
+  凤凰接口失败时只跳过凤凰分组，不影响合并。
 - 用法：python3 merge_iptv.py [live.txt 路径或 URL，默认本地 live.txt，
   本地没有则抓 https://raw.githubusercontent.com/88168/IPTV/main/live.txt]
   [输出文件，默认 merged.txt]
@@ -40,9 +46,19 @@ LIVE_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/live.txt"
 PUTIAN_GROUP = "莆田台"
 HSJ_FILE = "huashijie-china.m3u"
 HSJ_GROUP = "央视卫视-华视界"
+PHOENIX_API = "https://m.fengshows.com/api/v3/hub/live/auth-url?stream_type=hls&live_qa=HD&live_id=%s"
+PHOENIX_CHANNELS = [
+    {"id": "7c96b084-60e1-40a9-89c5-682b994fb680", "name": "凤凰资讯"},
+    {"id": "f7f48462-9b13-485b-8101-7b54716411ec", "name": "凤凰中文"},
+    {"id": "15e02d92-1698-416c-af2f-3e9a872b4d78", "name": "凤凰香港"},
+]
+PHOENIX_GROUP = "凤凰台"
 # 旧莆田条目：名字含这些词，或 URL 含这些特征（第三方中转 / 网页链接，均去掉）
 OLD_NAME_KWS = ("莆田", "仙游电视")
 OLD_URL_KWS = ("fujianputian", "ptbtv.com/live/", "xiaogui.yeyuaihao.club")
+# 旧凤凰条目：静态列表里的旧凤凰地址（过期签名 / fhx.php），去掉后由新鲜凤凰组替代
+OLD_PHOENIX_NAME_KWS = ("凤凰",)
+OLD_PHOENIX_URL_KWS = ("fengshows", "fhx.php")
 
 
 def fetch_api():
@@ -150,6 +166,58 @@ def is_old_putian(line):
     return False
 
 
+def is_old_phoenix(line):
+    """判断一行是不是旧的凤凰条目（过期签名地址 / fhx.php）。"""
+    s = line.strip()
+    if not s or s.startswith("#"):
+        return False
+    if "," not in s:
+        return False
+    name, url = s.split(",", 1)
+    name = name.strip()
+    url = url.strip()
+    if any(kw in name for kw in OLD_PHOENIX_NAME_KWS):
+        return True
+    if any(kw in url for kw in OLD_PHOENIX_URL_KWS):
+        return True
+    return False
+
+
+def fresh_phoenix():
+    """返回 [(显示名, 签名地址)]。失败返回 []（不报错，合并继续）。"""
+    out = []
+    for ch in PHOENIX_CHANNELS:
+        try:
+            req = urllib.request.Request(
+                PHOENIX_API % ch["id"],
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                if resp.status != 200:
+                    raise RuntimeError("HTTP %s" % resp.status)
+                data = json.loads(resp.read().decode("utf-8"))
+            live = None
+            if isinstance(data, dict):
+                d = data.get("data")
+                if isinstance(d, dict):
+                    live = d.get("live_url")
+            if not live:
+                raise RuntimeError("no live_url")
+            # 跟一次 302 拿最终 ilive 地址；失败就用 dispatch 地址
+            final = live
+            try:
+                req2 = urllib.request.Request(live, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req2, timeout=TIMEOUT) as resp2:
+                    final = resp2.geturl()
+            except Exception:
+                pass
+            print("[OK] %s %s" % (ch["name"], final), flush=True)
+            out.append((ch["name"], final))
+        except Exception as e:
+            print("[警告] %s 取流失败：%s，跳过" % (ch["name"], e), flush=True)
+    return out
+
+
 def load_huashijie(path):
     """读华视界 m3u（huashijie.py --dump 生成），返回 [(频道名, 解析地址)]。
     m3u 格式：#EXTINF:-1 ... ,频道名，下一行是 live_resolve.php 地址。
@@ -194,7 +262,7 @@ def main():
     kept = []
     removed = 0
     for line in text.splitlines():
-        if is_old_putian(line):
+        if is_old_putian(line) or is_old_phoenix(line):
             removed += 1
             continue
         kept.append(line.rstrip())
@@ -203,7 +271,9 @@ def main():
         kept.pop()
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
-    # 拼接：莆田台 → 华视界 → 原 live.txt 内容
+    # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
+    phoenix = fresh_phoenix()
+    # 拼接：莆田台 → 华视界 → 凤凰台 → 原 live.txt 内容
     lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
     for name, url in putian:
         lines.append("%s,%s" % (name, url))
@@ -214,10 +284,17 @@ def main():
         for name, url in hsj:
             lines.append("%s,%s" % (name, url))
         lines.append("")
+    if phoenix:
+        lines.append("%s,#genre#" % PHOENIX_GROUP)
+        lines.append("")
+        for name, url in phoenix:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
     lines.extend(kept)
     merged = "\n".join(lines) + "\n"
-    print("[OK] 静态源：%d 行；去掉旧莆田条目 %d 条；新加莆田 %d 路（%s）"
-          % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian)), flush=True)
+    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加莆田 %d 路（%s）；新加凤凰 %d 路（%s）"
+          % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),
+             len(phoenix), "、".join(n for n, _ in phoenix) or "无"), flush=True)
     if os.path.exists(out):
         try:
             with open(out, "r", encoding="utf-8") as f:
