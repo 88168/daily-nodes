@@ -109,14 +109,37 @@ from email.mime.text import MIMEText
 from urllib.parse import unquote, urlparse, parse_qs
 from urllib.request import Request, urlopen
 
+# ================================================================ v6 (2026-12-01)
+# 升级原因：v5 只有 1/100 能用。根因是源的质量，不是测试：
+# 旧源多为未验证的原始聚合（尤其 SSAggregator ~5000 个，多为美英死节点），
+# GitHub 测得通的节点，从国内看很多是墙/绕路。v6 改用 5 个“已验证聚合源”
+# （维护方已用真机实测过，见 SOURCES 注释），这些源本身就从 Telegram 频道
+# 等处聚合（故不另爬 Telegram：t.me/s/ 页面实测提不到直链，节点多在图片里，
+# 而聚合源已把 Telegram 的节点收进来并测过）。
+# 另修 v5 的 APAC 排序 bug：先按（地区，延迟）排再截断，保证亚太节点优先被测。
+# 其余逻辑与 v5 相同：APAC 优先、1MB 测速、Telegram+Gemini+Grok+ChatGPT 四项全过。
+# ================================================================
 # ---------------------------------------------------------------- 配置
 SOURCES = [
-    # (名称, 订阅地址) —— 2026-11-28 实测存活, 返回真实节点链接
+    # (名称, 订阅地址)
+    # --- v6 新增：已验证聚合源（维护方已实测，节点质量远高于原始聚合）---
+    # 0xRadikal: 每 15 分钟更新，真机三轮实测，top100 按延迟排序
+    ("0xRadikal/top100", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt"),
+    # morpheusadam: 仅收录评分 85+ 的源，每个节点都开过真实 TLS 隧道，2000 个
+    ("morpheusadam/best", "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt"),
+    # Au1rxx: 每小时刷新，每个发布节点都在发布前几分钟内经 sing-box 转发过真实 HTTP
+    ("Au1rxx/verified", "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt"),
+    # MetaFetch: 7 源聚合（含 0xRadikal、Pawdroid 等），每日实测
+    ("MetaFetch/list", "https://raw.githubusercontent.com/lanzm/MetaFetch/master/list.b64"),
+    # free18: 每日刷新，第三方每天核验 3 次（378 个：vless 217 / ss 116 / vmess 25）
+    ("free18/v2ray", "https://raw.githubusercontent.com/free18/v2ray/refs/heads/main/v.txt"),
+    # --- v5 保留的源（小而稳）---
     ("Pawdroid/Free-servers", "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"),
     ("freefq/free", "https://raw.githubusercontent.com/freefq/free/master/v2"),
     ("ermaozi/get_subscribe", "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt"),
-    ("mahdibland/SSAggregator", "https://raw.githubusercontent.com/mahdibland/SSAggregator/master/sub/sub_merge.txt"),
     ("w1770946466/Auto_proxy", "https://raw.githubusercontent.com/w1770946466/Auto_proxy/main/Long_term_subscription1"),
+    # 已移除 (v6)：mahdibland/SSAggregator —— 量最大（~5000）但质量最差，
+    # 是 v2nodes  junk 的主要来源，且多为美英死节点；新源已覆盖其有效部分。
 ]
 
 PROTO_RE = re.compile(
@@ -137,7 +160,7 @@ DRY_RUN = os.environ.get("DRY_RUN", "") == "1"
 TEST_URL = os.environ.get("TEST_URL", "https://www.google.com/generate_204")
 PROXY_TIMEOUT = float(os.environ.get("PROXY_TIMEOUT", "6"))
 PROXY_WORKERS = int(os.environ.get("PROXY_WORKERS", "30"))
-MAX_PROXY_CANDIDATES = int(os.environ.get("MAX_PROXY_CANDIDATES", "2500"))
+MAX_PROXY_CANDIDATES = int(os.environ.get("MAX_PROXY_CANDIDATES", "3000"))
 PROXY_BATCH_SIZE = int(os.environ.get("PROXY_BATCH_SIZE", "200"))
 # v3: 下载测速 (204 空响应太容易过, 必须真下 1MB 验速度)
 SPEED_URL = os.environ.get("SPEED_URL", "https://speed.cloudflare.com/__down?bytes=1000000")
@@ -746,10 +769,11 @@ def proxy_test(candidates):
             skipped += 1
     if skipped:
         log(f"跳过 sing-box 不支持的协议 (ssr/hysteria v1 等): {skipped} 个")
-    testable = testable[:MAX_PROXY_CANDIDATES]
-    # v5: 亚太节点优先测试 (地区层级, 再按 TCP 延迟)。GitHub 在美国,
-    # 只按 TCP 延迟排会让美英节点占满前 100, 亚太节点根本轮不到测。
+    # v6 修 v5 的排序 bug: 原先先截断再按地区排, 导致亚太节点若在 GitHub
+    # 测得 TCP 延迟高, 连前 2500 都进不去, 根本轮不到测。现在先按
+    # (地区层级, TCP 延迟) 排好, 再截断, 保证亚太节点优先被测。
     testable.sort(key=lambda it: (region_tier(it[4]), it[0]))
+    testable = testable[:MAX_PROXY_CANDIDATES]
     n_asia = sum(1 for it in testable if region_tier(it[4]) == 0)
     log(f"待实测 {len(testable)} 个候选节点 (其中亚太 {n_asia} 个, 每批 {PROXY_BATCH_SIZE} 个)")
     passing = []
