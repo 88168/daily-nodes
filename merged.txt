@@ -1,8 +1,8 @@
 莆田台,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=a6fe63581796122089
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=acadaf951796122089
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=132825e11796122089
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=504040f11796168412
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=e759ce4d1796168412
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=e224714e1796168412
 
 央视卫视-华视界,#genre#
 
@@ -60,9 +60,9 @@ CCTV17,https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9
 
 凤凰台,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=f456434f0006ed52607f24d3613572ce&txTime=6b0e8cec
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=22650374448885c33d0d010ba0376ce3&txTime=6b0e8cee
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=5b17bb63e0abf65e822ee6eefa663559&txTime=6b0e8cf0
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=5c41a8e5b4442122f2126d15b15509fb&txTime=6b0f41de
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=7ef03567c31a21c277dd192f28f79599&txTime=6b0f41e0
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=74e31e5f206504f7318927567c2a16f2&txTime=6b0f41e2
 
 福建台,#genre#
 
@@ -128,6 +128,25 @@ CCTV央视台球,http://173.208.212.130:8181/720p/ystq.m3u8
 浙江卫视,http://173.208.212.130:8181/720p/zjws.m3u8
 海南卫视,http://173.208.212.130:8181/720p/lyws.m3u8
 
+💝🇨🇳 港澳台,#genre#
+港台电视31,https://chen168.free.nf/港澳台/hktw.php?id=rthk31
+港台电视32,https://chen168.free.nf/港澳台/hktw.php?id=rthk32
+HOY TV,https://chen168.free.nf/港澳台/hktw.php?id=hoy
+HOY资讯台,https://chen168.free.nf/港澳台/hktw.php?id=hoy78
+NOW新闻台,https://chen168.free.nf/港澳台/hktw.php?id=now
+TVB无线新闻,https://chen168.free.nf/港澳台/hktw.php?id=wxxw
+无线新闻台,https://chen168.free.nf/港澳台/hktw.php?id=wxxwt
+TVB娱乐新闻,https://chen168.free.nf/港澳台/hktw.php?id=ylxw
+TVB1,https://chen168.free.nf/港澳台/hktw.php?id=tvb1
+TVBPlus,https://chen168.free.nf/港澳台/hktw.php?id=tvbp
+TVB星河,https://chen168.free.nf/港澳台/hktw.php?id=tvbxh
+TVB亚洲武侠,https://chen168.free.nf/港澳台/hktw.php?id=yzwx
+公视,https://chen168.free.nf/港澳台/hktw.php?id=pts
+民视,https://chen168.free.nf/港澳台/hktw.php?id=ftv
+台视,https://chen168.free.nf/港澳台/hktw.php?id=ttv
+台视新闻,https://chen168.free.nf/港澳台/hktw.php?id=ttvnews
+客家电视,https://chen168.free.nf/港澳台/hktw.php?id=hakka
+美好生活电视,https://chen168.free.nf/港澳台/hktw.php?id=bltv
 成龙,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbcl
 周润发,http://107.150.60.122/live/lbzrf.m3u8
 周星驰,http://107.150.60.122/live/lbzxc.m3u8
@@ -135,7 +154,6 @@ CCTV央视台球,http://173.208.212.130:8181/720p/ystq.m3u8
 邵氏1,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbsswx
 邵氏2,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbssdz
 邵氏3,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbssxj
-
 TVBS亚洲,http://38.64.72.148/hls/modn/list/4005/chunklist0.m3u8
 CHC家庭影院,http://192.151.150.154/live/chcjt.m3u8
 CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
