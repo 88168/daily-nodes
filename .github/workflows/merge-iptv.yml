@@ -24,6 +24,9 @@ jobs:
       - name: 刷新华视界中国组（51 台）
         run: python3 huashijie.py --dump --out-dir .
 
+      - name: 解析央视-咪咕签名地址（17 台）
+        run: python3 fetch_cctv_migu.py cctv-migu.txt || echo "央视解析失败，保留旧文件"
+
       - name: 合并 live.txt + 莆田/福建台 + 华视界 + 凤凰台
         run: python3 merge_iptv.py live.txt merged.txt
 
@@ -31,10 +34,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add merged.txt huashijie-china.m3u huashijie-china.json
+          git add merged.txt huashijie-china.m3u huashijie-china.json cctv-migu.txt
           if git diff --cached --quiet; then
             echo "无变化，不提交"
           else
-            git commit -m "合并 IPTV：莆田/福建台 + 华视界 51 台 + 凤凰台 $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "合并 IPTV：莆田/福建台 + 华视界 51 台 + 凤凰台 + 央视-咪咕 $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
           fi
