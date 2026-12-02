@@ -1,4 +1,4 @@
-name: Merge IPTV (live + 莆田台 + 华视界)
+name: Merge IPTV (live + 莆田/福建台 + 华视界 + 凤凰台）
 
 on:
   schedule:
@@ -24,7 +24,7 @@ jobs:
       - name: 刷新华视界中国组（51 台）
         run: python3 huashijie.py --dump --out-dir .
 
-      - name: 合并 live.txt + 莆田台 + 华视界
+      - name: 合并 live.txt + 莆田/福建台 + 华视界 + 凤凰台
         run: python3 merge_iptv.py live.txt merged.txt
 
       - name: 提交 merged.txt 与华视界列表
@@ -35,6 +35,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "无变化，不提交"
           else
-            git commit -m "合并 IPTV：莆田台 + 华视界 51 台 $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "合并 IPTV：莆田/福建台 + 华视界 51 台 + 凤凰台 $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
           fi
