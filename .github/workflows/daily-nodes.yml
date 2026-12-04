@@ -6,6 +6,8 @@
 # v3 改动 (2026-12-04): sing-box 1.14.6 -> 1.14.7（最新稳定版，2026-12-01 发布）;
 #      注释跟进当前管线（fetch_nodes v6.2：亚太分地区源 + Hysteria2/TUIC 优先）;
 #      任务加 180 分钟超时，防实测挂死白跑满 6 小时。
+# 2026-12-04 临时关邮件：env 里加了 DRY_RUN=1（只生成文件、不发邮件，订阅照常更新）；
+#      恢复邮件就删掉 DRY_RUN 那行。
 # v2 改动: v1 只测 TCP 通断, Cloudflare 前置节点全“通过”但没一个能用;
 #         v2 用 sing-box 真正经节点抓取, 拿到 HTTP 响应才算有效。
 # 修正: Install sing-box 那步里, 写 GITHUB_PATH 后同一 step 内 PATH
@@ -49,6 +51,7 @@ jobs:
           SMTP_USER: 858931168@qq.com
           SMTP_TO: chen168@live.com
           TARGET_COUNT: "100"
+          DRY_RUN: "1"  # 临时关邮件：只生成文件、不发邮件；恢复邮件就删掉这行
         run: python3 fetch_nodes.py
 
       - name: Commit subscription files
