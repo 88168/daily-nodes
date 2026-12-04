@@ -1,8 +1,11 @@
-# 每日低延迟节点订阅 (Daily Low-Latency Nodes) — v2 (修正版)
+# 每日低延迟节点订阅 (Daily Low-Latency Nodes) — v3
 # 每天北京时间 08:00 自动运行一次, 也可手动触发。
 # 流程: 抓取公开免费节点 -> TCP 预筛 -> sing-box 端到端实测
 #      -> 取前 100 个真正能代理的 -> 生成 Base64 订阅
 #      -> 邮件发到 chen168@live.com, 并把订阅文件提交回本仓库。
+# v3 改动 (2026-12-04): sing-box 1.14.6 -> 1.14.7（最新稳定版，2026-12-01 发布）;
+#      注释跟进当前管线（fetch_nodes v6.2：亚太分地区源 + Hysteria2/TUIC 优先）;
+#      任务加 180 分钟超时，防实测挂死白跑满 6 小时。
 # v2 改动: v1 只测 TCP 通断, Cloudflare 前置节点全“通过”但没一个能用;
 #         v2 用 sing-box 真正经节点抓取, 拿到 HTTP 响应才算有效。
 # 修正: Install sing-box 那步里, 写 GITHUB_PATH 后同一 step 内 PATH
@@ -22,6 +25,7 @@ permissions:
 jobs:
   fetch-nodes:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,7 +37,7 @@ jobs:
 
       - name: Install sing-box
         run: |
-          SB_VERSION="1.14.6"
+          SB_VERSION="1.14.7"
           curl -fsSL -o /tmp/sb.tar.gz "https://github.com/SagerNet/sing-box/releases/download/v${SB_VERSION}/sing-box-${SB_VERSION}-linux-amd64.tar.gz"
           mkdir -p /tmp/sb && tar xzf /tmp/sb.tar.gz -C /tmp/sb
           echo "/tmp/sb/sing-box-${SB_VERSION}-linux-amd64" >> $GITHUB_PATH
