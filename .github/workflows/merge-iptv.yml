@@ -41,3 +41,7 @@ jobs:
             git commit -m "合并 IPTV：莆田/福建台 + 华视界 51 台 + 凤凰台 + 央视-咪咕 $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
           fi
+
+      - name: 清 jsDelivr 缓存（香色拉取用）
+        run: |
+          curl -s "https://purge.jsdelivr.net/gh/88168/daily-nodes@main/merged.txt" || echo "purge 失败，下次再清"
