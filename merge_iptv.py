@@ -7,6 +7,9 @@
 - 华视界中国组（51 台，CCTV1–17 + 33 个卫视）从 huashijie-china.m3u 读入
   （huashijie.py --dump 生成，地址是 live_resolve.php 解析地址，稳定不过期；
   文件不存在时跳过该分组，不影响合并）
+- 央视-咪咕（17 台，CCTV1–17）从 cctv-migu.txt 读入
+  （fetch_cctv_migu.py 生成，每次合并前在 workflow 里先刷新；签名几小时过期；
+  文件不存在时跳过该分组，不影响合并）
 - 凤凰台（资讯/中文/香港，3 台）从凤凰官方 API
   m.fengshows.com/api/v3/hub/live/auth-url 实时取签名地址（几小时过期，
   每次合并都取新的；海外生成的地址国内能播，不认 IP；取不到时跳过该分组）
@@ -30,8 +33,9 @@
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
 - 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
   开头是“莆田台”分组（3 路官方直连 + 福建 PHP 能播的台），接着是
-  “央视卫视-华视界”分组（51 路），再接着是“凤凰台”分组（3 路），
-  后面是 live.txt 的其余频道，最后面是“福建移动备用”分组（OTT 9 台）。
+  “央视-咪咕”分组（17 路），再接着是“央视卫视-华视界”分组（51 路），
+  再接着是“凤凰台”分组（3 路），后面是 live.txt 的其余频道，
+  最后面是“福建移动备用”分组（OTT 9 台）。
   其中旧的莆田条目（第三方中转 / 网页链接）和旧凤凰条目
   （过期签名 / fhx.php）已去掉，避免重复。
   福建的 9 路 OTT 已从 live.txt 里抽出移到最后面，不会在前面重复出现。
@@ -64,6 +68,8 @@ LIVE_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/live.txt"
 PUTIAN_GROUP = "莆田台"
 HSJ_FILE = "huashijie-china.m3u"
 HSJ_GROUP = "央视卫视-华视界"
+MIGU_FILE = "cctv-migu.txt"
+MIGU_GROUP = "央视-咪咕"
 PHOENIX_API = "https://m.fengshows.com/api/v3/hub/live/auth-url?stream_type=hls&live_qa=HD&live_id=%s"
 PHOENIX_CHANNELS = [
     {"id": "7c96b084-60e1-40a9-89c5-682b994fb680", "name": "凤凰资讯"},
@@ -344,6 +350,31 @@ def load_huashijie(path):
     return out
 
 
+def load_migu(path):
+    """读咪咕央视列表（fetch_cctv_migu.py 生成，17 台），返回 [(频道名, 地址)]。
+    文件不存在或为空时返回 []（不报错，合并继续，只缺咪咕分组）。"""
+    if not os.path.exists(path):
+        print("[提示] 没有 %s，跳过咪咕分组" % path, flush=True)
+        return []
+    out = []
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if ",#genre#" in line:
+                continue
+            if "," not in line:
+                continue
+            name, url = line.split(",", 1)
+            name = name.strip()
+            url = url.strip()
+            if name and url.startswith("http"):
+                out.append((name, url))
+    print("[OK] 咪咕：%d 台（%s）" % (len(out), path), flush=True)
+    return out
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else "live.txt"
     out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
@@ -373,6 +404,8 @@ def main():
     # 去掉末尾多余空行
     while kept and not kept[-1].strip():
         kept.pop()
+    # 咪咕 17 台（有文件才加，没有就跳过，不影响合并）
+    migu = load_migu(MIGU_FILE)
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
@@ -403,7 +436,7 @@ def main():
     # 福建能播的（fjxl.php 实时检测）放在莆田台下面，不另设分组；
     # OTT 9 台（内网源）移到列表最后面当备用。
     fujian = ["%s,%s" % (n, u) for n, u in fujian_live]
-    # 拼接：莆田台（含福建能播台） → 华视界 → 凤凰台 → 原 live.txt 其余内容 → 福建移动备用（最后面）
+    # 拼接：莆田台（含福建能播台） → 央视-咪咕 → 华视界 → 凤凰台 → 原 live.txt 其余内容 → 福建移动备用（最后面）
     lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
     for name, url in putian:
         lines.append("%s,%s" % (name, url))
@@ -411,6 +444,12 @@ def main():
     for l in fujian:
         lines.append(l)
     lines.append("")
+    if migu:
+        lines.append("%s,#genre#" % MIGU_GROUP)
+        lines.append("")
+        for name, url in migu:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
     if hsj:
         lines.append("%s,#genre#" % HSJ_GROUP)
         lines.append("")
@@ -432,8 +471,9 @@ def main():
             lines.append(l)
         lines.append("")
     merged = "\n".join(lines) + "\n"
-    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加莆田 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入莆田台（%s）；移动备用 %d 路"
+    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加莆田 %d 路（%s）；新加咪咕 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入莆田台（%s）；移动备用 %d 路"
           % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),
+             len(migu), "、".join(n for n, _ in migu) or "无",
              len(phoenix), "、".join(n for n, _ in phoenix) or "无",
              len(fujian_live), "、".join(n for n, _ in fujian_live) or "无",
              len(fujian_ott_backup)), flush=True)
