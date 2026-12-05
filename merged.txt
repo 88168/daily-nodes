@@ -1,15 +1,16 @@
 莆田台,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=b01e91611796449793
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=46a6a3fc1796449793
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=2325a08f1796449793
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=057f0ca21796449809
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=002721d61796449811
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=5ef2f9f71796451387
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=f55001da1796451387
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=141774cf1796451387
+海峡卫视,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=8b84be5e1796451395
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=e23f36c61796451398
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=4fbd999c1796451400
 
 央视-咪咕,#genre#
 
 CCTV1,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/cctv1hd/1200/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=2201057821&pid=2028597139&timestamp=20261205104109&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=608807420&ParentNodeID=-99&assertID=2201057821&client_ip=110.188.234.124&SecurityKey=20261205104109&promotionId=&mvid=2201057821&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=3e5ccfcec178bb7bb9a938c1e6af6c85&ddCalcu=538evc5a6cyfcaaf6cee1cc187389bab97bb&sv=10004&ct=android
-CCTV2,http://liveali-tpsdr.cctv.cn/hls/CCTV28bee868714f04ea2af79947bb9b46fc3H/playlist.m3u8?wsSecret=e022e67ae89d49ba6691ce5943be80e6&wsTime=1796439642
+CCTV2,http://liveali-tpsdr.cctv.cn/hls/CCTV28bee868714f04ea2af79947bb9b46fc3H/playlist.m3u8?wsSecret=4a885d8a7dc898755eb6b2019a06f334&wsTime=1796441229
 CCTV3,http://gslbmgsplive.miguvideo.com/wd_r2/2018/ocn/cctv3hd/2000/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5500212864&pid=2028597139&timestamp=20261205104109&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=624878271&ParentNodeID=-99&assertID=5500212864&client_ip=110.188.234.124&SecurityKey=20261205104109&promotionId=&mvid=5100001683&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=91b8b9d874b9049275d3b73f4a0ada99&ddCalcu=9991vabad8aaba09ad48f7347bb930d45972&sv=10004&ct=android
 CCTV4,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/cctv4hd/1500/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5500346947&pid=2028597139&timestamp=20261205110034&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=631780421&ParentNodeID=-99&assertID=5500346947&client_ip=110.188.233.189&SecurityKey=20261205110034&promotionId=&mvid=5101064235&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=b2a9d10089e1be753790924c25ce5da1&ddCalcu=1ba2vdaa59yedac15020c8492e910b9e7735&sv=10004&ct=android
 CCTV5,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/cctv5hdnew/1200/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5500516171&pid=2028597139&timestamp=20261205104109&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=641886683&ParentNodeID=-99&assertID=5500516171&client_ip=110.188.234.124&SecurityKey=20261205104109&promotionId=&mvid=5102048712&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=3ae64e81ddec78a4422d1703fe8b1e88&ddCalcu=838aveea16wb4a8ee8f13d0d7e1cd7282a44&sv=10004&ct=android
@@ -24,7 +25,7 @@ CCTV12,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv12hd/51/index.m
 CCTV13,http://gslbmgsplive.miguvideo.com/envivo_x/2018/SD/cctv13/2000/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=2202208864&pid=2028597139&timestamp=20261205104207&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=608807423&ParentNodeID=-99&assertID=2202208864&client_ip=110.188.234.124&SecurityKey=20261205104207&promotionId=&mvid=2202208864&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=6be2dd856ee0737ff0c48a0308c07e02&ddCalcu=260bveea72y0dacd8805360eae8047c307ff&sv=10004&ct=android
 CCTV14,http://gslbmgsplive.miguvideo.com/wd_r2/2018/ocn/cctv14hd/2000/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5500212875&pid=2028597139&timestamp=20261205103759&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=624878440&ParentNodeID=-99&assertID=5500212875&client_ip=110.188.238.19&SecurityKey=20261205103759&promotionId=&mvid=5100001697&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=e2fcde0c8c987a4c67b9043269e56455&ddCalcu=5e52v4fa6cy5daee906c283c490897ba746c&sv=10004&ct=android
 CCTV15,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv15hd/51/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5501083628&pid=2028597139&timestamp=20261205104024&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=673168223&ParentNodeID=-99&assertID=5501083628&client_ip=110.188.234.124&SecurityKey=20261205104024&promotionId=&mvid=5102910391&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=a34abcba304fd610e4674b232a3cab21&ddCalcu=1a23vb4aaaacba3cab2a3320b44f7d6641e0&sv=10004&ct=android
-CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5501083631&pid=2028597139&timestamp=20261205094741&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=673168256&ParentNodeID=-99&assertID=5501083631&client_ip=110.188.233.8&SecurityKey=20261205094741&promotionId=&mvid=5102910396&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=5752e4ef2b68810e42fbb8f193ca0320&ddCalcu=0527v35a02aaeac43e9f12fb86b8b8f1204e&sv=10004&ct=android
+CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5501083631&pid=2028597139&timestamp=20261205104207&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=673168256&ParentNodeID=-99&assertID=5501083631&client_ip=110.188.234.124&SecurityKey=20261205104207&promotionId=&mvid=5102910396&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=74f674feb3c79b3e3669748bc9ea01ac&ddCalcu=c7a4v1fa06aa7ae49fcebb834c77996b633e&sv=10004&ct=android
 
 央视卫视-华视界,#genre#
 
@@ -82,9 +83,9 @@ CCTV17,https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9
 
 凤凰台,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=01ad4b88c730825f76df8b6c39893b0b&txTime=6b138d02
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=1a44a3b3ce7e1f1d317e46fc3d38c16c&txTime=6b138d06
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=36cbc7ca1e924114cd7b8292fc56468e&txTime=6b138d08
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=406bd6e3ef804bc4e367df11c61fa2c8&txTime=6b13933c
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=d14414f17c982f5c9b5c46be12b12141&txTime=6b13933e
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=a0430141ad25c64b5910f3ba0fd1b070&txTime=6b139340
 
 
 
@@ -136,24 +137,24 @@ CCTV央视台球,http://173.208.212.130:8181/720p/ystq.m3u8
 海南卫视,http://173.208.212.130:8181/720p/lyws.m3u8
 
 💝🇨🇳 iptv港澳台,#genre#
-港台电视31,https://chen168.free.nf/港澳台/hktw.php?id=rthk31
-港台电视32,https://chen168.free.nf/港澳台/hktw.php?id=rthk32
-HOY TV,https://chen168.free.nf/港澳台/hktw.php?id=hoy
-HOY资讯台,https://chen168.free.nf/港澳台/hktw.php?id=hoy78
-NOW新闻台,https://chen168.free.nf/港澳台/hktw.php?id=now
-TVB无线新闻,https://chen168.free.nf/港澳台/hktw.php?id=wxxw
-无线新闻台,https://chen168.free.nf/港澳台/hktw.php?id=wxxwt
-TVB娱乐新闻,https://chen168.free.nf/港澳台/hktw.php?id=ylxw
-TVB1,https://chen168.free.nf/港澳台/hktw.php?id=tvb1
-TVBPlus,https://chen168.free.nf/港澳台/hktw.php?id=tvbp
-TVB星河,https://chen168.free.nf/港澳台/hktw.php?id=tvbxh
-TVB亚洲武侠,https://chen168.free.nf/港澳台/hktw.php?id=yzwx
-公视,https://chen168.free.nf/港澳台/hktw.php?id=pts
-民视,https://chen168.free.nf/港澳台/hktw.php?id=ftv
-台视,https://chen168.free.nf/港澳台/hktw.php?id=ttv
-台视新闻,https://chen168.free.nf/港澳台/hktw.php?id=ttvnews
-客家电视,https://chen168.free.nf/港澳台/hktw.php?id=hakka
-美好生活电视,https://chen168.free.nf/港澳台/hktw.php?id=bltv
+港台电视31,https://putian.750319.xyz/港澳台/hktw.php?id=rthk31
+港台电视32,https://putian.750319.xyz/港澳台/hktw.php?id=rthk32
+HOY TV,https://putian.750319.xyz/港澳台/hktw.php?id=hoy
+HOY资讯台,https://putian.750319.xyz/港澳台/hktw.php?id=hoy78
+NOW新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=now
+TVB无线新闻,https://putian.750319.xyz/港澳台/hktw.php?id=wxxw
+无线新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=wxxwt
+TVB娱乐新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ylxw
+TVB1,https://putian.750319.xyz/港澳台/hktw.php?id=tvb1
+TVBPlus,https://putian.750319.xyz/港澳台/hktw.php?id=tvbp
+TVB星河,https://putian.750319.xyz/港澳台/hktw.php?id=tvbxh
+TVB亚洲武侠,https://putian.750319.xyz/港澳台/hktw.php?id=yzwx
+公视,https://putian.750319.xyz/港澳台/hktw.php?id=pts
+民视,https://putian.750319.xyz/港澳台/hktw.php?id=ftv
+台视,https://putian.750319.xyz/港澳台/hktw.php?id=ttv
+台视新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ttvnews
+客家电视,https://putian.750319.xyz/港澳台/hktw.php?id=hakka
+美好生活电视,https://putian.750319.xyz/港澳台/hktw.php?id=bltv
 成龙,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbcl
 周润发,http://107.150.60.122/live/lbzrf.m3u8
 周星驰,http://107.150.60.122/live/lbzxc.m3u8
@@ -313,7 +314,6 @@ https://v.lzcdn28.com/20260217/8616_1de9f6e5/index.m3u8
 福建经济,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227184/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312173303%2Cfmgott_1000010000000000000990022%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQrCMBBE_ybHUKOteshJEQSpgtWrjJtNLKaNJlXw722lB0_LLO8N00UQb9ea7WJKNs8VIZtNQUs7K2iuTF4UCormIvGzDFoJgvd168pgBu18XF0mEyXzTKrhKFENhRsPp7MfW76aK8cx9OKR47sm1iZZ-UaScC6yQ1eHVh48PqfoR0RwNY5rX96LbggV0r1_iBvSKjQPRDa74H6ctvCJxQN0h-MSDf95-2j6EV8BP4cS7QAAAA
 福建文体,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227188/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312173306%2Cfmgott_1000010000000000000990023%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OywqDMBBF_ybLEOOjusiqpVAotqDttoxmkorR2ESF_n1VXHQ13OGcyx0d1Hg5CRYmiUorjHgcRmmgKoUszaKsOkQxSiaJx09uBSc1GNP0Ordy1Z7F8RUEnMaM8vVwUq6FZwNasI3Np65Ct4dFLNDNTY1CekVn8BS0dqhhbGxP7wa-D2d2hGC5j-snY8i4hhJ8uzzIG_zRdgM4lFerN04oMB7JAHULGnPo8M-7ObmM-AET4cxQ7QAAAA
 福建少儿,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227194/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312173308%2Cfmgott_1000010000000000000990024%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQqDMBBE_ybHEGPU9JCTpVAotqDttWx1TcVobKJC_74qHnpaZnlvmNFBieejCtlBCiEFE2EseMSlTBKII5GwSIZBHRKPn8wqTkowpul1ZqtVe-TpMwg4jRjl6-GkWAtPBrRiG5tN3QvdHhYxRzc3JarK13QGT0FrhxrGxvb0ZuB7d2ZHCBb7uH4yhoxrKMC3y4O8wae2G8BhdbF641QNxiMZoGxBYwYd_nlXVy0jfqTJj1btAAAA
-海峡卫视,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227198/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312173310%2Cfmgott_1000010000000000000990025%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQqDMBBE_ybHEKOiHnKyFArFFrS9ljVZUzEam6jQv6-Kh56WWd4bZnIg8XIStWQZMEzCNFZRiFmaYK2iNONpxDFhknj8FFZwIsGYdtCFVZv2LPNXEHAaM8q3w0m1FZ4NaMF2tpj7Gt0RVrFEt7QShfINXcBT0Nqhhqm1A70b-D6cORCC1TFumI0h0xYq8N36IG_wue1HcKiuVu-caMB4JCPIDjQW0OOfd3NqHfEDtojmNu0AAAA
 福建教育,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227202/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312173313%2Cfmgott_1000010000000000000990026%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQ6CMBBE_6bHpkVROPSEMTEx1QT0aha6rYRCsQUS_14gHDxtZvPeZAYPFV5OgnFkgDzlHJJ9EqdJrNPywLjGI9c7pUjAj3QiIhVYW3dGOrVozzx7cR7RmNFoOREplsKzBSPYysqxLdFvYRZz9FNdoVBB0wkCBWM8Ghhq19G7he_D2w0hWGzjutFaMiyhgNDMD_KGkLm2B4_q6szKCQ02IOmhasCghBb_vJtX84gfZh7Bwu0AAAA
 厦门卫视,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221226781/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=2&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312173316%2Cysten2_10000100000000050000000000996929%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C7%2C100001%2C%2C%2C4%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OywqDMBBF_ybLoPG9yMpSKBRb0HZbxmRMxWhsokL_viouuhrucM7lThYEXk4cUi_KZBN4GCRhEGc18yOWhHWSxmkgwoQ4_BSGMyJA63ZQhZGb9izzl-8zGnmUbYeRais8a1Dc29li7mu0R1jFEu3SCuTSNXQBR0Epiwqm1gz0ruH7sPpACFbHuGHWmkxbqMB164O8weWmH8GivBq1c7wB7ZCMIDpQWECPf97NynXED4ER4BTtAAAA
 
