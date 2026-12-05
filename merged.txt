@@ -1,15 +1,15 @@
 莆田台,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=86a402591796473291
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=4bedd66b1796473291
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=6a55c3761796473291
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=b55696831796473303
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=0f92d9b91796473305
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=b554f0201796473719
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=9ba591291796473719
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=281c549a1796473719
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=a5812d2d1796473769
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=f33702861796473781
 
 央视-咪咕,#genre#
 
 CCTV1,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/cctv1hd/1200/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=2201057821&pid=2028597139&timestamp=20261205164459&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=608807420&ParentNodeID=-99&assertID=2201057821&client_ip=110.188.236.138&SecurityKey=20261205164459&promotionId=&mvid=2201057821&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=8f4662ba43b48bdb7c5146f35b433469&ddCalcu=986fv44a36y36a42bb5a34f36b44185bcd7b&sv=10004&ct=android
-CCTV2,http://liveali-tpsdr.cctv.cn/hls/CCTV28bee868714f04ea2af79947bb9b46fc3H/playlist.m3u8?wsSecret=a7e50c0e0dd3436dc098a529f6e3243b&wsTime=1796463161
+CCTV2,http://liveali-tpsdr.cctv.cn/hls/CCTV28bee868714f04ea2af79947bb9b46fc3H/playlist.m3u8?wsSecret=01cc6639bea81470b7e9a012887fc233&wsTime=1796463586
 CCTV3,http://gslbmgsplive.miguvideo.com/wd_r2/2018/ocn/cctv3hd/2000/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5500212864&pid=2028597139&timestamp=20261205163104&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=624878271&ParentNodeID=-99&assertID=5500212864&client_ip=110.188.236.54&SecurityKey=20261205163104&promotionId=&mvid=5100001683&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=ecf6db3e95ac108f3d4e4e5c90262af9&ddCalcu=9efcvafa26a6da2b039ec955ea4ce140d83f&sv=10004&ct=android
 CCTV4,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/cctv4hd/1500/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5500346947&pid=2028597139&timestamp=20261205165047&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=631780421&ParentNodeID=-99&assertID=5500346947&client_ip=110.188.238.12&SecurityKey=20261205165047&promotionId=&mvid=5101064235&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=22c6445fc71d21d75fe9df0002e6cc25&ddCalcu=5222vccac6y64ae4250f0c07f1dd92e1fd57&sv=10004&ct=android
 CCTV5,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/cctv5hdnew/1200/index.m3u8?msisdn=788c2503c996e5096a9ad442b5f9e678&mdspid=&spid=699004&netType=0&sid=5500516171&pid=2028597139&timestamp=20261205164706&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=641886683&ParentNodeID=-99&assertID=5500516171&client_ip=110.188.236.138&SecurityKey=20261205164706&promotionId=&mvid=5102048712&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=d1fd846b3f6a2f68642bfebe31100f96&ddCalcu=6d91vffa0dw08a14163be3bfe6fab22f4668&sv=10004&ct=android
@@ -82,9 +82,9 @@ CCTV17,https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9
 
 凤凰台,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=9aa5dd989b38c7b7e79a32101042a00a&txTime=6b13e8cc
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=ed2be380ca05184ea0178dfa7f4a1c94&txTime=6b13e8cf
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=c824216a2fd233c4134e3f7b8be4e533&txTime=6b13e8d0
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=cbfb8afe3253f1cb54579ee80e6cd043&txTime=6b13ea78
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=f37e2856ccf3d1bfa908f869fccf8900&txTime=6b13ea7b
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=666f2cdbd01b19856bf9a290fc58cb4a&txTime=6b13ea7d
 
 
 
