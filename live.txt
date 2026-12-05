@@ -53,27 +53,27 @@ CCTV央视台球,http://173.208.212.130:8181/720p/ystq.m3u8
 海南卫视,http://173.208.212.130:8181/720p/lyws.m3u8
 
 💝🇨🇳 iptv港澳台,#genre#
-凤凰资讯,https://chen168.free.nf/港澳台/hktw.php?id=fhzx
-凤凰中文,https://chen168.free.nf/港澳台/hktw.php?id=fhzw
-凤凰香港,https://chen168.free.nf/港澳台/hktw.php?id=fhhk
-港台电视31,https://chen168.free.nf/港澳台/hktw.php?id=rthk31
-港台电视32,https://chen168.free.nf/港澳台/hktw.php?id=rthk32
-HOY TV,https://chen168.free.nf/港澳台/hktw.php?id=hoy
-HOY资讯台,https://chen168.free.nf/港澳台/hktw.php?id=hoy78
-NOW新闻台,https://chen168.free.nf/港澳台/hktw.php?id=now
-TVB无线新闻,https://chen168.free.nf/港澳台/hktw.php?id=wxxw
-无线新闻台,https://chen168.free.nf/港澳台/hktw.php?id=wxxwt
-TVB娱乐新闻,https://chen168.free.nf/港澳台/hktw.php?id=ylxw
-TVB1,https://chen168.free.nf/港澳台/hktw.php?id=tvb1
-TVBPlus,https://chen168.free.nf/港澳台/hktw.php?id=tvbp
-TVB星河,https://chen168.free.nf/港澳台/hktw.php?id=tvbxh
-TVB亚洲武侠,https://chen168.free.nf/港澳台/hktw.php?id=yzwx
-公视,https://chen168.free.nf/港澳台/hktw.php?id=pts
-民视,https://chen168.free.nf/港澳台/hktw.php?id=ftv
-台视,https://chen168.free.nf/港澳台/hktw.php?id=ttv
-台视新闻,https://chen168.free.nf/港澳台/hktw.php?id=ttvnews
-客家电视,https://chen168.free.nf/港澳台/hktw.php?id=hakka
-美好生活电视,https://chen168.free.nf/港澳台/hktw.php?id=bltv
+凤凰资讯,https://putian.750319.xyz/港澳台/hktw.php?id=fhzx
+凤凰中文,https://putian.750319.xyz/港澳台/hktw.php?id=fhzw
+凤凰香港,https://putian.750319.xyz/港澳台/hktw.php?id=fhhk
+港台电视31,https://putian.750319.xyz/港澳台/hktw.php?id=rthk31
+港台电视32,https://putian.750319.xyz/港澳台/hktw.php?id=rthk32
+HOY TV,https://putian.750319.xyz/港澳台/hktw.php?id=hoy
+HOY资讯台,https://putian.750319.xyz/港澳台/hktw.php?id=hoy78
+NOW新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=now
+TVB无线新闻,https://putian.750319.xyz/港澳台/hktw.php?id=wxxw
+无线新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=wxxwt
+TVB娱乐新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ylxw
+TVB1,https://putian.750319.xyz/港澳台/hktw.php?id=tvb1
+TVBPlus,https://putian.750319.xyz/港澳台/hktw.php?id=tvbp
+TVB星河,https://putian.750319.xyz/港澳台/hktw.php?id=tvbxh
+TVB亚洲武侠,https://putian.750319.xyz/港澳台/hktw.php?id=yzwx
+公视,https://putian.750319.xyz/港澳台/hktw.php?id=pts
+民视,https://putian.750319.xyz/港澳台/hktw.php?id=ftv
+台视,https://putian.750319.xyz/港澳台/hktw.php?id=ttv
+台视新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ttvnews
+客家电视,https://putian.750319.xyz/港澳台/hktw.php?id=hakka
+美好生活电视,https://putian.750319.xyz/港澳台/hktw.php?id=bltv
 成龙,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbcl
 周润发,http://107.150.60.122/live/lbzrf.m3u8
 周星驰,http://107.150.60.122/live/lbzxc.m3u8
