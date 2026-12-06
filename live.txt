@@ -5,42 +5,46 @@
 仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=13f182151795930433
 
 💝🇨🇳 iptv港澳台,#genre#
-凤凰资讯,https://putian.750319.xyz/港澳台/hktw.php?id=fhzx
-凤凰中文,https://putian.750319.xyz/港澳台/hktw.php?id=fhzw
-凤凰香港,https://putian.750319.xyz/港澳台/hktw.php?id=fhhk
-港台电视31,https://putian.750319.xyz/港澳台/hktw.php?id=rthk31
-港台电视32,https://putian.750319.xyz/港澳台/hktw.php?id=rthk32
-HOY TV,https://putian.750319.xyz/港澳台/hktw.php?id=hoy
-HOY资讯台,https://putian.750319.xyz/港澳台/hktw.php?id=hoy78
-NOW新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=now
-TVB无线新闻,https://putian.750319.xyz/港澳台/hktw.php?id=wxxw
-无线新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=wxxwt
-TVB娱乐新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ylxw
-TVB1,https://putian.750319.xyz/港澳台/hktw.php?id=tvb1
-TVBPlus,https://putian.750319.xyz/港澳台/hktw.php?id=tvbp
-TVB星河,https://putian.750319.xyz/港澳台/hktw.php?id=tvbxh
-TVB亚洲武侠,https://putian.750319.xyz/港澳台/hktw.php?id=yzwx
-公视,https://putian.750319.xyz/港澳台/hktw.php?id=pts
-民视,https://putian.750319.xyz/港澳台/hktw.php?id=ftv
-台视,https://putian.750319.xyz/港澳台/hktw.php?id=ttv
-台视新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ttvnews
-客家电视,https://putian.750319.xyz/港澳台/hktw.php?id=hakka
-美好生活电视,https://putian.750319.xyz/港澳台/hktw.php?id=bltv
-成龙,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbcl
-周润发,http://107.150.60.122/live/lbzrf.m3u8
-周星驰,http://107.150.60.122/live/lbzxc.m3u8
-林正英,http://107.150.60.122/live/lblzy.m3u8
-邵氏1,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbsswx
-邵氏2,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbssdz
-邵氏3,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbssxj
-凤凰资讯,http://43.152.224.209/qctv.fengshows.cn/live/0701pin72.flv
-TVBS亚洲,http://38.64.72.148/hls/modn/list/4005/chunklist0.m3u8
-CHC家庭影院,http://192.151.150.154/live/chcjt.m3u8
-CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
-CHC家庭影院,http://198.204.228.26/live/chcjt.m3u8
-CHC家庭影院,http://38.75.136.137:98/gslb/dsdqpub/chcjt.m3u8?auth=testpub
-CHC动作电影,http://198.204.228.26/live/chcdz.m3u8
-CHC动作电影,http://107.150.60.122/live/chcdz.m3u8
+
+港台电视31,https://putian.750319.xyz/live/hktw-rthk31.m3u8
+港台电视32,https://putian.750319.xyz/live/hktw-rthk32.m3u8
+HOY TV,https://putian.750319.xyz/live/hktw-hoy.m3u8
+HOY资讯台,https://putian.750319.xyz/live/hktw-hoy78.m3u8
+NOW新闻台,https://putian.750319.xyz/live/hktw-now.m3u8
+TVB无线新闻,https://putian.750319.xyz/live/hktw-wxxw.m3u8
+无线新闻台,https://putian.750319.xyz/live/hktw-wxxwt.m3u8
+TVB娱乐新闻,https://putian.750319.xyz/live/hktw-ylxw.m3u8
+TVB1,https://putian.750319.xyz/live/hktw-tvb1.m3u8
+TVBPlus,https://putian.750319.xyz/live/hktw-tvbp.m3u8
+TVB星河,https://putian.750319.xyz/live/hktw-tvbxh.m3u8
+TVB亚洲武侠,https://putian.750319.xyz/live/hktw-yzwx.m3u8
+公视,https://putian.750319.xyz/live/hktw-pts.m3u8
+民视,https://putian.750319.xyz/live/hktw-ftv.m3u8
+台视,https://putian.750319.xyz/live/hktw-ttv.m3u8
+台视新闻,https://putian.750319.xyz/live/hktw-ttvnews.m3u8
+客家电视,https://putian.750319.xyz/live/hktw-hakka.m3u8
+美好生活电视,https://putian.750319.xyz/live/hktw-bltv.m3u8
+成龙,https://putian.750319.xyz/live/movie-lbcl.m3u8
+周润发,https://putian.750319.xyz/live/movie-lbzrf.m3u8
+周星驰,https://putian.750319.xyz/live/movie-lbzxc.m3u8
+林正英,https://putian.750319.xyz/live/movie-lblzy.m3u8
+邵氏1,https://putian.750319.xyz/live/movie-lbsswx.m3u8
+邵氏2,https://putian.750319.xyz/live/movie-lbssdz.m3u8
+邵氏3,https://putian.750319.xyz/live/movie-lbssxj.m3u8
+TVBS亚洲,https://putian.750319.xyz/live/movie-tvbsya.m3u8
+CHC家庭影院,https://putian.750319.xyz/live/movie-chcjt.m3u8
+CHC动作电影,https://putian.750319.xyz/live/movie-chcdz.m3u8
+龙华电影,https://putian.750319.xyz/live/movie-lhdy.m3u8
+龙华经典,https://putian.750319.xyz/live/movie-lhjd.m3u8
+龙华洋片,https://putian.750319.xyz/live/movie-lhyp.m3u8
+龙华戏剧,https://putian.750319.xyz/live/movie-lhxj.m3u8
+龙华日韩,https://putian.750319.xyz/live/movie-lhrh.m3u8
+龙华偶像,https://putian.750319.xyz/live/movie-lhox.m3u8
+龙华卡通,https://putian.750319.xyz/live/movie-lhkt.m3u8
+靖天映画,https://putian.750319.xyz/live/movie-gtv-jtmovie.m3u8
+靖天电影,https://putian.750319.xyz/live/movie-gtv-jtfilm.m3u8
+amc电影,https://putian.750319.xyz/live/movie-gtv-amc.m3u8
+经典电影,https://putian.750319.xyz/live/movie-gtv-classic.m3u8
 
 💝🇨🇳 iptv网络频道,#genre#
 
@@ -235,3 +239,4 @@ https://p2.bdstatic.com/rtmp.liveshow.lss-user.baidubce.com/live/stream_bduid_64
 https://res.cctvnews.cctv.com/video/3005/record/cctv/merge1/133396667284143308839013005/8fbd6180bdef4da19f6155cf6b4652e1-4.m3u8
 春晚2026中央电视台春节联欢晚会,
 https://v.lzcdn28.com/20260217/8616_1de9f6e5/index.m3u8
+
