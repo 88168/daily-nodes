@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 13:50:26），格式：stable-id,签名主清单URL,到期epoch（秒）
+# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 14:00:32），格式：stable-id,签名主清单URL,到期epoch（秒）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件，不再现问签名 API
-pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=9ee8159e1796575026,1796575026
-pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=d3e97a051796575026,1796575026
-xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=af8c147b1796575026,1796575026
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=25e21ec11796575031,1796575031
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=99a4435a1796575035,1796575035
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=4ab0ba5c1796575037,1796575037
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=a3cdfb658f3f3cd8715724d06deadcf0&txTime=6b15763e,1796568638
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=a887113c6841f53958e4c9093ff51ea9&txTime=6b157642,1796568642
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=ca2d8eb2faf5817138611e58b461291a&txTime=6b157646,1796568646
+pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=ed93175c1796575634,1796575634
+pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=cc015f591796575634,1796575634
+xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=e2cbf9a91796575634,1796575634
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=5de27b871796575635,1796575635
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=52a178f41796575639,1796575639
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=427979801796575640,1796575640
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=56948197ee207469a61434b43061c63c&txTime=6b15789a,1796569242
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=ed856fe6e4310b935918a5368f88827b&txTime=6b15789e,1796569246
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=15d6ac7c01518dee4db6962cda139da0&txTime=6b1578a2,1796569250
