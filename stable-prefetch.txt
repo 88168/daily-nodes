@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 08:33:51），格式：stable-id,签名主清单URL,到期epoch（秒）
+# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 08:42:06），格式：stable-id,签名主清单URL,到期epoch（秒）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件，不再现问签名 API
-pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=d5666cfa1796556032,1796556032
-pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=0859ef571796556032,1796556032
-xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=a0523e9c1796556032,1796556032
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=9eba74221796556034,1796556034
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=55963f621796556036,1796556036
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=3b036abe1796556048,1796556048
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=c85d0a326d9693053f219ae51f1a3fa9&txTime=6b152c11,1796549649
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=be714089cfb64ba5035fbe60ae249d9c&txTime=6b152c15,1796549653
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=d640fedc6c241423ac5e86d6c367167c&txTime=6b152c18,1796549656
+pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=d099242f1796556528,1796556528
+pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=c15436081796556528,1796556528
+xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=c4843aa41796556528,1796556528
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=409177151796556530,1796556530
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=59e3497e1796556532,1796556532
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=947bd7fd1796556533,1796556533
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=9d553f19aeff7496170e670970217942&txTime=6b152df6,1796550134
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=0a17b90b9bedab94cdffbacfed840a21&txTime=6b152df9,1796550137
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=b6043e7db0d8f73b585b9241001bfbcb&txTime=6b152dfb,1796550139
