@@ -31,6 +31,18 @@
 - 静态源是用户 IPTV 仓库里的 live.txt（TXT 格式：频道名,URL，每行一个）。
   用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
+- v7.10（2026-12-06）：港澳台与港澳台电影合并成一组。用户 13:24 报香色里
+  两组“重了”、港澳台电影分类显示“没有相关内容”、港澳台不能播。查实两点：
+  ① v7.7 的 .xbs 里港澳台电影分类的 JSParser 是恒真式
+  （group.indexOf('港澳台电影') < 0 || group.indexOf('港澳台电影') >= 0，
+  永远 continue），该分类在香色里永远是空的——这是电影组“没有相关内容”
+  的直接原因；② 港澳台 18 台的 hktw.php?id= 入口没有 .m3u8 后缀，
+  香色/IJK 很可能不认（上游清单本身是好的，rthk31 实测 200/0.97s）。
+  修法：merged.txt 与 live.txt 只留一个“💝🇨🇳 iptv港澳台”组，
+  18 台直播 + 21 台电影 = 39 台；18 台直播改走稳定地址
+  /live/hktw-<id>.m3u8（/港澳台/hktw.php 老路由保留作兜底）；
+  合并脚本与 Worker 的自愈逻辑都按新结构来（港澳台组少于 39 台就补回
+  并警告）。分组 11 组变 10 组，.xbs 必须重做重导（见 v7.10-说明.md）。
 - v7.9（2026-12-06）：港澳台直播 18 台自愈——2026-12-05 13:14 live.txt
   提交 214b449b（"Update live.txt"）把该组 18 台删了（组内只剩凤凰 3 行 +
   电影 14 行），之后每次 Merge（含 #49）都从损坏的 live.txt 重建出空组。
@@ -44,6 +56,9 @@
   再接着是“凤凰台”分组（3 路），后面是 live.txt 的其余频道。
   其中旧的莆田条目（第三方中转 / 网页链接）和旧凤凰条目
   （过期签名 / fhx.php）已去掉，避免重复。
+  v7.10：港澳台组与港澳台电影组合并为一个“💝🇨🇳 iptv港澳台”组（39 台），
+  输出共 10 组（福建台、央视-咪咕、咪咕-卫视、咪咕-影视、央视卫视-华视界、
+  凤凰台、港澳台、网络频道、福建移动频道、历年春晚）。
   福建的 9 路 OTT 备用地址已从 live.txt 里去掉，不会出现在列表里。
 - 莆田接口失败时不覆盖旧的 merged.txt（旧地址在过期前仍可用），退出 1。
   凤凰接口失败时只跳过凤凰分组，不影响合并。
@@ -103,7 +118,8 @@ STABLE_ID_BY_NAME = {
 
 
 # v7.7 电影组（21 台；CHC影迷电影已在咪咕-影视组，天映 typd 已死，均不进组）
-MOVIE_GROUP = "💝🇨🇳 iptv港澳台电影"
+# v7.10：21 台电影不再单独成组，并进“💝🇨🇳 iptv港澳台”组（见 ensure_hktw_group），
+# MOVIE_GROUP 常量删除；MOVIE_LIST 仍是电影 21 台的表。
 MOVIE_LIST = [
     ("成龙", "movie-lbcl"), ("周润发", "movie-lbzrf"), ("周星驰", "movie-lbzxc"),
     ("林正英", "movie-lblzy"), ("邵氏1", "movie-lbsswx"), ("邵氏2", "movie-lbssdz"),
@@ -119,12 +135,18 @@ OLD_MOVIE_NAMES = {"成龙", "周润发", "周星驰", "林正英", "邵氏1", "
 OLD_MOVIE_URL_RE = re.compile(r"zbdq5|gslb/dsdqpub|107\.150\.60\.122/live/lb", re.I)
 
 
-# v7.9：港澳台直播 18 台原样表（2026-12-05 11:28 版 live.txt，提交 cc6f53f1；
-# 地址是 Worker 的 /港澳台/hktw.php 中继，v7.3 分片 302 做法，不走 InfinityFree）。
-# 2026-12-05 13:14 live.txt 提交 214b449b 把这 18 行删了，此后每次 Merge
-# （含 #49）都从损坏的 live.txt 重建出空的港澳台组；本表只在该组缺失/不全
-# 时补回，已有 18 台时一字不动。goodtv/goodtv2 不在表里（从未进过合并列表）。
-HKTW_BASE = "https://putian.750319.xyz/港澳台/hktw.php?id="
+# v7.10：港澳台直播 18 台原样表（2026-12-05 11:28 版 live.txt，提交 cc6f53f1；
+# 台名/id 与 v7.9 一字不差）。v7.9 时地址是 Worker 的 /港澳台/hktw.php 中继
+# （v7.3 分片 302 做法，不走 InfinityFree）；v7.10 起改走稳定地址
+# /live/hktw-<id>.m3u8（与其它 60 台稳定地址同一路由，分片 .ts 302，
+# 入口带 .m3u8 后缀，香色/IJK 才认）。/港澳台/hktw.php 老路由在 Worker
+# 里保留作兜底，不删。2026-12-05 13:14 live.txt 提交 214b449b 把这 18 行
+# 删了，此后每次 Merge（含 #49）都从损坏的 live.txt 重建出空的港澳台组；
+# 本表只在该组缺失/不全时补回，已有 18 台时一字不动。
+# goodtv/goodtv2 不在表里（从未进过合并列表）。
+# v7.10：18 台直播与 21 台电影并成一个“💝🇨🇳 iptv港澳台”组（39 台），
+# 见 ensure_hktw_group；单独的“港澳台电影”分组不再输出。
+HKTW_STABLE_BASE = "https://putian.750319.xyz/live/hktw-"
 HKTW_LIVE_18 = [
     ("港台电视31", "rthk31"), ("港台电视32", "rthk32"),
     ("HOY TV", "hoy"), ("HOY资讯台", "hoy78"), ("NOW新闻台", "now"),
@@ -146,56 +168,10 @@ def _norm_group_name(header):
     return g.strip()
 
 
-def ensure_hktw_live(lines):
-    """港澳台直播组缺失/不全时按内置表补回 18 台。返回 (新列表, 补了几台, 组里原有几台)。
-    幂等：已有 18 台时一字不动；只补缺的 id，不重复、不改顺序、不动其它组。"""
-    hdr_idx = None
-    end_idx = len(lines)
-    for i, line in enumerate(lines):
-        if ",#genre#" in line:
-            if _norm_group_name(line) == "港澳台":
-                hdr_idx = i
-            elif hdr_idx is not None:
-                end_idx = i
-                break
-    present = set()
-    if hdr_idx is not None:
-        for line in lines[hdr_idx + 1:end_idx]:
-            m = re.search(r"hktw\.php\?id=([A-Za-z0-9]+)", line)
-            if m and m.group(1) not in HKTW_PHOENIX_IDS:
-                present.add(m.group(1))
-    missing = [(n, i) for n, i in HKTW_LIVE_18 if i not in present]
-    if not missing:
-        return lines, 0, len(present)
-    if hdr_idx is None:
-        # 整组都没了：插到“港澳台电影”组前面，没有就插到“网络频道”前面，再没有就追加到末尾
-        at = None
-        for i, line in enumerate(lines):
-            if ",#genre#" in line and _norm_group_name(line) in ("港澳台电影", "网络频道"):
-                at = i
-                break
-        if at is None:
-            at = len(lines)
-        group = ["%s,#genre#" % "💝🇨🇳 iptv港澳台", ""] + \
-            ["%s,%s%s" % (n, HKTW_BASE, i) for n, i in HKTW_LIVE_18] + [""]
-        print("[警告] live.txt 里港澳台直播组整个缺失，已按 v7.9 内置表补回 18 台；"
-              "请检查 live.txt 是否又被覆盖（2026-12-05 13:14 那次就是这样丢的）", flush=True)
-        return lines[:at] + group + lines[at:], len(missing), 0
-    insert_at = hdr_idx + 1
-    while insert_at < end_idx and not lines[insert_at].strip():
-        insert_at += 1
-    new_lines = (lines[:insert_at] +
-                 ["%s,%s%s" % (n, HKTW_BASE, i) for n, i in missing] +
-                 lines[insert_at:])
-    print("[警告] live.txt 里港澳台直播组只有 %d/18 台，"
-          "已按 v7.9 内置表补回 %d 台（%s）；"
-          "请检查 live.txt 是否又被覆盖（2026-12-05 13:14 那次就是这样丢的）"
-          % (len(present), len(missing), "、".join(n for n, _ in missing)), flush=True)
-    return new_lines, len(missing), len(present)
-
-
 def is_old_movie(line):
-    """旧的电影直连行（港澳台组里的 14 行）：按台名或 URL 特征认。"""
+    """旧的电影直连行（港澳台组里的 14 行）：按台名或 URL 特征认。
+    注意：v7.10 的新电影行（稳定地址 /live/movie-*.m3u8）台名也在
+    OLD_MOVIE_NAMES 里，调用方必须先排除稳定地址行再调本函数。"""
     s = line.strip()
     if not s or s.startswith("#") or ",#genre#" in s or "," not in s:
         return False
@@ -205,58 +181,122 @@ def is_old_movie(line):
     return bool(OLD_MOVIE_URL_RE.search(url))
 
 
-def insert_movie_group(lines):
-    """去掉旧的 14 行电影直连地址和旧电影分组，在港澳台组后面插新的
-    “💝🇨🇳 iptv港澳台电影”组（21 台稳定地址）。幂等。"""
-    out = []
+def ensure_hktw_group(lines):
+    """港澳台组自愈 + 电影并组（v7.10）：只留一个“💝🇨🇳 iptv港澳台”组，
+    含 18 台直播（稳定 /live/hktw-<id>.m3u8）+ 21 台电影（稳定
+    /live/movie-<id>.m3u8）= 39 台。做四件事：
+    ① 旧的“港澳台电影”分组整段去掉，行按 MOVIE_LIST 并进港澳台组；
+    ② 组里旧的 14 行电影直连地址去掉（is_old_movie；已是稳定地址的
+       21 台电影行不受影响）；
+    ③ 组里旧的 hktw.php?id= 地址改写成稳定地址；组里凤凰行去掉
+       （凤凰台分组另有 3 台）；
+    ④ 缺的直播/电影按内置表补回并打印警告；已有 39 台时一字不动。
+    返回 (新列表, 动了几台, 组里原有直播几台, 组里原有电影几台)。"""
+    # --- 第 1 步：去掉旧电影分组整段、旧电影直连行、港澳台组里的凤凰行 ---
+    cleaned = []
     group = None
-    inserted = False
-    in_movie = False
-
-    def push():
-        nonlocal inserted
-        out.append("%s,#genre#" % MOVIE_GROUP)
-        out.append("")
-        for name, sid in MOVIE_LIST:
-            out.append("%s,%s%s.m3u8" % (name, STABLE_BASE, sid))
-        out.append("")
-        inserted = True
-
+    folded_movie_group = False
+    dropped_old_movie = 0
+    dropped_phoenix = 0
     for line in lines:
         s = line.strip()
         if ",#genre#" in s:
-            g = s.split(",#genre#")[0].strip()
-            if g.startswith("💝🇨🇳 iptv"):
-                g = g[len("💝🇨🇳 iptv"):]
-            elif g.startswith("💝 "):
-                g = g[2:]
-            elif g.startswith("💝"):
-                g = g[1:]
-            g = g.strip()
+            g = _norm_group_name(line)
             if g == "港澳台电影":
-                if not inserted:
-                    push()
-                in_movie = True
+                folded_movie_group = True
                 group = g
                 continue
-            if in_movie:
-                in_movie = False
-            if group == "港澳台" and not inserted:
-                push()
             group = g
-            out.append(line)
+            cleaned.append(line)
             continue
-        if in_movie:
+        if group == "港澳台电影":
+            continue  # 旧电影组里的行整段去掉，后面按 MOVIE_LIST 重插
+        if group == "港澳台" and is_old_phoenix(line):
+            dropped_phoenix += 1
             continue
-        if is_old_movie(line):
+        if is_old_movie(line) and not re.search(r"/live/movie-[A-Za-z0-9-]+\.m3u8", line):
+            dropped_old_movie += 1
             continue
-        out.append(line)
-    if not inserted:
-        while out and not out[-1].strip():
-            out.pop()
-        out.append("")
-        push()
-    return out
+        cleaned.append(line)
+    lines = cleaned
+    # --- 第 2 步：定位港澳台组，数现有的直播 id 与电影 sid ---
+    hdr_idx = None
+    end_idx = len(lines)
+    for i, line in enumerate(lines):
+        if ",#genre#" in line:
+            if _norm_group_name(line) == "港澳台":
+                hdr_idx = i
+            elif hdr_idx is not None:
+                end_idx = i
+                break
+    present_live = set()
+    present_movie = set()
+    unknown_rows = []
+    if hdr_idx is not None:
+        for line in lines[hdr_idx + 1:end_idx]:
+            s = line.strip()
+            if not s:
+                continue
+            m = re.search(r"/live/hktw-([A-Za-z0-9]+)\.m3u8", line)
+            if m:
+                present_live.add(m.group(1))
+                continue
+            m = re.search(r"hktw\.php\?id=([A-Za-z0-9]+)", line)
+            if m and m.group(1) not in HKTW_PHOENIX_IDS:
+                present_live.add(m.group(1))
+                continue
+            m = re.search(r"/live/(movie-[A-Za-z0-9-]+)\.m3u8", line)
+            if m:
+                present_movie.add(m.group(1))
+                continue
+            if ",#genre#" in line:
+                continue
+            unknown_rows.append(line)
+    missing_live = [(n, i) for n, i in HKTW_LIVE_18 if i not in present_live]
+    missing_movie = [(n, i) for n, i in MOVIE_LIST if i not in present_movie]
+    fixed = len(missing_live) + len(missing_movie)
+    # 旧 hktw.php 行要改写成稳定地址的台数（已在组里的 legacy 行）
+    legacy_rows = 0
+    if hdr_idx is not None:
+        for line in lines[hdr_idx + 1:end_idx]:
+            if re.search(r"hktw\.php\?id=([A-Za-z0-9]+)", line):
+                legacy_rows += 1
+    # --- 第 3 步：重建港澳台组内容（直播 18 表序 + 电影 21 表序 + 未知行原样保留） ---
+    group_rows = ["%s,%s%s.m3u8" % (n, HKTW_STABLE_BASE, i) for n, i in HKTW_LIVE_18]
+    group_rows += ["%s,%s%s.m3u8" % (n, STABLE_BASE, i) for n, i in MOVIE_LIST]
+    group_rows += unknown_rows
+    if hdr_idx is None:
+        # 整组都没了：插到“网络频道”组前面，没有就追加到末尾
+        at = None
+        for i, line in enumerate(lines):
+            if ",#genre#" in line and _norm_group_name(line) == "网络频道":
+                at = i
+                break
+        if at is None:
+            at = len(lines)
+        group = ["%s,#genre#" % "💝🇨🇳 iptv港澳台", ""] + group_rows + [""]
+        print("[警告] live.txt 里港澳台组整个缺失，已按 v7.10 内置表补回 39 台"
+              "（18 直播 + 21 电影）；请检查 live.txt 是否又被覆盖"
+              "（2026-12-05 13:14 那次就是这样丢的）", flush=True)
+        return lines[:at] + group + lines[at:], len(missing_live) + len(missing_movie), 0, 0
+    new_lines = lines[:hdr_idx + 1] + [""] + group_rows + [""] + lines[end_idx:]
+    if fixed or legacy_rows or folded_movie_group or dropped_old_movie or dropped_phoenix:
+        parts = []
+        if folded_movie_group:
+            parts.append("旧电影组已并入")
+        if dropped_old_movie:
+            parts.append("去掉 %d 行旧电影直连地址" % dropped_old_movie)
+        if dropped_phoenix:
+            parts.append("去掉 %d 行凤凰行（凤凰台分组另有 3 台）" % dropped_phoenix)
+        if legacy_rows:
+            parts.append("改写 %d 行 hktw.php 为稳定地址" % legacy_rows)
+        print("[警告] 港澳台组已按 v7.10 合并：直播 %d/18、电影 %d/21"
+              "（补回 %d 台直播、%d 台电影%s）"
+              % (len(present_live), len(present_movie),
+                 len(missing_live), len(missing_movie),
+                 "；" + "；".join(parts) if parts else ""),
+              flush=True)
+    return new_lines, fixed, len(present_live), len(present_movie)
 
 
 def stable_url(name, url):
@@ -668,13 +708,12 @@ def main():
             lines.append("%s,%s" % (name, url))
         lines.append("")
     lines.extend(rest)
-    # v7.9：港澳台直播组缺失/不全时按内置表补回 18 台（live.txt 2026-12-05
-    # 13:14 被删后每次 Merge 都出空组；补回后电影组再按 v7.7 接在它后面）
-    lines, _hktw_fixed, _hktw_had = ensure_hktw_live(lines)
-    # v7.7：去掉旧的 14 行电影直连地址，在港澳台组后面插电影组（21 台稳定地址）
-    lines = insert_movie_group(lines)
+    # v7.10：港澳台组自愈 + 电影并组（一次调用）：只留一个港澳台组 39 台
+    # （18 直播稳定地址 + 21 电影稳定地址）；旧电影分组、旧直连地址、
+    # hktw.php 旧地址都在这里一次归一化
+    lines, _hktw_fixed, _hktw_had_live, _hktw_had_movie = ensure_hktw_group(lines)
     merged = "\n".join(lines) + "\n"
-    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加咪咕-卫视 %d 路（%s）；新加咪咕-影视 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址；新加港澳台电影 21 路（稳定地址）"
+    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加咪咕-卫视 %d 路（%s）；新加咪咕-影视 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址；港澳台组 39 台（18 直播 + 21 电影，稳定地址，v7.10 合并）"
           % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),
              len(migu), "、".join(n for n, _ in migu) or "无",
              len(migu_weishi), "、".join(n for n, _ in migu_weishi) or "无",
