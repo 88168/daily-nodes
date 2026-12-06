@@ -3,8 +3,7 @@
 莆田一套,https://putian.750319.xyz/live/pttv1.m3u8
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
-海峡卫视,https://putian.750319.xyz/live/haixia.m3u8
-福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=208bfa821796542612
+福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=bfb65dfa1796546039
 福建新闻,https://putian.750319.xyz/live/fjxw.m3u8
 福建旅游,https://putian.750319.xyz/live/fjly.m3u8
 

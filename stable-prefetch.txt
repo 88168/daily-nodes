@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 04:49:14），格式：stable-id,签名主清单URL,到期epoch（秒）
+# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 05:46:28），格式：stable-id,签名主清单URL,到期epoch（秒）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件，不再现问签名 API
-pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=aaf534721796542577,1796542577
-pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=8d7541631796542577,1796542577
-xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=e4849e4e1796542577,1796542577
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=807dd39d1796542579,1796542579
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=aaf7dfa41796542581,1796542581
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=84122d611796542582,1796542582
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=1f6be176a1d968815d4922be5769e1a8&txTime=6b14f777,1796536183
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=31e5017476c3cc33febc3db110f12a84&txTime=6b14f77b,1796536187
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=eebd5ce674e038e51e9809d272a66563&txTime=6b14f77d,1796536189
+pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=ad6e14741796545989,1796545989
+pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=9b2c45931796545989,1796545989
+xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=ff75262c1796545989,1796545989
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=7e6486c71796545991,1796545991
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=1278fc361796545995,1796545995
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=52bfd32c1796545996,1796545996
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=60818617f2499e15f9a5a5504b63d8df&txTime=6b1504ce,1796539598
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=9e382c58e86f51ad5aead9800922880c&txTime=6b1504d1,1796539601
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=e6ca4257be34883f9724830802289da2&txTime=6b1504d4,1796539604
