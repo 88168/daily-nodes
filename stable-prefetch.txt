@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 08:01:19），格式：stable-id,签名主清单URL,到期epoch（秒）
+# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 08:15:42），格式：stable-id,签名主清单URL,到期epoch（秒）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件，不再现问签名 API
-pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=c11ba74a1796554109,1796554109
-pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=729a54681796554109,1796554109
-xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=3f936fc81796554109,1796554109
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=09c1edc61796554111,1796554111
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=5c1657e41796554112,1796554112
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=a567bf061796554113,1796554113
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=fc6059ad350bc525ef9e76da84ecc180&txTime=6b152483,1796547715
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=a9b8d8fb36b88d370f17637ecbfe6cbe&txTime=6b152486,1796547718
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=7d1e1aaeb2934e7bc765b492086be5cd&txTime=6b152489,1796547721
+pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=9cbb78e41796554974,1796554974
+pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=b081beb91796554974,1796554974
+xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=5d697e181796554974,1796554974
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=838db1401796554975,1796554975
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=d636cd591796554976,1796554976
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=ce16061d1796554978,1796554978
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=247e2cfc387b926876394e3a1a26c54c&txTime=6b1527e3,1796548579
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=8dc6d41cc0062c953b2b7a22299e4156&txTime=6b1527e6,1796548582
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=4d4cced021aa101fe2c95b940f2d97ca&txTime=6b1527e8,1796548584
