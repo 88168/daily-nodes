@@ -3,7 +3,6 @@
 莆田一套,https://putian.750319.xyz/live/pttv1.m3u8
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
-海峡卫视,https://putian.750319.xyz/live/haixia.m3u8
 福建新闻,https://putian.750319.xyz/live/fjxw.m3u8
 福建旅游,https://putian.750319.xyz/live/fjly.m3u8
 
@@ -30,11 +29,16 @@ CCTV17,https://putian.750319.xyz/live/migu-cctv17.m3u8
 
 湖南卫视,http://173.208.212.130:8181/720p/hnws.m3u8
 浙江卫视,http://173.208.212.130:8181/720p/zjws.m3u8
+江苏卫视,https://putian.750319.xyz/live/migu-jiangsu.m3u8
+东方卫视,https://putian.750319.xyz/live/migu-dongfang.m3u8
+湖北卫视,https://putian.750319.xyz/live/migu-hubei.m3u8
 重庆卫视,https://putian.750319.xyz/live/migu-chongqing.m3u8
 天津卫视,https://putian.750319.xyz/live/migu-tianjin.m3u8
+陕西卫视,https://putian.750319.xyz/live/migu-shanxi3.m3u8
 西藏卫视,https://putian.750319.xyz/live/migu-xizang.m3u8
 贵州卫视,https://putian.750319.xyz/live/migu-guizhou.m3u8
 深圳卫视,https://putian.750319.xyz/live/migu-shenzhen.m3u8
+江西卫视,https://putian.750319.xyz/live/migu-jiangxi.m3u8
 
 💝🇨🇳 iptv咪咕-影视,#genre#
 
@@ -122,16 +126,16 @@ TVB亚洲武侠,https://putian.750319.xyz/live/hktw-yzwx.m3u8
 台视新闻,https://putian.750319.xyz/live/hktw-ttvnews.m3u8
 客家电视,https://putian.750319.xyz/live/hktw-hakka.m3u8
 美好生活电视,https://putian.750319.xyz/live/hktw-bltv.m3u8
-成龙,http://199.168.97.90:88/applive/lbcl.m3u8?u=52.190.138.34&t=1796544986&k=efb3e75981adce03530aed4be927da5a&a=zbdq5
-周润发,http://107.150.42.114:82/live/lbzrf.m3u8?jsbt=1796544990&jsbk=a639869fffedf0736714ed3aa67b2c04&from=zbdq6
-周星驰,http://107.150.42.114:82/live/lbzxc.m3u8?jsbt=1796544991&jsbk=384f29797268be72b680a6cdff2edd57&from=zbdq6
-林正英,http://69.197.146.178:88/applive/mkt.m3u8?u=52.190.138.34&t=1796544995&k=59848d7251a21c3507581f3e68f9b236&a=tvzb0006
-邵氏1,http://69.197.135.170:82/live/lbsswx.m3u8?jsbt=1796544995&jsbk=223a47554a42bcb6f075e0bd92e271fc&from=zbdq5
-邵氏2,http://69.197.135.170:82/live/lbssdz.m3u8?jsbt=1796544996&jsbk=49fafa2e671b0935ef91d7d513d86a81&from=zbdq5
-邵氏3,http://69.197.135.170:82/live/lbssxj.m3u8?jsbt=1796544997&jsbk=41789a3374bb2f5524cfcec892a7249b&from=zbdq5
+成龙,http://199.168.97.90:88/applive/lbcl.m3u8?u=40.124.164.194&t=1796546059&k=1148f5e4c4206c8f54d3fad6249e917d&a=zbdq5
+周润发,http://107.150.42.114:82/live/lbzrf.m3u8?jsbt=1796546060&jsbk=4e524fba89224c1bc18518dd74765bd6&from=zbdq6
+周星驰,http://107.150.35.234:88/applive/mkt.m3u8?u=40.124.164.194&t=1796546061&k=3ce4caf4f78595edd6b00ddf492cd8e3&a=tvzb0006
+林正英,http://107.150.60.122:88/applive/lblzy.m3u8?u=40.124.164.194&t=1796546062&k=5c6662eeea2fc5d73d0c7561bdc5bf04&a=zbdq6
+邵氏1,http://69.197.135.170:82/live/lbsswx.m3u8?jsbt=1796546063&jsbk=cc9d17aeea674efa5291c9f7f9f2cba8&from=zbdq5
+邵氏2,http://69.197.135.170:82/live/lbssdz.m3u8?jsbt=1796546063&jsbk=b33d9a1ec74a7897f57b4bc2ac5417c4&from=zbdq5
+邵氏3,http://69.197.135.170:82/live/lbssxj.m3u8?jsbt=1796546064&jsbk=636b28bc02bc262d31835d01954ae8ad&from=zbdq5
 TVBS亚洲,http://38.64.72.148/hls/modn/list/4005/chunklist0.m3u8
-CHC家庭影院,http://173.208.187.18:82/live/chcjt.m3u8?jsbt=1796545002&jsbk=3a2b586fdb634c4dca9a58155782d9a7&from=zbdq7
-CHC动作电影,http://173.208.187.18:82/live/chcdz.m3u8?jsbt=1796545004&jsbk=61fdf8be29ffe3ef41123d2c649a7a21&from=zbdq4
+CHC家庭影院,http://69.30.245.194:82/live/chcjt.m3u8?jsbt=1796546066&jsbk=40873005fcc25cb927a73080028df249&from=zbdq7
+CHC动作电影,http://69.30.245.194:82/live/chcdz.m3u8?jsbt=1796546068&jsbk=8465a7f117ca1ecf1ea38fd459113baf&from=zbdq4
 龙华电影,https://putian.750319.xyz/live/movie-lhdy.m3u8
 龙华经典,https://putian.750319.xyz/live/movie-lhjd.m3u8
 龙华洋片,https://putian.750319.xyz/live/movie-lhyp.m3u8

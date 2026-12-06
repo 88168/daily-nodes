@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 08:15:42），格式：stable-id,签名主清单URL,到期epoch（秒）
+# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 08:33:51），格式：stable-id,签名主清单URL,到期epoch（秒）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件，不再现问签名 API
-pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=9cbb78e41796554974,1796554974
-pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=b081beb91796554974,1796554974
-xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=5d697e181796554974,1796554974
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=838db1401796554975,1796554975
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=d636cd591796554976,1796554976
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=ce16061d1796554978,1796554978
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=247e2cfc387b926876394e3a1a26c54c&txTime=6b1527e3,1796548579
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=8dc6d41cc0062c953b2b7a22299e4156&txTime=6b1527e6,1796548582
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=4d4cced021aa101fe2c95b940f2d97ca&txTime=6b1527e8,1796548584
+pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=d5666cfa1796556032,1796556032
+pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=0859ef571796556032,1796556032
+xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=a0523e9c1796556032,1796556032
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=9eba74221796556034,1796556034
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=55963f621796556036,1796556036
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=3b036abe1796556048,1796556048
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=c85d0a326d9693053f219ae51f1a3fa9&txTime=6b152c11,1796549649
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=be714089cfb64ba5035fbe60ae249d9c&txTime=6b152c15,1796549653
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=d640fedc6c241423ac5e86d6c367167c&txTime=6b152c18,1796549656
