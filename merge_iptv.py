@@ -31,6 +31,13 @@
 - 静态源是用户 IPTV 仓库里的 live.txt（TXT 格式：频道名,URL，每行一个）。
   用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
+- v7.11（2026-12-06）：两处修法。① 咪咕-卫视湖南/浙江只有声音：已证实
+  HEVC 4K，原上游无 H.264 版；换网络频道组同款 H.264 直连（湖南 720p、
+  浙江 1080p），只动咪咕-卫视分组。② 电影 10 台（周星驰等）香色播不了：
+  302 链本机通，严格播放器模拟证实直连新路对“不跟 302 / 不更新 base”
+  两种模型免疫；列表里 10 台改写成预取最终地址直连（读 movie-prefetch.txt），
+  其余 11 台电影不动；Worker 侧 /live/movie-*.m3u8 另有改写直出（见 Worker）。
+  分组与组名不变，.xbs 不用重导。
 - v7.10（2026-12-06）：港澳台与港澳台电影合并成一组。用户 13:24 报香色里
   两组“重了”、港澳台电影分类显示“没有相关内容”、港澳台不能播。查实两点：
   ① v7.7 的 .xbs 里港澳台电影分类的 JSParser 是恒真式
@@ -115,6 +122,28 @@ STABLE_ID_BY_NAME = {
     "西藏卫视": "migu-xizang", "贵州卫视": "migu-guizhou", "深圳卫视": "migu-shenzhen",
     "江西卫视": "migu-jiangxi", "CHC影迷电影": "migu-chcym",
 }
+
+# v7.11：咪咕-卫视里湖南/浙江是 HEVC 4K（3840x2160，2026-12-06 ffprobe
+# 两次确认），香色播不出视频只有声音；原上游（芒果 hlsal-ldvt.qing.mgtv.com /
+# 浙视 ali-xwl.cztv.com）没有 H.264 版（channel1080p/720p 均 404），必须换源。
+# 换网络频道组同款 H.264 直连：湖南 720p、浙江 1080p（2026-12-06 实测：
+# ffprobe H.264、ffmpeg -t 10 exit 0、跟跳转全程 10 次 0.43–0.64 秒全 200）。
+# 入口本身无签名（302 到中继现签，最终地址 30 分钟一换），不会过期。
+# 备选都验过不合适：华视界 resolve 要 9–11.5 秒（香色等不起），且解析出的
+# ysp 地址 20 分钟内就 403；福建移动 ott 本机 20 秒连不上（可能仅限移动网内）。
+# 只在咪咕-卫视分组里换（见 main 里 migu_weishi 的处理），华视界/网络频道/
+# 福建移动里的同名台不动。4K HEVC 原地址见 v7.11-说明.md，不删上游信息。
+WEISHI_H264_DIRECT = {
+    "湖南卫视": "http://173.208.212.130:8181/720p/hnws.m3u8",
+    "浙江卫视": "http://173.208.212.130:8181/720p/zjws.m3u8",
+}
+# v7.11：电影 10 台直连最终地址（见 apply_movie_direct）。预取文件
+# movie-prefetch.txt 由 fetch_movie_all.py 每 30 分钟刷新，且 yml 里预取步
+# 在合并步之前跑，所以合并时文件是最新的（同一次 workflow 内生成）。
+MOVIE_PREFETCH_FILE = "movie-prefetch.txt"
+MOVIE_PREFETCH_IDS = ("movie-lbcl", "movie-lbzrf", "movie-lbzxc", "movie-lblzy",
+                      "movie-lbsswx", "movie-lbssdz", "movie-lbssxj", "movie-tvbsya",
+                      "movie-chcjt", "movie-chcdz")
 
 
 # v7.7 电影组（21 台；CHC影迷电影已在咪咕-影视组，天映 typd 已死，均不进组）
@@ -611,6 +640,66 @@ def load_migu(path):
     return out
 
 
+def load_movie_prefetch(path=MOVIE_PREFETCH_FILE):
+    """读电影预取文件，返回 {stable-id: 最终签名地址}。文件缺失、行太旧
+    （生成超过 1 小时）时返回 {}（调用方保留稳定地址，不报错，合并继续）。
+    注意：Worker 的 fetchMoviePrefetchUrl 另有 40 分钟上限；这里放宽到
+    1 小时——超过 1 小时的旧行宁可不要，也别把死地址写进列表。"""
+    out = {}
+    if not os.path.exists(path):
+        print("[提示] 没有 %s，电影 10 台保留稳定地址" % path, flush=True)
+        return out
+    now = int(time.time())
+    try:
+        with open(path, "r", encoding="utf-8", errors="ignore") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line.startswith("#"):
+                    continue
+                parts = line.split(",", 2)
+                if len(parts) != 3:
+                    continue
+                sid, url, gen = parts[0].strip(), parts[1].strip(), parts[2].strip()
+                if sid not in MOVIE_PREFETCH_IDS or not url.startswith("http"):
+                    continue
+                try:
+                    gen = int(gen)
+                except ValueError:
+                    continue
+                if now - gen > 3600:
+                    continue
+                out[sid] = url
+    except OSError as e:
+        print("[提示] 读 %s 失败（%s），电影 10 台保留稳定地址" % (path, e), flush=True)
+        return {}
+    print("[OK] 电影预取：%d/10 台可用（%s）" % (len(out), path), flush=True)
+    return out
+
+
+def apply_movie_direct(lines, prefetch):
+    """v7.11：电影 10 台在列表里改写成直连最终地址（去掉 Worker 302 这一跳）。
+    严格播放器模拟（v7.11-work/strict-player.mjs）证实：不跟 302、或跳转后
+    不更新 base URL 的模型在 302 旧路下失败，在直连新路下通过；对照组
+    （咪咕湖南 302）在同样严格的模型下也失败，说明模型比香色严格——
+    直连的意义是“对这两种故障模式免疫”，不是断言香色就是这么坏的。
+    只换 /live/movie-<id>.m3u8 形式的行（10 台预取电影），其余 11 台电影
+    （龙华/靖天系）仍走稳定地址；预取里没有的行保留稳定地址。
+    返回 (新行, 换了几台)。"""
+    if not prefetch:
+        return lines, 0
+    swapped = 0
+    out = []
+    for line in lines:
+        m = re.search(r"/live/(movie-[A-Za-z0-9-]+)\.m3u8", line)
+        if m and m.group(1) in prefetch and "," in line:
+            name = line.split(",", 1)[0]
+            out.append("%s,%s" % (name, prefetch[m.group(1)]))
+            swapped += 1
+        else:
+            out.append(line)
+    return out, swapped
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else "live.txt"
     out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
@@ -644,6 +733,8 @@ def main():
     migu = load_migu(MIGU_FILE)
     # v7.7 新增：咪咕-卫视 13 台、咪咕-影视 1 台
     migu_weishi = load_migu(MIGU_WEISHI_FILE)
+    # v7.11：湖南/浙江 HEVC 4K 换 H.264 直连（只动咪咕-卫视分组）
+    migu_weishi = [(n, WEISHI_H264_DIRECT.get(n, u)) for n, u in migu_weishi]
     migu_yingshi = load_migu(MIGU_YINGSHI_FILE)
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
@@ -712,6 +803,11 @@ def main():
     # （18 直播稳定地址 + 21 电影稳定地址）；旧电影分组、旧直连地址、
     # hktw.php 旧地址都在这里一次归一化
     lines, _hktw_fixed, _hktw_had_live, _hktw_had_movie = ensure_hktw_group(lines)
+    # v7.11：电影 10 台改直连最终地址（预取文件是同一次 workflow 刚刷新的）
+    _movie_prefetch = load_movie_prefetch()
+    lines, _movie_swapped = apply_movie_direct(lines, _movie_prefetch)
+    if _movie_swapped:
+        print("[OK] 电影直连：%d/10 台改写成最终地址" % _movie_swapped, flush=True)
     merged = "\n".join(lines) + "\n"
     print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加咪咕-卫视 %d 路（%s）；新加咪咕-影视 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址；港澳台组 39 台（18 直播 + 21 电影，稳定地址，v7.10 合并）"
           % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),

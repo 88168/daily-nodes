@@ -31,6 +31,11 @@
 # 地址，Worker 同样 302 过去，播放器直连。
 # 单台失败只跳过该台、保留文件里的旧行（旧签名没过期就能播）；全部
 # 失败且没有可用旧行才退出 1（yml 里本步带 || echo 兜底，不会拖垮合并）。
+# v7.11（2026-12-06）：测速重试。周星驰最终地址分片速度只有 0.21–0.52 MB/s，
+# 同网其它台 2.2–3.1 MB/s——最终地址 host 会轮换（105/byt/mkt，
+# 204.12.234.154/107.150.35.234），慢 host 的地址写进预取文件，香色播起来
+# 就卡/播不了。改动：解析出最终地址后下第一个分片测速，同一入口最多试 3 次
+# 保留最快，>= 1 MB/s 立刻接受。测速从 Actions 机器量，只是快慢的代理指标。
 # 用法：python3 fetch_movie_all.py [输出目录，默认当前目录]
 import os
 import sys
@@ -73,7 +78,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def resolve_entry(entry):
-    """跟最多 5 次跳转拿最终地址；200 且是清单的直接当最终地址。"""
+    """跟最多 5 次跳转拿最终地址；200 且是清单的直接当最终地址。
+    返回 (最终地址, 清单头 4096 字节文本)，失败返回 (None, None)。
+    v7.11：调用方拿 body 找第一个分片测速。"""
     url = entry
     opener = urllib.request.build_opener(NoRedirect)
     for hop in range(5):
@@ -82,19 +89,45 @@ def resolve_entry(entry):
             resp = opener.open(req, timeout=TIMEOUT)
             body = resp.read(4096).decode("utf-8", "replace")
             if "#EXTM3U" not in body:
-                return None
-            return url
+                return None, None
+            return url, body
         except urllib.error.HTTPError as e:
             if e.code in (301, 302, 303, 307, 308):
                 loc = e.headers.get("Location")
                 if not loc or not loc.startswith("http"):
-                    return None
+                    return None, None
                 url = urllib.parse.urljoin(url, loc)
                 continue
-            return None
+            return None, None
         except Exception:
-            return None
-    return None
+            return None, None
+    return None, None
+
+
+def measure_segment_speed(final_url, playlist_body):
+    """下最终清单里的第一个分片测速（最多读 2MB、10 秒上限），返回 B/s；
+    失败返回 0。分片地址是相对地址，按最终地址解析（不带 query 也能拉，
+    2026-12-06 已验证有 query/无 query 都是 200）。"""
+    seg = None
+    for raw in (playlist_body or "").splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            seg = line
+            break
+    if not seg:
+        return 0
+    seg_url = urllib.parse.urljoin(final_url, seg)
+    t0 = time.time()
+    try:
+        req = urllib.request.Request(seg_url, headers=UA)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = resp.read(2 * 1024 * 1024)
+        dt = time.time() - t0
+        if dt <= 0:
+            return 0
+        return len(data) / dt
+    except Exception:
+        return 0
 
 
 def verify_final(url):
@@ -120,15 +153,30 @@ def gen_epoch(url):
 
 
 def resolve_channel(name, entries):
-    """逐个镜像试一轮，全失败再试一轮（上游偶发抖动）。"""
-    for round_no in range(2):
-        for entry in entries:
-            final = resolve_entry(entry)
-            if final and verify_final(final):
-                return final
-        if round_no == 0:
-            print("    %s：第 1 轮全失败，重试一轮" % name, flush=True)
-            time.sleep(3)
+    """v7.11：逐个镜像试，每个镜像最多解析 3 次，保留测速最快的一条；
+    速度 >= 1 MB/s 立刻接受。镜像本身不通（解析失败）换下一个镜像。
+    全失败返回 None（调用方保留旧行）。"""
+    best = None  # (final_url, speed_Bps)
+    for entry in entries:
+        for attempt in range(3):
+            final, body = resolve_entry(entry)
+            if not final:
+                break  # 入口本身不通，换镜像
+            if not verify_final(final):
+                break  # 最终地址验活失败，换镜像
+            speed = measure_segment_speed(final, body)
+            print("    [测速] %s %s %.0f KB/s（第 %d 次）"
+                  % (name, final[:72], speed / 1024, attempt + 1), flush=True)
+            if best is None or speed > best[1]:
+                best = (final, speed)
+            if speed >= 1_000_000:
+                return best[0]
+            time.sleep(1)
+        if best is not None:
+            break  # 第一个通的镜像为准（原逻辑），只在它内部比速度
+    if best is not None:
+        print("    [测速] %s 取最快 %.0f KB/s" % (name, best[1] / 1024), flush=True)
+        return best[0]
     return None
 
 
