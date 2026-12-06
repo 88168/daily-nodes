@@ -64,11 +64,123 @@ TIMEOUT = 15
 MAX_RETRIES = 3
 URL_RE = re.compile(r"^https://live\d\.ptbtv\.com/([a-z0-9]+)/playlist\.m3u8\?_upt=([0-9a-f]{8})(\d{10})$", re.I)
 LIVE_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/live.txt"
-PUTIAN_GROUP = "福建台"
+PUTIAN_GROUP = "💝🇨🇳 iptv福建台"  # v7.7：与 Worker 的 PUTIAN_GROUP 一致（用户 2026-12-06 08:30 要求改名，一个逗号；用户原消息里的 ,, 是笔误）
 HSJ_FILE = "huashijie-china.m3u"
 HSJ_GROUP = "央视卫视-华视界"
 MIGU_FILE = "cctv-migu.txt"
 MIGU_GROUP = "央视-咪咕"
+MIGU_WEISHI_FILE = "migu-weishi.txt"  # v7.7 新增
+MIGU_WEISHI_GROUP = "💝🇨🇳 iptv咪咕-卫视"  # v7.7 新增
+MIGU_YINGSHI_FILE = "migu-yingshi.txt"  # v7.7 新增
+MIGU_YINGSHI_GROUP = "💝🇨🇳 iptv咪咕-影视"  # v7.7 新增
+# v7.7：39 台可播的稳定地址（CCTV2 除外）。列表里写稳定地址，不写直连签名
+# 地址；签名由 Worker 每次播放现取（持久缓存 + 5 秒上限），地址永不过期，
+# 老人连续看 3 小时以上也不会断。频道名 -> /live/<id>.m3u8 的 id。
+STABLE_BASE = "https://putian.750319.xyz/live/"
+STABLE_ID_BY_NAME = {
+    "莆田一套": "pttv1", "莆田二套": "pttv2", "仙游电视台": "xytv",
+    "海峡卫视": "haixia", "福建新闻": "fjxw", "福建旅游": "fjly",
+    "凤凰资讯": "fhzx", "凤凰中文": "fhzw", "凤凰香港": "fhhk",
+    "CCTV1": "migu-cctv1", "CCTV3": "migu-cctv3", "CCTV4": "migu-cctv4",
+    "CCTV5": "migu-cctv5", "CCTV5+": "migu-cctv5p", "CCTV6": "migu-cctv6",
+    "CCTV7": "migu-cctv7", "CCTV8": "migu-cctv8", "CCTV9": "migu-cctv9",
+    "CCTV10": "migu-cctv10", "CCTV11": "migu-cctv11", "CCTV12": "migu-cctv12",
+    "CCTV13": "migu-cctv13", "CCTV14": "migu-cctv14", "CCTV15": "migu-cctv15",
+    "CCTV17": "migu-cctv17",
+    "湖南卫视": "migu-hunan", "浙江卫视": "migu-zhejiang", "江苏卫视": "migu-jiangsu",
+    "东方卫视": "migu-dongfang", "广东卫视": "migu-guangdong", "湖北卫视": "migu-hubei",
+    "重庆卫视": "migu-chongqing", "天津卫视": "migu-tianjin", "陕西卫视": "migu-shanxi3",
+    "西藏卫视": "migu-xizang", "贵州卫视": "migu-guizhou", "深圳卫视": "migu-shenzhen",
+    "江西卫视": "migu-jiangxi", "CHC影迷电影": "migu-chcym",
+}
+
+
+# v7.7 电影组（21 台；CHC影迷电影已在咪咕-影视组，天映 typd 已死，均不进组）
+MOVIE_GROUP = "💝🇨🇳 iptv港澳台电影"
+MOVIE_LIST = [
+    ("成龙", "movie-lbcl"), ("周润发", "movie-lbzrf"), ("周星驰", "movie-lbzxc"),
+    ("林正英", "movie-lblzy"), ("邵氏1", "movie-lbsswx"), ("邵氏2", "movie-lbssdz"),
+    ("邵氏3", "movie-lbssxj"), ("TVBS亚洲", "movie-tvbsya"),
+    ("CHC家庭影院", "movie-chcjt"), ("CHC动作电影", "movie-chcdz"),
+    ("龙华电影", "movie-lhdy"), ("龙华经典", "movie-lhjd"), ("龙华洋片", "movie-lhyp"),
+    ("龙华戏剧", "movie-lhxj"), ("龙华日韩", "movie-lhrh"), ("龙华偶像", "movie-lhox"),
+    ("龙华卡通", "movie-lhkt"), ("靖天映画", "movie-gtv-jtmovie"),
+    ("靖天电影", "movie-gtv-jtfilm"), ("amc电影", "movie-gtv-amc"), ("经典电影", "movie-gtv-classic"),
+]
+OLD_MOVIE_NAMES = {"成龙", "周润发", "周星驰", "林正英", "邵氏1", "邵氏2", "邵氏3",
+                   "TVBS亚洲", "CHC家庭影院", "CHC动作电影"}
+OLD_MOVIE_URL_RE = re.compile(r"zbdq5|gslb/dsdqpub|107\.150\.60\.122/live/lb", re.I)
+
+
+def is_old_movie(line):
+    """旧的电影直连行（港澳台组里的 14 行）：按台名或 URL 特征认。"""
+    s = line.strip()
+    if not s or s.startswith("#") or ",#genre#" in s or "," not in s:
+        return False
+    name, url = s.split(",", 1)
+    if name.strip() in OLD_MOVIE_NAMES:
+        return True
+    return bool(OLD_MOVIE_URL_RE.search(url))
+
+
+def insert_movie_group(lines):
+    """去掉旧的 14 行电影直连地址和旧电影分组，在港澳台组后面插新的
+    “💝🇨🇳 iptv港澳台电影”组（21 台稳定地址）。幂等。"""
+    out = []
+    group = None
+    inserted = False
+    in_movie = False
+
+    def push():
+        nonlocal inserted
+        out.append("%s,#genre#" % MOVIE_GROUP)
+        out.append("")
+        for name, sid in MOVIE_LIST:
+            out.append("%s,%s%s.m3u8" % (name, STABLE_BASE, sid))
+        out.append("")
+        inserted = True
+
+    for line in lines:
+        s = line.strip()
+        if ",#genre#" in s:
+            g = s.split(",#genre#")[0].strip()
+            if g.startswith("💝🇨🇳 iptv"):
+                g = g[len("💝🇨🇳 iptv"):]
+            elif g.startswith("💝 "):
+                g = g[2:]
+            elif g.startswith("💝"):
+                g = g[1:]
+            g = g.strip()
+            if g == "港澳台电影":
+                if not inserted:
+                    push()
+                in_movie = True
+                group = g
+                continue
+            if in_movie:
+                in_movie = False
+            if group == "港澳台" and not inserted:
+                push()
+            group = g
+            out.append(line)
+            continue
+        if in_movie:
+            continue
+        if is_old_movie(line):
+            continue
+        out.append(line)
+    if not inserted:
+        while out and not out[-1].strip():
+            out.pop()
+        out.append("")
+        push()
+    return out
+
+
+def stable_url(name, url):
+    """在稳定表里的台，改写成 Worker 稳定地址；不在表里的原样返回。"""
+    sid = STABLE_ID_BY_NAME.get(name)
+    return STABLE_BASE + sid + ".m3u8" if sid else url
 PHOENIX_API = "https://m.fengshows.com/api/v3/hub/live/auth-url?stream_type=hls&live_qa=HD&live_id=%s"
 PHOENIX_CHANNELS = [
     {"id": "7c96b084-60e1-40a9-89c5-682b994fb680", "name": "凤凰资讯"},
@@ -349,7 +461,9 @@ def load_huashijie(path):
 
 
 def load_migu(path):
-    """读咪咕央视列表（fetch_cctv_migu.py 生成，17 台），返回 [(频道名, 地址)]。
+    """读咪咕列表（fetch_migu_all.py 生成），返回 [(频道名, 稳定地址)]。
+    v7.7：CCTV2 过滤掉（中继给的 wsTime 出生即过期，现取现 403）；在稳定
+    表里的台改写成 Worker 稳定地址，不在表里的原样返回。
     文件不存在或为空时返回 []（不报错，合并继续，只缺咪咕分组）。"""
     if not os.path.exists(path):
         print("[提示] 没有 %s，跳过咪咕分组" % path, flush=True)
@@ -367,8 +481,10 @@ def load_migu(path):
             name, url = line.split(",", 1)
             name = name.strip()
             url = url.strip()
+            if name == "CCTV2":
+                continue  # v7.7：CCTV2 出生即过期，列表里排除
             if name and url.startswith("http"):
-                out.append((name, url))
+                out.append((name, stable_url(name, url)))
     print("[OK] 咪咕：%d 台（%s）" % (len(out), path), flush=True)
     return out
 
@@ -402,14 +518,22 @@ def main():
     # 去掉末尾多余空行
     while kept and not kept[-1].strip():
         kept.pop()
-    # 咪咕 17 台（有文件才加，没有就跳过，不影响合并）
+    # 咪咕 16 台可播（CCTV2 除外；有文件才加，没有就跳过，不影响合并）
     migu = load_migu(MIGU_FILE)
+    # v7.7 新增：咪咕-卫视 13 台、咪咕-影视 1 台
+    migu_weishi = load_migu(MIGU_WEISHI_FILE)
+    migu_yingshi = load_migu(MIGU_YINGSHI_FILE)
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
     phoenix = fresh_phoenix()
     # 福建 3 台实时（fjxl.php，海峡/旅游/新闻，失败就跳过）
     fujian_live = fresh_fujian_live()
+    # v7.7：莆田 3 台、福建能播台、凤凰 3 台也改写成稳定地址（签名由 Worker
+    # 每次播放现取，列表里的地址永不过期）；forbid 垫片的台本来就没进列表。
+    putian = [(n, stable_url(n, u)) for n, u in putian]
+    fujian_live = [(n, stable_url(n, u)) for n, u in fujian_live]
+    phoenix = [(n, stable_url(n, u)) for n, u in phoenix]
     # 福建本地台：静态列表里的福建台（OTT 内网源 + 第三方 IP 的东南卫视）
     # 从其余内容里去掉——能播的已在 fujian_live 里（进福建台分组），
     # 不能播的直接丢掉，不再保留备用分组。
@@ -423,7 +547,7 @@ def main():
     # 福建能播的（fjxl.php 实时检测）放在福建台下面，不另设分组；
     # 不能播的 OTT 备用地址直接丢掉，不再保留“福建移动备用”分组。
     fujian = ["%s,%s" % (n, u) for n, u in fujian_live]
-    # 拼接：福建台（含福建能播台） → 央视-咪咕 → 华视界 → 凤凰台 → 原 live.txt 其余内容
+    # v7.7 拼接：福建台（含福建能播台） → 央视-咪咕 → 咪咕-卫视 → 咪咕-影视 → 华视界 → 凤凰台 → 原 live.txt 其余内容
     lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
     for name, url in putian:
         lines.append("%s,%s" % (name, url))
@@ -435,6 +559,18 @@ def main():
         lines.append("%s,#genre#" % MIGU_GROUP)
         lines.append("")
         for name, url in migu:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
+    if migu_weishi:
+        lines.append("%s,#genre#" % MIGU_WEISHI_GROUP)
+        lines.append("")
+        for name, url in migu_weishi:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
+    if migu_yingshi:
+        lines.append("%s,#genre#" % MIGU_YINGSHI_GROUP)
+        lines.append("")
+        for name, url in migu_yingshi:
             lines.append("%s,%s" % (name, url))
         lines.append("")
     if hsj:
@@ -450,10 +586,14 @@ def main():
             lines.append("%s,%s" % (name, url))
         lines.append("")
     lines.extend(rest)
+    # v7.7：去掉旧的 14 行电影直连地址，在港澳台组后面插电影组（21 台稳定地址）
+    lines = insert_movie_group(lines)
     merged = "\n".join(lines) + "\n"
-    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址"
+    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加咪咕-卫视 %d 路（%s）；新加咪咕-影视 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址；新加港澳台电影 21 路（稳定地址）"
           % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),
              len(migu), "、".join(n for n, _ in migu) or "无",
+             len(migu_weishi), "、".join(n for n, _ in migu_weishi) or "无",
+             len(migu_yingshi), "、".join(n for n, _ in migu_yingshi) or "无",
              len(phoenix), "、".join(n for n, _ in phoenix) or "无",
              len(fujian_live), "、".join(n for n, _ in fujian_live) or "无"), flush=True)
     if os.path.exists(out):
