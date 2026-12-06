@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# fetch_migu_all.py — v7.14（2026-12-06）
+# 改动相对 v7.8（fetch_migu_all.py）只有两处，其余逻辑、输出格式一字不动：
+# ① 并发：30 台 resolve+verify 改 ThreadPoolExecutor（8 worker），
+#    正常跑 105 秒 → 约 20–30 秒；中继变慢时也不再 30 台串行烧超时。
+# ② 全局时限 240 秒：超时后不再启动新任务，等在跑的任务收尾（每任务
+#    本身最多 55 秒：resolve 3 跳×15 秒 + verify 10 秒），
+#    全程最长约 295 秒；写文件规则不变（某组 ok>0 才覆盖，全部失败不覆盖）。
+# 另见 merge-iptv-v7.14.yml：咪咕步加了 timeout-minutes: 6 兜底，
+# 超时会被 GitHub 杀掉，|| echo 让后面的预取+合并照常跑，
+# 凤凰/电影不再被咪咕一步拖死（2026-12-06 run 47624496462 教训：
+#  step 5 串行烧超时跑了 717 秒，基线才 68 秒，凤凰签名在 stall 里过期）。
 # v7.7 说明（2026-12-06）：这个脚本是咪咕签名的唯一来源。Worker 不再直连
 # aptv 中继（Cloudflare 出口 IP 被中继回 403，2026-12-06 线上实测，咪咕
 # 31 台全 502），改由 GitHub Actions 每 30 分钟跑本脚本刷新三个 txt 文件，
@@ -33,14 +44,19 @@
 """
 import os
 import sys
+import time
 import urllib.request
 import urllib.error
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 RELAY = "http://101.35.240.114:88/live.php?id="
 UA = "AptvPlayer-UA"
 TIMEOUT = 15
 VERIFY_TIMEOUT = 10
+# v7.14：并发与全局时限
+MAX_WORKERS = 8
+DEADLINE_SEC = 240  # 超时后不再启动新任务；在跑的任务自行收尾（单任务最多约 55 秒）
 
 CCTV_CHANNELS = [
     ("CCTV1", "CCTV1"), ("CCTV2", "CCTV2"), ("CCTV3", "CCTV3"),
@@ -127,23 +143,53 @@ def verify(url):
         return False
 
 
+def _one(name, cid, t0):
+    """单台任务：resolve + verify，返回 (name, url or None)。
+    超过全局时限才启动的任务直接跳过（不烧超时），由 main 的 deadline 判断。"""
+    if time.monotonic() - t0 > DEADLINE_SEC:
+        print(f"  {name}：超全局时限 {DEADLINE_SEC}s，跳过")
+        return (name, None)
+    t1 = time.monotonic()
+    u = resolve(cid)
+    if not u:
+        return (name, None)
+    if not verify(u):
+        print(f"  {name}：地址拿到了但主清单拉不到，跳过")
+        return (name, None)
+    print(f"  {name}：OK（{time.monotonic() - t1:.1f}s）")
+    return (name, u)
+
+
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else "."
+    t0 = time.monotonic()
+    # 扁平任务表（保留组归属与原顺序，输出时按原顺序写回）
+    tasks = []
+    for gi, (gname, fname, channels) in enumerate(GROUPS):
+        for name, cid in channels:
+            tasks.append((gi, name, cid))
+    results = {}
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+        futs = {ex.submit(_one, name, cid, t0): (gi, name)
+                for gi, name, cid in tasks}
+        for fut in as_completed(futs):
+            gi, name = futs[fut]
+            try:
+                n, u = fut.result()
+                if u:
+                    results[(gi, n)] = u
+            except Exception as e:
+                print(f"  {name}：任务异常（{e}），跳过")
     total_ok = 0
-    total = 0
-    for gname, fname, channels in GROUPS:
+    total = len(tasks)
+    for gi, (gname, fname, channels) in enumerate(GROUPS):
         lines = []
         ok = 0
         for name, cid in channels:
-            total += 1
-            u = resolve(cid)
-            if not u:
-                continue
-            if not verify(u):
-                print(f"  {name}：地址拿到了但主清单拉不到，跳过")
-                continue
-            lines.append(f"{name},{u}")
-            ok += 1
+            u = results.get((gi, name))
+            if u:
+                lines.append(f"{name},{u}")
+                ok += 1
         print(f"{gname}：{ok}/{len(channels)} 台拿到签名地址")
         total_ok += ok
         if ok == 0:
@@ -153,7 +199,7 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
         print(f"  已写 {path}（{ok} 台）")
-    print(f"咪咕全量：{total_ok}/{total} 台")
+    print(f"咪咕全量：{total_ok}/{total} 台，用时 {time.monotonic() - t0:.1f} 秒")
     return 0 if total_ok > 0 else 1
 
 
