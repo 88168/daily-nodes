@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 04:29:41），格式：stable-id,签名主清单URL,到期epoch（秒）
+# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 04:49:14），格式：stable-id,签名主清单URL,到期epoch（秒）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件，不再现问签名 API
-pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=e2768c751796541381,1796541381
-pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=fc6ab5b81796541381,1796541381
-xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=ee9edd5e1796541381,1796541381
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=e340a8c51796541384,1796541384
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=559d4a8b1796541385,1796541385
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=6b06ddcf1796541386,1796541386
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=f08044856c490ded81099fc787583486&txTime=6b14f2cb,1796534987
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=febfac4bde19a1d98cae5dcf3ff9f198&txTime=6b14f2ce,1796534990
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=731069437471775eaead86e8459499f0&txTime=6b14f2d0,1796534992
+pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=aaf534721796542577,1796542577
+pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=8d7541631796542577,1796542577
+xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=e4849e4e1796542577,1796542577
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=807dd39d1796542579,1796542579
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=aaf7dfa41796542581,1796542581
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=84122d611796542582,1796542582
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=1f6be176a1d968815d4922be5769e1a8&txTime=6b14f777,1796536183
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=31e5017476c3cc33febc3db110f12a84&txTime=6b14f77b,1796536187
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=eebd5ce674e038e51e9809d272a66563&txTime=6b14f77d,1796536189

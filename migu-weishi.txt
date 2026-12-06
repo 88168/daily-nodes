@@ -7,7 +7,7 @@
 重庆卫视,http://38.75.136.137:98/gslb/dsdqpub/cqwshd.m3u8?auth=testpub
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
 陕西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/shan3xiws/51/20220809/index.m3u8?msisdn=74f2eb0e615e4a8c7ab241ec4916cf74&mdspid=&spid=600633&netType=0&sid=5910020475&pid=2028597139&timestamp=20261206113805&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=738910838&ParentNodeID=-99&assertID=5910020475&client_ip=110.188.236.48&SecurityKey=20261206113805&promotionId=&mvid=5900004331&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=8e9b7d3ae0c590be09396ad4a9ed0b04&ddCalcu=480evb9a0bkd7aed93aa4ed0ac6599309b0e&sv=10004&ct=android
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=8bfad8a9cd5f5bfbd44dcb5f337cc4ee&time=6b14e4a9
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=b791d186c8cd83dc82f77b22f5eb0a42&time=6b14e940
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/jxwshd/51/20190820/index.m3u8?msisdn=74f2eb0e615e4a8c7ab241ec4916cf74&mdspid=&spid=600633&netType=0&sid=5910021492&pid=2028597139&timestamp=20261206113805&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=783847495&ParentNodeID=-99&assertID=5910021492&client_ip=110.188.236.48&SecurityKey=20261206113805&promotionId=&mvid=5900004351&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=3893e27df468e930c6dce95cf301057d&ddCalcu=d378v59a03y1ea0237fdcf5496e8ced963c0&sv=10004&ct=android

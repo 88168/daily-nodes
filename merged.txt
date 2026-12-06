@@ -3,12 +3,10 @@
 莆田一套,https://putian.750319.xyz/live/pttv1.m3u8
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
-东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=d78ef3191796541406
 海峡卫视,https://putian.750319.xyz/live/haixia.m3u8
-福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=c4f7df301796541007
+福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=208bfa821796542612
 福建新闻,https://putian.750319.xyz/live/fjxw.m3u8
 福建旅游,https://putian.750319.xyz/live/fjly.m3u8
-福建少儿,https://live2-fuyun.fjtv.net/child/hd/live.m3u8?_upt=35e757421796541415
 
 央视-咪咕,#genre#
 
@@ -112,6 +110,24 @@ CCTV17,https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9
 
 
 💝🇨🇳 iptv港澳台,#genre#
+港台电视31,https://putian.750319.xyz/港澳台/hktw.php?id=rthk31
+港台电视32,https://putian.750319.xyz/港澳台/hktw.php?id=rthk32
+HOY TV,https://putian.750319.xyz/港澳台/hktw.php?id=hoy
+HOY资讯台,https://putian.750319.xyz/港澳台/hktw.php?id=hoy78
+NOW新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=now
+TVB无线新闻,https://putian.750319.xyz/港澳台/hktw.php?id=wxxw
+无线新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=wxxwt
+TVB娱乐新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ylxw
+TVB1,https://putian.750319.xyz/港澳台/hktw.php?id=tvb1
+TVBPlus,https://putian.750319.xyz/港澳台/hktw.php?id=tvbp
+TVB星河,https://putian.750319.xyz/港澳台/hktw.php?id=tvbxh
+TVB亚洲武侠,https://putian.750319.xyz/港澳台/hktw.php?id=yzwx
+公视,https://putian.750319.xyz/港澳台/hktw.php?id=pts
+民视,https://putian.750319.xyz/港澳台/hktw.php?id=ftv
+台视,https://putian.750319.xyz/港澳台/hktw.php?id=ttv
+台视新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ttvnews
+客家电视,https://putian.750319.xyz/港澳台/hktw.php?id=hakka
+美好生活电视,https://putian.750319.xyz/港澳台/hktw.php?id=bltv
 
 💝🇨🇳 iptv港澳台电影,#genre#
 
