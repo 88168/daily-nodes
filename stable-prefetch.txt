@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 10:01:35），格式：stable-id,签名主清单URL,到期epoch（秒）
+# stable-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-06 10:35:29），格式：stable-id,签名主清单URL,到期epoch（秒）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件，不再现问签名 API
-pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=e600eaae1796561304,1796561304
-pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=b9cbf2901796561304,1796561304
-xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=0e76284b1796561304,1796561304
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=b0e4603b1796561305,1796561305
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=e994ecb31796561307,1796561307
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=4dc1b3ec1796561308,1796561308
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=bab5e692b58f0d61b766f9a4d9804ff3&txTime=6b15409d,1796554909
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=6ac4da0cfd64c3f1426e1458062e6259&txTime=6b1540a0,1796554912
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=c6632ad8476d461e23774814810578db&txTime=6b1540a2,1796554914
+pttv1,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=820693681796563329,1796563329
+pttv2,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=02b19b4c1796563329,1796563329
+xytv,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=7a68121a1796563329,1796563329
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=806fabec1796563332,1796563332
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=255c42bd1796563335,1796563335
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=6ed9059b1796563336,1796563336
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=8b44cd4707ea983f7214c3542abcb387&txTime=6b15488a,1796556938
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=9a9287cb0f804ce283861701c2c19b0a&txTime=6b15488d,1796556941
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=1352ddb6de40abf3be1913911f5a7b8a&txTime=6b154890,1796556944
