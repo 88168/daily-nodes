@@ -109,27 +109,25 @@ CCTV17,https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9
 
 
 💝🇨🇳 iptv港澳台,#genre#
-港台电视31,https://putian.750319.xyz/港澳台/hktw.php?id=rthk31
-港台电视32,https://putian.750319.xyz/港澳台/hktw.php?id=rthk32
-HOY TV,https://putian.750319.xyz/港澳台/hktw.php?id=hoy
-HOY资讯台,https://putian.750319.xyz/港澳台/hktw.php?id=hoy78
-NOW新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=now
-TVB无线新闻,https://putian.750319.xyz/港澳台/hktw.php?id=wxxw
-无线新闻台,https://putian.750319.xyz/港澳台/hktw.php?id=wxxwt
-TVB娱乐新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ylxw
-TVB1,https://putian.750319.xyz/港澳台/hktw.php?id=tvb1
-TVBPlus,https://putian.750319.xyz/港澳台/hktw.php?id=tvbp
-TVB星河,https://putian.750319.xyz/港澳台/hktw.php?id=tvbxh
-TVB亚洲武侠,https://putian.750319.xyz/港澳台/hktw.php?id=yzwx
-公视,https://putian.750319.xyz/港澳台/hktw.php?id=pts
-民视,https://putian.750319.xyz/港澳台/hktw.php?id=ftv
-台视,https://putian.750319.xyz/港澳台/hktw.php?id=ttv
-台视新闻,https://putian.750319.xyz/港澳台/hktw.php?id=ttvnews
-客家电视,https://putian.750319.xyz/港澳台/hktw.php?id=hakka
-美好生活电视,https://putian.750319.xyz/港澳台/hktw.php?id=bltv
 
-💝🇨🇳 iptv港澳台电影,#genre#
-
+港台电视31,https://putian.750319.xyz/live/hktw-rthk31.m3u8
+港台电视32,https://putian.750319.xyz/live/hktw-rthk32.m3u8
+HOY TV,https://putian.750319.xyz/live/hktw-hoy.m3u8
+HOY资讯台,https://putian.750319.xyz/live/hktw-hoy78.m3u8
+NOW新闻台,https://putian.750319.xyz/live/hktw-now.m3u8
+TVB无线新闻,https://putian.750319.xyz/live/hktw-wxxw.m3u8
+无线新闻台,https://putian.750319.xyz/live/hktw-wxxwt.m3u8
+TVB娱乐新闻,https://putian.750319.xyz/live/hktw-ylxw.m3u8
+TVB1,https://putian.750319.xyz/live/hktw-tvb1.m3u8
+TVBPlus,https://putian.750319.xyz/live/hktw-tvbp.m3u8
+TVB星河,https://putian.750319.xyz/live/hktw-tvbxh.m3u8
+TVB亚洲武侠,https://putian.750319.xyz/live/hktw-yzwx.m3u8
+公视,https://putian.750319.xyz/live/hktw-pts.m3u8
+民视,https://putian.750319.xyz/live/hktw-ftv.m3u8
+台视,https://putian.750319.xyz/live/hktw-ttv.m3u8
+台视新闻,https://putian.750319.xyz/live/hktw-ttvnews.m3u8
+客家电视,https://putian.750319.xyz/live/hktw-hakka.m3u8
+美好生活电视,https://putian.750319.xyz/live/hktw-bltv.m3u8
 成龙,https://putian.750319.xyz/live/movie-lbcl.m3u8
 周润发,https://putian.750319.xyz/live/movie-lbzrf.m3u8
 周星驰,https://putian.750319.xyz/live/movie-lbzxc.m3u8
