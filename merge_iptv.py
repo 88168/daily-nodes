@@ -36,9 +36,13 @@
   用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
 - 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
-  开头是“福建台”分组（3 路官方直连 + 福建 PHP 能播的台，排最前面），接着是
-  “央视-咪咕”分组（17 路），再接着是“央视卫视-华视界”分组（51 路），
-  再接着是“凤凰台”分组（3 路），后面是 live.txt 的其余频道。
+  开头是“💝🇨🇳 iptv福建台”分组（3 路官方直连 + 福建 PHP 能播的台，排最前面），接着是
+  “央视-咪咕”分组（17 路），再接着是“咪咕-卫视”分组（13 路）、“咪咕-影视”分组（1 路），
+  再接着是“央视卫视-华视界”分组（51 路），再接着是“凤凰台”分组（3 路），
+  后面是 live.txt 的其余频道。
+  v7.18.1（2026-12-07）：v7.18 版漏了咪咕-卫视/影视两组（香色里这两个分类变空，
+  CHC影迷电影直接没了），且把福建台组名错写成“福建台”；本版补回两组并改回组名。
+  湖南/浙江在咪咕-卫视分组里换 H.264 直连（v7.11，HEVC 4K 香色只有声音）。
   其中旧的莆田条目（第三方中转 / 网页链接）和旧凤凰条目
   （过期签名 / fhx.php）已去掉，避免重复。
   福建的 9 路 OTT 备用地址已从 live.txt 里去掉，不会出现在列表里。
@@ -68,7 +72,7 @@ TIMEOUT = 15
 MAX_RETRIES = 3
 URL_RE = re.compile(r"^https://live\d\.ptbtv\.com/([a-z0-9]+)/playlist\.m3u8\?_upt=([0-9a-f]{8})(\d{10})$", re.I)
 LIVE_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/live.txt"
-PUTIAN_GROUP = "福建台"
+PUTIAN_GROUP = "💝🇨🇳 iptv福建台"  # v7.18.1：v7.18 错写成“福建台”，改回 v7.7 名（与 Worker 一致）
 HSJ_FILE = "huashijie-china.m3u"
 HSJ_GROUP = "央视卫视-华视界"
 WORKER_BASE = "https://putian.750319.xyz"
@@ -110,6 +114,20 @@ def hsj_stable_url(name, url):
     return url
 MIGU_FILE = "cctv-migu.txt"
 MIGU_GROUP = "央视-咪咕"
+MIGU_WEISHI_FILE = "migu-weishi.txt"  # v7.18.1：v7.18 漏了这组，补回
+MIGU_WEISHI_GROUP = "💝🇨🇳 iptv咪咕-卫视"
+MIGU_YINGSHI_FILE = "migu-yingshi.txt"  # v7.18.1：v7.18 漏了这组，补回
+MIGU_YINGSHI_GROUP = "💝🇨🇳 iptv咪咕-影视"
+# v7.11：咪咕-卫视里湖南/浙江是 HEVC 4K（3840x2160，2026-12-06 ffprobe
+# 两次确认），香色播不出视频只有声音；原上游没有 H.264 版，必须换源。
+# 换网络频道组同款 H.264 直连：湖南 720p、浙江 1080p（2026-12-06 实测：
+# ffprobe H.264、ffmpeg -t 10 exit 0、跟跳转全程 10 次 0.43–0.64 秒全 200）。
+# 只在咪咕-卫视分组里换（见 main 里 migu_weishi 的处理），华视界/网络频道/
+# 福建移动里的同名台不动。
+WEISHI_H264_DIRECT = {
+    "湖南卫视": "http://173.208.212.130:8181/720p/hnws.m3u8",
+    "浙江卫视": "http://173.208.212.130:8181/720p/zjws.m3u8",
+}
 PHOENIX_API = "https://m.fengshows.com/api/v3/hub/live/auth-url?stream_type=hls&live_qa=HD&live_id=%s"
 PHOENIX_CHANNELS = [
     {"id": "7c96b084-60e1-40a9-89c5-682b994fb680", "name": "凤凰资讯"},
@@ -447,6 +465,11 @@ def main():
         kept.pop()
     # 咪咕 17 台（有文件才加，没有就跳过，不影响合并）
     migu = load_migu(MIGU_FILE)
+    # v7.18.1：咪咕-卫视 13 台、咪咕-影视 1 台（v7.18 漏了，补回）
+    migu_weishi = load_migu(MIGU_WEISHI_FILE)
+    # v7.11：湖南/浙江 HEVC 4K 换 H.264 直连（只动咪咕-卫视分组）
+    migu_weishi = [(n, WEISHI_H264_DIRECT.get(n, u)) for n, u in migu_weishi]
+    migu_yingshi = load_migu(MIGU_YINGSHI_FILE)
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
@@ -466,7 +489,7 @@ def main():
     # 福建能播的（fjxl.php 实时检测）放在福建台下面，不另设分组；
     # 不能播的 OTT 备用地址直接丢掉，不再保留“福建移动备用”分组。
     fujian = ["%s,%s" % (n, u) for n, u in fujian_live]
-    # 拼接：福建台（含福建能播台） → 央视-咪咕 → 华视界 → 凤凰台 → 原 live.txt 其余内容
+    # 拼接：福建台（含福建能播台） → 央视-咪咕 → 咪咕-卫视 → 咪咕-影视 → 华视界 → 凤凰台 → 原 live.txt 其余内容
     lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
     for name, url in putian:
         lines.append("%s,%s" % (name, url))
@@ -478,6 +501,18 @@ def main():
         lines.append("%s,#genre#" % MIGU_GROUP)
         lines.append("")
         for name, url in migu:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
+    if migu_weishi:
+        lines.append("%s,#genre#" % MIGU_WEISHI_GROUP)
+        lines.append("")
+        for name, url in migu_weishi:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
+    if migu_yingshi:
+        lines.append("%s,#genre#" % MIGU_YINGSHI_GROUP)
+        lines.append("")
+        for name, url in migu_yingshi:
             lines.append("%s,%s" % (name, url))
         lines.append("")
     if hsj:
@@ -494,9 +529,11 @@ def main():
         lines.append("")
     lines.extend(rest)
     merged = "\n".join(lines) + "\n"
-    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址"
+    print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加咪咕-卫视 %d 路（%s）；新加咪咕-影视 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址"
           % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),
              len(migu), "、".join(n for n, _ in migu) or "无",
+             len(migu_weishi), "、".join(n for n, _ in migu_weishi) or "无",
+             len(migu_yingshi), "、".join(n for n, _ in migu_yingshi) or "无",
              len(phoenix), "、".join(n for n, _ in phoenix) or "无",
              len(fujian_live), "、".join(n for n, _ in fujian_live) or "无"), flush=True)
     if os.path.exists(out):
