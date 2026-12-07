@@ -1,1 +1,75 @@
+# 每日低延迟节点订阅 (Daily Low-Latency Nodes) — v3
+# 每天北京时间 08:00 自动运行一次, 也可手动触发。
+# 流程: 抓取公开免费节点 -> TCP 预筛 -> sing-box 端到端实测
+#      -> 取前 100 个真正能代理的 -> 生成 Base64 订阅
+#      -> 邮件发到 chen168@live.com, 并把订阅文件提交回本仓库。
+# v3 改动 (2026-12-04): sing-box 1.14.6 -> 1.14.7（最新稳定版，2026-12-01 发布）;
+#      注释跟进当前管线（fetch_nodes v6.2：亚太分地区源 + Hysteria2/TUIC 优先）;
+#      任务加 180 分钟超时，防实测挂死白跑满 6 小时。
+# 2026-12-04 临时关邮件：env 里加了 DRY_RUN=1（只生成文件、不发邮件，订阅照常更新）；
+#      恢复邮件就删掉 DRY_RUN 那行。
+# v2 改动: v1 只测 TCP 通断, Cloudflare 前置节点全“通过”但没一个能用;
+#         v2 用 sing-box 真正经节点抓取, 拿到 HTTP 响应才算有效。
+# 修正: Install sing-box 那步里, 写 GITHUB_PATH 后同一 step 内 PATH
+#      还没生效, 直接写 sing-box version 会报 command not found 而失败,
+#      改为用完整路径校验。
+name: Daily Low-Latency Nodes
 
+on:
+  schedule:
+    # 每天 00:00 UTC = 北京时间 08:00
+    - cron: "0 0 * * *"
+  workflow_dispatch:  # 允许在 Actions 页面手动点 Run workflow
+
+permissions:
+  contents: write  # 需要把订阅文件提交回仓库
+
+jobs:
+  fetch-nodes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install sing-box
+        run: |
+          SB_VERSION="1.14.7"
+          curl -fsSL -o /tmp/sb.tar.gz "https://github.com/SagerNet/sing-box/releases/download/v${SB_VERSION}/sing-box-${SB_VERSION}-linux-amd64.tar.gz"
+          mkdir -p /tmp/sb && tar xzf /tmp/sb.tar.gz -C /tmp/sb
+          echo "/tmp/sb/sing-box-${SB_VERSION}-linux-amd64" >> $GITHUB_PATH
+          /tmp/sb/sing-box-${SB_VERSION}-linux-amd64/sing-box version
+
+      - name: Fetch nodes, test via sing-box, send email
+        env:
+          QQ_SMTP_CODE: ${{ secrets.QQ_SMTP_CODE }}
+          SMTP_USER: 858931168@qq.com
+          SMTP_TO: chen168@live.com
+          TARGET_COUNT: "100"
+          DRY_RUN: "1"  # 临时关邮件：只生成文件、不发邮件；恢复邮件就删掉这行
+        run: python3 fetch_nodes.py
+
+      - name: Commit subscription files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add nodes.txt subscription.txt
+          if git diff --cached --quiet; then
+            echo "订阅文件无变化, 不提交"
+          else
+            git commit -m "chore: update daily nodes $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Upload subscription as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-nodes
+          path: |
+            nodes.txt
+            subscription.txt
