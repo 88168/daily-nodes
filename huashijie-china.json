@@ -1,0 +1,570 @@
+{
+  "group": "中国/China",
+  "cate_id": 8,
+  "source": "https://huashijie.tv/api.php/live/get_list?cate_id=8",
+  "count": 51,
+  "last_refresh": 1796608832.1850393,
+  "channels": [
+    {
+      "live_id": 381,
+      "name": "CCTV1",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVgtaU10Yy13VjJWT1pud0Q3X3RWNEEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVgtaU10Yy13VjJWT1pud0Q3X3RWNEEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 382,
+      "name": "CCTV2",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXNrTkhobmpETTB6djZhb0xHTUUyY0EmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXNrTkhobmpETTB6djZhb0xHTUUyY0EmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 383,
+      "name": "CCTV3",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVVXTWw2X19SVG93YzVqZmFHQjFKSUEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVVXTWw2X19SVG93YzVqZmFHQjFKSUEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 384,
+      "name": "CCTV4",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPURIQ0RjdG1QRnhOTGMwREE1NUNLMmcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPURIQ0RjdG1QRnhOTGMwREE1NUNLMmcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 385,
+      "name": "CCTV5",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXVjNkZTS1pDZGxHTkRNY3pTdmV0NmcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXVjNkZTS1pDZGxHTkRNY3pTdmV0NmcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 386,
+      "name": "CCTV5+",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVRsbnhLSU9iRWlESVRYQzBxdGNqdlEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVRsbnhLSU9iRWlESVRYQzBxdGNqdlEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 387,
+      "name": "CCTV6",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW9JX2xoa2ZraW5WUS1OTGpzOVQxcncmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW9JX2xoa2ZraW5WUS1OTGpzOVQxcncmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 388,
+      "name": "CCTV7",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhuUlRfQUFhNWlLcldqQW1qWEI0MUEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhuUlRfQUFhNWlLcldqQW1qWEI0MUEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 389,
+      "name": "CCTV8",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXg3OXdQNkd4YTFQUHVnLUdZaGxmaEEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXg3OXdQNkd4YTFQUHVnLUdZaGxmaEEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 390,
+      "name": "CCTV9",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWc1VjBzMTB0b0d1RjFXQ1l4eDJzOXcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWc1VjBzMTB0b0d1RjFXQ1l4eDJzOXcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 391,
+      "name": "CCTV10",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUxkNWs1dGV1TDVUQ1E5WVp4OF8yU2cmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUxkNWs1dGV1TDVUQ1E5WVp4OF8yU2cmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 392,
+      "name": "CCTV11",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhkVFd0Z1NObUZDMXNZeS0xX2JuN0EmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhkVFd0Z1NObUZDMXNZeS0xX2JuN0EmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 393,
+      "name": "CCTV12",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVRGZ1BScVM3Q2Y5czh1VjVfbmVWeXcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVRGZ1BScVM3Q2Y5czh1VjVfbmVWeXcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 394,
+      "name": "CCTV13",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUlrdks3M2d4RW5XNEM3ZmdSd3lmYUEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUlrdks3M2d4RW5XNEM3ZmdSd3lmYUEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 395,
+      "name": "CCTV14",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUFRbGQyVUNtWl9wM2RNNHkzNXpYNkEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUFRbGQyVUNtWl9wM2RNNHkzNXpYNkEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 396,
+      "name": "CCTV15",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUdENHZoWmpqQTZZcFRLeHJ2Q3h5ZUEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUdENHZoWmpqQTZZcFRLeHJ2Q3h5ZUEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 397,
+      "name": "CCTV16",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXVyZkpKQVhhX2k2RXRxSWZuNEZRTWcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXVyZkpKQVhhX2k2RXRxSWZuNEZRTWcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 398,
+      "name": "CCTV17",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTZGUDd6M2hQX3BFSnFnNmpfd3I2ZXcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTZGUDd6M2hQX3BFSnFnNmpfd3I2ZXcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 399,
+      "name": "北京卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhhMEdLQlNJT2pBSlRnZkppYkdkbmcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhhMEdLQlNJT2pBSlRnZkppYkdkbmcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 400,
+      "name": "东方卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXNyN1dXRHc0SEtLOWM5ZVhJcjBYamcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXNyN1dXRHc0SEtLOWM5ZVhJcjBYamcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 401,
+      "name": "江苏卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXJjQ1laVnVaZ1N0ZkRFQnpuSUNxYmcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXJjQ1laVnVaZ1N0ZkRFQnpuSUNxYmcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 402,
+      "name": "浙江卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVlEN0x4eG43MXZobnpfdHFlTHE4R2cmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVlEN0x4eG43MXZobnpfdHFlTHE4R2cmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 403,
+      "name": "广东卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTVJcDF5a2dOLUVCanA4dVdTNm5YMFEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTVJcDF5a2dOLUVCanA4dVdTNm5YMFEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 404,
+      "name": "湖南卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW5DNDZkdzdfWGd1UW1GcnBvRTVrbXcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW5DNDZkdzdfWGd1UW1GcnBvRTVrbXcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 405,
+      "name": "天津卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWVIZnNIdFgtNjdnamlETWVUb28tUFEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWVIZnNIdFgtNjdnamlETWVUb28tUFEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 406,
+      "name": "重庆卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTNvdkxyRDZxbTJKX01KemFWMlctaHcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTNvdkxyRDZxbTJKX01KemFWMlctaHcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 407,
+      "name": "黑龙江卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhRWlRHeHRwbWdzVGFYeW9XbWFzVEEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWhRWlRHeHRwbWdzVGFYeW9XbWFzVEEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 408,
+      "name": "吉林卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXVYcnB1cHZJbEdiQ0tuNlh6eXZBWmcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXVYcnB1cHZJbEdiQ0tuNlh6eXZBWmcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 409,
+      "name": "辽宁卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVozbTh4TzhSZk5HUzRZb1pzR01qblEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVozbTh4TzhSZk5HUzRZb1pzR01qblEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 410,
+      "name": "内蒙古卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVFTWWZVcmJDekJxTUxDXzhmenJDVlEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVFTWWZVcmJDekJxTUxDXzhmenJDVlEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 411,
+      "name": "宁夏卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUZ6MWhxMjAwOWFSQUVuR3VWalluNmcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUZ6MWhxMjAwOWFSQUVuR3VWalluNmcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 412,
+      "name": "甘肃卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUlzbG9lMEcwMi1YMFo0eHQ0OW5KbUEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUlzbG9lMEcwMi1YMFo0eHQ0OW5KbUEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 413,
+      "name": "青海卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWR4cUc4Q1lyOExzS3Z2Yl9mNE42eWcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWR4cUc4Q1lyOExzS3Z2Yl9mNE42eWcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 414,
+      "name": "陕西卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW51ODRPbHZGREZtblJyenBRcUNEeHcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW51ODRPbHZGREZtblJyenBRcUNEeHcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 415,
+      "name": "河北卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWFVY184amYxeXNvSUxPb0xHekhLYkEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWFVY184amYxeXNvSUxPb0xHekhLYkEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 416,
+      "name": "山西卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXhORExvckQ1dnZ1SnFfVWZHRmI5bWcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXhORExvckQ1dnZ1SnFfVWZHRmI5bWcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 417,
+      "name": "山东卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW94QVVhT0tXQk16RHdwWmpJLVVkMGcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPW94QVVhT0tXQk16RHdwWmpJLVVkMGcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 418,
+      "name": "安徽卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVdjT3lrbTkzcl9UV0RYclJYWmNKb0EmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVdjT3lrbTkzcl9UV0RYclJYWmNKb0EmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 419,
+      "name": "河南卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPU1VS2dNeE0wSmhFVkIxRTBORWtQRFEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPU1VS2dNeE0wSmhFVkIxRTBORWtQRFEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 420,
+      "name": "湖北卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXdrcW1kc3ZmaTNCVEVldEJNMHVqZHcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXdrcW1kc3ZmaTNCVEVldEJNMHVqZHcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 421,
+      "name": "江西卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVV6R3JieDZoUnQ3OVRlTTNlcDZJM0EmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVV6R3JieDZoUnQ3OVRlTTNlcDZJM0EmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 422,
+      "name": "东南卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUpvV3NURjV1UDV2ZGNwZzRYRkJOeVEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUpvV3NURjV1UDV2ZGNwZzRYRkJOeVEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 423,
+      "name": "深圳卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVhuWnl6elZSaEktdlp3VWU5YzRHdWcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVhuWnl6elZSaEktdlp3VWU5YzRHdWcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 424,
+      "name": "广西卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTdGTU5Lb3Z6QTcwMi1QN3dyVVJVNVEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTdGTU5Lb3Z6QTcwMi1QN3dyVVJVNVEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 425,
+      "name": "云南卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTlXU0tlWkdLR1Z0UHhDdW5KMGxHdlEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTlXU0tlWkdLR1Z0UHhDdW5KMGxHdlEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 426,
+      "name": "贵州卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWJ2TDZFeWlOWkR2X2VmUW1SRTA3b3cmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPWJ2TDZFeWlOWkR2X2VmUW1SRTA3b3cmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 427,
+      "name": "四川卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXRLNmNNWkNkUzlvd0YzNEtyVG11WHcmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPXRLNmNNWkNkUzlvd0YzNEtyVG11WHcmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 428,
+      "name": "新疆卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTNsVXlSaXVqNnBWc085Z0cyZ3poNUEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTNsVXlSaXVqNnBWc085Z0cyZ3poNUEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 429,
+      "name": "兵团卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVlyYXNYd2xqZ1F2emxHYmZoYVhObEEmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPVlyYXNYd2xqZ1F2emxHYmZoYVhObEEmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 430,
+      "name": "西藏卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTVERHRCRmxoUTZzYUduZHBpWVFFV0EmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPTVERHRCRmxoUTZzYUduZHBpWVFFV0EmdWM9MQ"
+        }
+      ]
+    },
+    {
+      "live_id": 431,
+      "name": "海南卫视",
+      "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUV5Q3hJUEF0TjZxZVFyeG5lRHJKY0EmdWM9MQ",
+      "lines": [
+        {
+          "name": "HD",
+          "url": "https://huashijie.tv/live_resolve.php?src=aHR0cDovLzE5NC4xNDcuMTAwLjE1Mi9qc3kvcDIucGhwP2lkPUV5Q3hJUEF0TjZxZVFyeG5lRHJKY0EmdWM9MQ"
+        }
+      ]
+    }
+  ]
+}
