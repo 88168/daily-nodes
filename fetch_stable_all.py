@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# v7.18 说明（2026-12-07）：莆田/福建/凤凰 9 台的签名预取脚本。
-# v7.18 改动（只加一列，其余逻辑与 v7.8 一字相同）：预取时多做一步
-# /forbid/ 判定（新函数 check_forbid）：拉主清单，是主清单再跟一层
-# 变体，看分片是否全是 /forbid/ 垫片；stable-prefetch.txt 加第 4 列
-# forbid（0=有网播权，1=全是 /forbid/ 垫片）。Worker 读到 forbid=1
-# 直接 502（文案与原来一字相同），forbid=0 直接 302 到签名主清单，
-# 换台从 2-3 秒降到约 0.3 秒。旧版 3 列文件里的行读回来 forbid 记 None，
-# 写回时原样写 3 列，Worker 读到 forbid 为空会回落 rewrite 路径实判。
-# /forbid/ 状态最长 30 分钟旧（Actions 刷新间隔）是已知取舍：节目刚
-# 换成有网播权的 30 分钟内仍可能 502，见 v7.18-部署说明.md。
+# v7.19 说明（2026-12-07）：在 v7.18 基础上只改莆田 3 台的预取目标。
+# 问题：v7.18 的 Worker 302 已很快（0.4-0.6 秒），但莆田换台还是卡。
+# 实测链路（本机）：Worker 302（0.41 秒）→ 上游主清单（1.55 秒）
+# → 变体清单 hd/live.m3u8（1.11 秒）→ 分片。主清单是多码率主清单，
+# 里面只有一条变体（HD，3.1Mbps），播放器白跑一趟主清单。
+# v7.19 改动：预取时直接把变体清单 URL（hd/live.m3u8 + 它自己的
+# _upt 签名）写进 stable-prefetch.txt，Worker 302 直达变体清单，
+# 省掉主清单这一跳（约 1.1-1.5 秒）。福建/凤凰的主清单本身就是
+# 媒体清单（没有主→变体这一跳），不动。Worker 不用改：它只读文件
+# 里的 URL 发 302，文件里是变体它就 302 到变体。
+# 注意：变体 _upt 的到期时间比主清单早约 30 分钟（实测主 1796649131、
+# 变体 1796647167），存变体到期时间才准；Actions 每 30 分钟刷新，
+# 变体签名最旧 35 分钟，仍够。变体解析失败时回落到主清单（v7.18 行为）。
 # 背景：v7.7 的 Worker 播放路径里每次都要现问签名 API（莆田 mapi.ptbtv.com
 # 15 秒超时/403 抖动、从 Worker 去问要 3-5 秒，5 秒上限一到就 502；凤凰
 # 1 小时过期、福建/莆田 2 小时 45 分过期），缓存冷的那一下必卡，用户
@@ -170,14 +173,17 @@ def check_forbid(master_url, headers=None):
     看分片行是否全含 /forbid/。全是返回 1，否则 0。
     拉不到 / 没分片返回 0（无法判定当有网播权；Worker 侧仍有 rewrite
     兜底实判，不会因此错 502）。莆田清单用 UA node（浏览器 UA 会被
-    网宿人机验证拦，见 Worker v7.5 注释），福建/凤凰用 Mozilla/5.0。"""
+    网宿人机验证拦，见 Worker v7.5 注释），福建/凤凰用 Mozilla/5.0。
+    v7.19：同时返回变体清单的绝对 URL（主清单才有，媒体清单返回 None），
+    莆田段用它直达变体、省掉主清单一跳。返回 (forbid, variant_url)。"""
     hdrs = headers or UA_MOZILLA
     try:
         status, final, body = http_get(master_url, hdrs, VERIFY_TIMEOUT)
         text = body.decode("utf-8", "replace")
         if "#EXTM3U" not in text:
-            return 0
+            return 0, None
         lines = text.split("\n")
+        variant_url = None
         if "#EXT-X-STREAM-INF" in text:
             var_rel = None
             for i, l in enumerate(lines):
@@ -187,20 +193,21 @@ def check_forbid(master_url, headers=None):
                         var_rel = nxt
                         break
             if not var_rel:
-                return 0
+                return 0, None
             var_url = urllib.parse.urljoin(final, var_rel)
+            variant_url = var_url
             status, _f2, body2 = http_get(var_url, hdrs, VERIFY_TIMEOUT)
             text = body2.decode("utf-8", "replace")
             if "#EXTM3U" not in text:
-                return 0
+                return 0, variant_url
         segs = [l.strip() for l in text.split("\n")
                 if l.strip() and not l.strip().startswith("#")]
         if not segs:
-            return 0
-        return 1 if all("/forbid/" in s for s in segs) else 0
+            return 0, variant_url
+        return (1 if all("/forbid/" in s for s in segs) else 0), variant_url
     except Exception as e:
         print("    /forbid/ 判定失败（%s），当有网播权" % e, flush=True)
-        return 0
+        return 0, None
 
 
 def fetch_putian():
@@ -272,10 +279,22 @@ def resolve_all():
                 name, datetime.fromtimestamp(exp, tz=BJ).strftime("%H:%M"),
                 (exp - now) // 60), flush=True)
             # v7.18：预取时多做一步 /forbid/ 判定（莆田清单用 UA node）
-            forbid = check_forbid(url, PUTIAN_HEADERS)
+            # v7.19：check_forbid 顺带返回变体清单 URL；有变体就存变体
+            # （直达 hd/live.m3u8，省主清单一跳），到期时间用变体的
+            # _upt（比主清单早约 30 分钟）；变体拿不到就回落主清单。
+            forbid, variant_url = check_forbid(url, PUTIAN_HEADERS)
             if forbid:
                 print("  [注意] %s 当前节目无网播权（全是 /forbid/ 垫片），写 forbid=1" % name, flush=True)
-            out[sid] = (url, exp, forbid)
+            store_url, store_exp = url, exp
+            if variant_url:
+                var_exp = upt_expiry(variant_url)
+                if var_exp:
+                    store_url, store_exp = variant_url, var_exp
+                    print("  [v7.19] %s 直达变体 %s" % (
+                        name, variant_url.split("?")[0]), flush=True)
+                else:
+                    print("  [警告] %s 变体解析不到 _upt，用主清单" % name, flush=True)
+            out[sid] = (store_url, store_exp, forbid)
     except Exception as e:
         print("  [警告] 莆田 3 台全跳过：%s" % e, flush=True)
     # 福建 3 台：各调一次接口（接口偶发连接被重置，fetch_url 会重试）
@@ -298,7 +317,7 @@ def resolve_all():
                 name, datetime.fromtimestamp(exp, tz=BJ).strftime("%H:%M"),
                 (exp - now) // 60), flush=True)
             # v7.18：预取时多做一步 /forbid/ 判定（福建主清单就是媒体清单）
-            forbid = check_forbid(url)
+            forbid, _variant = check_forbid(url)
             if forbid:
                 print("  [注意] %s 当前节目无网播权（全是 /forbid/ 垫片），写 forbid=1" % name, flush=True)
             out[sid] = (url, exp, forbid)
@@ -325,7 +344,7 @@ def resolve_all():
                 name, datetime.fromtimestamp(exp, tz=BJ).strftime("%H:%M"),
                 (exp - now) // 60), flush=True)
             # v7.18：预取时多做一步 /forbid/ 判定（凤凰主清单就是媒体清单）
-            forbid = check_forbid(final)
+            forbid, _variant = check_forbid(final)
             if forbid:
                 print("  [注意] %s 当前节目无网播权（全是 /forbid/ 垫片），写 forbid=1" % name, flush=True)
             out[sid] = (final, exp, forbid)
@@ -385,9 +404,9 @@ def main():
         print("[失败] 9 台全失败且没有可用旧行，不写文件", flush=True)
         return 1
     lines = [
-        "# stable-prefetch.txt — v7.18 Actions 预取（UTC %s），格式：stable-id,签名主清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）"
+        "# stable-prefetch.txt — v7.19 Actions 预取（UTC %s），格式：stable-id,签名清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）"
         % datetime.fromtimestamp(now, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
-        "# 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件发 302，不再现问签名 API",
+        "# 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件发 302，不再现问签名 API；v7.19 莆田存变体清单直达 hd/live.m3u8",
     ]
     for sid in ALL_IDS:
         if sid in merged:
