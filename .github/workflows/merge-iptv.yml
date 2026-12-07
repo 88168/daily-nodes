@@ -27,6 +27,13 @@ jobs:
       - name: 刷新华视界中国组（51 台）
         run: python3 huashijie.py --dump --out-dir .
 
+      - name: 预解析华视界 51 台（v7.18：Worker 按预解析文件发 302）
+        # 本步必须在 huashijie.py --dump 之后跑（读刚生成的 huashijie-china.m3u）。
+        # 51 台 × 单台最慢 30 秒，10 路并发约 2-3 分钟；6 分钟上限是兜底。
+        # 最终地址约 4 小时有效，30 分钟刷新足够。单台失败只跳过该台、保留旧行。
+        timeout-minutes: 6
+        run: python3 fetch_hsj_all.py . || echo "华视界预解析失败，保留旧文件"
+
       - name: 解析咪咕签名地址（央视 16 台可播 + 卫视 13 台 + 影视 1 台）
         # v7.14：6 分钟硬上限。2026-12-06 run 47624496462 教训：这步串行烧超时
         # 跑了 717 秒（基线 68 秒），堵住后面预取+合并，凤凰签名在 stall 里过期。
@@ -49,7 +56,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add merged.txt huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt
+          git add merged.txt huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt hsj-prefetch.txt
           if git diff --cached --quiet; then
             echo "无变化，不提交"
           else
