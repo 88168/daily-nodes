@@ -1,0 +1,58 @@
+name: Merge IPTV (live + 莆田/福建台 + 华视界 + 凤凰台 + 咪咕）
+
+on:
+  schedule:
+    # 每 30 分钟跑一次（莆田签名约 2 小时 45 分过期；咪咕签名约 3 小时过期；
+    # 凤凰签名只有 60 分钟——v7.8 靠这 30 分钟刷新给 Worker 供新签名，
+    # 停跑超过 25 分钟凤凰会过期；电影最终地址有效期见 v7.8-说明.md，
+    # 同样靠 30 分钟刷新）
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 刷新华视界中国组（51 台）
+        run: python3 huashijie.py --dump --out-dir .
+
+      - name: 解析咪咕签名地址（央视 16 台可播 + 卫视 13 台 + 影视 1 台）
+        # v7.14：6 分钟硬上限。2026-12-06 run 47624496462 教训：这步串行烧超时
+        # 跑了 717 秒（基线 68 秒），堵住后面预取+合并，凤凰签名在 stall 里过期。
+        # 超时后 GitHub 杀掉本步，|| echo 让后面步骤照常跑，凤凰/电影不再被咪咕拖死。
+        # 脚本本身也已改并发+240 秒全局时限（fetch_migu_all.py v7.14），
+        # 正常 15 秒左右，极端情况也不超约 5 分钟，6 分钟上限只是兜底。
+        timeout-minutes: 6
+        run: python3 fetch_migu_all.py . || echo "咪咕解析失败，保留旧文件"
+
+      - name: 预取莆田/福建/凤凰签名（v7.8：Worker 播放路径只读预取文件）
+        run: python3 fetch_stable_all.py . || echo "稳定台预取失败，保留旧文件"
+
+      - name: 预取电影轮播签名（v7.8：Worker 按预取文件发 302）
+        run: python3 fetch_movie_all.py . || echo "电影预取失败，保留旧文件"
+
+      - name: 合并 live.txt + 莆田/福建台 + 华视界 + 凤凰台
+        run: python3 merge_iptv.py live.txt merged.txt
+
+      - name: 提交 merged.txt 与华视界列表
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add merged.txt chen168-migu.m3u chen168-epg.xml huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt
+          if git diff --cached --quiet; then
+            echo "无变化，不提交"
+          else
+            git commit -m "合并 IPTV：莆田/福建台 + 华视界 51 台 + 凤凰台 + 央视-咪咕 + 咪咕-卫视/影视 + v7.8 预取 $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
