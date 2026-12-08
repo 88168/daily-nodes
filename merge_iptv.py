@@ -538,7 +538,7 @@ def write_chen168_m3u(channels):
         if name in CHEN168_PID and "miguvideo.com" in url:
             out.append('#EXTINF:-1 tvg-id="%s" tvg-name="%s" group-title="chen168咪咕" '
                        'catchup="append" catchup-days="7" '
-                       'catchup-source="&playbackbegin=${(b)}&playbackend=${(e)}",%s'
+                       'catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",%s'
                        % (name, name, name))
         else:
             out.append('#EXTINF:-1 tvg-id="%s" tvg-name="%s" group-title="chen168咪咕",%s'
