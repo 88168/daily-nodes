@@ -469,6 +469,135 @@ def load_chen168_migu(path):
     return out
 
 
+# ---- chen168咪咕 回看订阅（m3u + EPG，2026-12-09 用户实测 playbackbegin 可用）----
+CHEN168_PID = {
+    "CCTV1综合": "608807420",
+    "CCTV2财经": "631780532",
+    "CCTV3综艺": "624878271",
+    "CCTV4中文国际": "631780421",
+    "CCTV5体育": "641886683",
+    "CCTV5+体育赛事": "641886773",
+    "CCTV6电影": "624878396",
+    "CCTV7国防军事": "673168121",
+    "CCTV8电视剧": "624878356",
+    "CCTV9纪录": "673168140",
+    "CCTV10科教": "624878405",
+    "CCTV11戏曲": "667987558",
+    "CCTV12社会与法": "673168185",
+    "CCTV13新闻": "608807423",
+    "CCTV14少儿": "624878440",
+    "CCTV15音乐": "673168223",
+    "CCTV17农业农村": "673168256",
+    "CCTV4欧洲": "608807419",
+    "CCTV4美洲": "608807416",
+    "CGTN外语纪录": "609006487",
+    "CGTN阿拉伯语": "609154345",
+    "CGTN西班牙语": "609006450",
+    "CGTN法语": "609006476",
+    "CGTN俄语": "609006446",
+    "老故事": "884121956",
+    "发现之旅": "624878970",
+    "CGTN": "609017205",
+    "东方卫视": "651632648",
+    "江苏卫视": "623899368",
+    "广东卫视": "608831231",
+    "北京卫视": "630287636",
+    "辽宁卫视": "630291707",
+    "河北卫视": "962042070",
+    "江西卫视": "783847495",
+    "河南卫视": "790187291",
+    "陕西卫视": "738910838",
+    "大湾区卫视": "608917627",
+    "湖北卫视": "947472496",
+    "吉林卫视": "947472500",
+    "青海卫视": "947472506",
+    "东南卫视": "849116810",
+    "海南卫视": "947472502",
+    "海峡卫视": "849119120",
+    "中国农林卫视": "956904896",
+    "兵团卫视": "956923145",
+    "宁夏卫视": "738910535",
+    "重庆卫视": "738910914",
+    "三沙卫视": "961023778",
+    "黑龙江卫视": "738906901",
+    "CHC影迷电影": "952383261",
+    "CHC动作电影": "644368714",
+    "CHC家庭影院": "644368373",
+    "经典香港电影": "625703337",
+    "新片放映厅": "619495952",
+}
+CHEN168_M3U = "chen168-migu.m3u"
+CHEN168_EPG = "chen168-epg.xml"
+CHEN168_EPG_URL = "https://raw.githubusercontent.com/88168/daily-nodes/main/chen168-epg.xml"
+
+def write_chen168_m3u(channels):
+    """带回看的 m3u：咪咕官方台加 catchup 属性（TVBox 点节目单回看），
+    其余台（莆田/凤凰/CHC直连）只直播。"""
+    out = ['#EXTM3U x-tvg-url="%s"' % CHEN168_EPG_URL]
+    for name, url in channels:
+        if name in CHEN168_PID and "miguvideo.com" in url:
+            out.append('#EXTINF:-1 tvg-id="%s" tvg-name="%s" group-title="chen168咪咕" '
+                       'catchup="append" catchup-days="7" '
+                       'catchup-source="&playbackbegin=${(b)}&playbackend=${(e)}",%s'
+                       % (name, name, name))
+        else:
+            out.append('#EXTINF:-1 tvg-id="%s" tvg-name="%s" group-title="chen168咪咕",%s'
+                       % (name, name, name))
+        out.append(url)
+    with open(CHEN168_M3U, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    print("[OK] 已写入 %s（%d 台）" % (CHEN168_M3U, len(channels)), flush=True)
+
+def write_chen168_epg(channels):
+    """咪咕节目单（昨天+今天+明天）写 XMLTV，供回看选节目。失败不影响合并。"""
+    import datetime, json as _json
+    from concurrent.futures import ThreadPoolExecutor
+    cst = datetime.timezone(datetime.timedelta(hours=8))
+    today = datetime.datetime.now(cst).date()
+    dates = [(today + datetime.timedelta(days=d)).strftime("%Y%m%d") for d in (-1, 0, 1)]
+    names = [n for n, u in channels if n in CHEN168_PID and "miguvideo.com" in u]
+    def fetch(item):
+        name, date = item
+        url = "https://program-sc.miguvideo.com/live/v2/tv-programs-data/%s/%s" % (CHEN168_PID[name], date)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                d = _json.loads(r.read().decode("utf-8", "ignore"))
+            return name, d["body"]["program"][0]["content"]
+        except Exception:
+            return name, []
+    jobs = [(n, d) for n in names for d in dates]
+    progs = {}
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for name, content in ex.map(fetch, jobs):
+            progs.setdefault(name, []).extend(content)
+    def esc(t):
+        return (t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                 .replace('"', "&quot;"))
+    def fmt(ms):
+        return datetime.datetime.fromtimestamp(ms / 1000, cst).strftime("%Y%m%d%H%M%S +0800")
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', "<tv>"]
+    for name in names:
+        out.append('  <channel id="%s"><display-name lang="zh">%s</display-name></channel>'
+                   % (esc(name), esc(name)))
+    total = 0
+    for name in names:
+        seen = set()
+        for p in sorted(progs.get(name, []), key=lambda x: x.get("startTime", 0)):
+            key = (p.get("startTime"), p.get("endTime"))
+            if key in seen or not p.get("startTime") or not p.get("endTime"):
+                continue
+            seen.add(key); total += 1
+            out.append('  <programme channel="%s" start="%s" stop="%s">'
+                       '<title lang="zh">%s</title></programme>'
+                       % (esc(name), fmt(p["startTime"]), fmt(p["endTime"]),
+                          esc(p.get("contName", ""))))
+    out.append("</tv>")
+    with open(CHEN168_EPG, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    print("[OK] 已写入 %s（%d 台 %d 条节目）" % (CHEN168_EPG, len(names), total), flush=True)
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else "live.txt"
     out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
@@ -599,6 +728,12 @@ def main():
              len(migu_yingshi), "、".join(n for n, _ in migu_yingshi) or "无",
              len(phoenix), "、".join(n for n, _ in phoenix) or "无",
              len(fujian_live), "、".join(n for n, _ in fujian_live) or "无"), flush=True)
+    # chen168咪咕 回看订阅 + 节目单（失败不影响 merged.txt）
+    try:
+        write_chen168_m3u(chen168_migu)
+        write_chen168_epg(chen168_migu)
+    except Exception as e:
+        print("[提示] chen168 m3u/EPG 生成失败：%s" % e, flush=True)
     if os.path.exists(out):
         try:
             with open(out, "r", encoding="utf-8") as f:
