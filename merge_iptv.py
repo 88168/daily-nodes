@@ -128,6 +128,14 @@ WEISHI_H264_DIRECT = {
     "湖南卫视": "http://173.208.212.130:8181/720p/hnws.m3u8",
     "浙江卫视": "http://173.208.212.130:8181/720p/zjws.m3u8",
 }
+# 2026-12-09：CHC动作/家庭咪咕中继不给、咪咕官方接口海外 IP 被版权地区
+# 限制（实测 COPYRIGHT_AREA_INVALID），改用不过期直连入口（302 现签，
+# 和莆田台同原理）：2026-12-09 抓帧验过是真台（动作《残缺》、家庭
+# 《陌路狂刀》），H.264 1080p。排进咪咕-影视分组与影迷电影一起。
+YINGSHI_EXTRA_DIRECT = [
+    ("CHC动作电影", "http://107.150.60.122/live/chcdz.m3u8"),
+    ("CHC家庭影院", "http://107.150.60.122/live/chcjt.m3u8"),
+]
 PHOENIX_API = "https://m.fengshows.com/api/v3/hub/live/auth-url?stream_type=hls&live_qa=HD&live_id=%s"
 PHOENIX_CHANNELS = [
     {"id": "7c96b084-60e1-40a9-89c5-682b994fb680", "name": "凤凰资讯"},
@@ -470,6 +478,10 @@ def main():
     # v7.11：湖南/浙江 HEVC 4K 换 H.264 直连（只动咪咕-卫视分组）
     migu_weishi = [(n, WEISHI_H264_DIRECT.get(n, u)) for n, u in migu_weishi]
     migu_yingshi = load_migu(MIGU_YINGSHI_FILE)
+    # 2026-12-09：补 CHC动作/家庭直连入口（见 YINGSHI_EXTRA_DIRECT 说明）
+    _yingshi_names = {n for n, _ in migu_yingshi}
+    migu_yingshi = migu_yingshi + [(n, u) for n, u in YINGSHI_EXTRA_DIRECT
+                                   if n not in _yingshi_names]
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
