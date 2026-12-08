@@ -525,6 +525,14 @@ def main():
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
     phoenix = fresh_phoenix()
+    # 凤凰 3 台同时复制进 chen168咪咕 分组（用户要求归类一起，原凤凰台分组保留）
+    for _n, _u in phoenix:
+        if _n not in {n for n, _ in chen168_migu}:
+            chen168_migu.append((_n, _u))
+    # 莆田台同时复制进 chen168咪咕 分组并放最前面（原莆田分组保留）
+    _putian_names = {n for n, _ in putian}
+    chen168_migu = list(putian) + [(n, u) for n, u in chen168_migu
+                                   if n not in _putian_names]
     # 福建 3 台实时（fjxl.php，海峡/旅游/新闻，失败就跳过）
     fujian_live = fresh_fujian_live()
     # 福建本地台：静态列表里的福建台（OTT 内网源 + 第三方 IP 的东南卫视）
