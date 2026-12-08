@@ -510,6 +510,17 @@ def main():
     migu_yingshi = migu_yingshi + [(n, u) for n, u in YINGSHI_EXTRA_DIRECT
                                    if n not in _yingshi_names]
     chen168_migu = load_chen168_migu(CHEN168_MIGU_FILE)
+    # CHC动作/家庭咪咕官方取不到（409，需会员/登录），补直连源进 chen168咪咕 分组，
+    # 与 CHC影迷排一起；国内源在前、原直连入口作同名备用（播放器自动选第一条）
+    _c168_names = {n for n, _ in chen168_migu}
+    for _n, _u in [
+        ("CHC动作电影", "http://125.210.152.18:9090/live/DZDYHD.m3u8"),
+        ("CHC动作电影", "http://107.150.60.122/live/chcdz.m3u8"),
+        ("CHC家庭影院", "http://hdtv.haust.edu.cn/hls/chctv.m3u8"),
+        ("CHC家庭影院", "http://107.150.60.122/live/chcjt.m3u8"),
+    ]:
+        if _n not in _c168_names:
+            chen168_migu.append((_n, _u))
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
