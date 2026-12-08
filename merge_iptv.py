@@ -118,6 +118,8 @@ MIGU_WEISHI_FILE = "migu-weishi.txt"  # v7.18.1：v7.18 漏了这组，补回
 MIGU_WEISHI_GROUP = "💝🇨🇳 iptv咪咕-卫视"
 MIGU_YINGSHI_FILE = "migu-yingshi.txt"  # v7.18.1：v7.18 漏了这组，补回
 MIGU_YINGSHI_GROUP = "💝🇨🇳 iptv咪咕-影视"
+CHEN168_MIGU_FILE = "chen168-migu.txt"  # 2026-12-09：手机 JSBox 大陆 IP 直连咪咕官方取源
+CHEN168_MIGU_GROUP = "💝🇨🇳 chen168咪咕"
 # v7.11：咪咕-卫视里湖南/浙江是 HEVC 4K（3840x2160，2026-12-06 ffprobe
 # 两次确认），香色播不出视频只有声音；原上游没有 H.264 版，必须换源。
 # 换网络频道组同款 H.264 直连：湖南 720p、浙江 1080p（2026-12-06 实测：
@@ -442,6 +444,31 @@ def load_migu(path):
     return out
 
 
+def load_chen168_migu(path):
+    """读手机 JSBox 推上来的 chen168-migu.txt（咪咕官方签名，约 3 小时过期）。
+    文件头有取源时间；超过 3 小时视为过期，整组跳过（宁可没这组，
+    也不给过期地址）。文件不存在同样跳过，不影响合并。"""
+    if not os.path.exists(path):
+        print("[提示] 没有 %s，跳过 chen168咪咕 分组" % path, flush=True)
+        return []
+    try:
+        with open(path, "r", encoding="utf-8", errors="ignore") as f:
+            head = f.readline()
+        m = re.search(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})", head)
+        if m:
+            import datetime
+            ts = datetime.datetime.fromisoformat(m.group(1))
+            age_h = (datetime.datetime.utcnow() - ts).total_seconds() / 3600
+            if age_h > 3:
+                print("[提示] chen168-migu.txt 已 %.1f 小时，签名过期，跳过" % age_h, flush=True)
+                return []
+    except Exception as e:
+        print("[提示] chen168-migu.txt 时间检查失败：%s，继续读" % e, flush=True)
+    out = load_migu(path)
+    print("[OK] chen168咪咕：%d 台" % len(out), flush=True)
+    return out
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else "live.txt"
     out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
@@ -482,6 +509,7 @@ def main():
     _yingshi_names = {n for n, _ in migu_yingshi}
     migu_yingshi = migu_yingshi + [(n, u) for n, u in YINGSHI_EXTRA_DIRECT
                                    if n not in _yingshi_names]
+    chen168_migu = load_chen168_migu(CHEN168_MIGU_FILE)
     # 华视界 51 台（有文件才加，没有就跳过，不影响合并）
     hsj = load_huashijie(HSJ_FILE)
     # 凤凰 3 台（实时签名，失败就跳过，不影响合并）
@@ -525,6 +553,12 @@ def main():
         lines.append("%s,#genre#" % MIGU_YINGSHI_GROUP)
         lines.append("")
         for name, url in migu_yingshi:
+            lines.append("%s,%s" % (name, url))
+        lines.append("")
+    if chen168_migu:
+        lines.append("%s,#genre#" % CHEN168_MIGU_GROUP)
+        lines.append("")
+        for name, url in chen168_migu:
             lines.append("%s,%s" % (name, url))
         lines.append("")
     if hsj:
