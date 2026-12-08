@@ -511,12 +511,10 @@ def main():
                                    if n not in _yingshi_names]
     chen168_migu = load_chen168_migu(CHEN168_MIGU_FILE)
     # CHC动作/家庭咪咕官方取不到（409，需会员/登录），补直连源进 chen168咪咕 分组，
-    # 与 CHC影迷排一起；国内源在前、原直连入口作同名备用（播放器自动选第一条）
+    # 与 CHC影迷排一起（国内候选源 2026-12-09 用户实测不能用，已删；明早 Worker 代理治卡顿）
     _c168_names = {n for n, _ in chen168_migu}
     for _n, _u in [
-        ("CHC动作电影", "http://125.210.152.18:9090/live/DZDYHD.m3u8"),
         ("CHC动作电影", "http://107.150.60.122/live/chcdz.m3u8"),
-        ("CHC家庭影院", "http://hdtv.haust.edu.cn/hls/chctv.m3u8"),
         ("CHC家庭影院", "http://107.150.60.122/live/chcjt.m3u8"),
     ]:
         if _n not in _c168_names:
