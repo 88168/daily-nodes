@@ -398,8 +398,8 @@
   <programme channel="CCTV4中文国际" start="20261209171500 +0800" stop="20261209180000 +0800"><title lang="zh">远方的家2026-254</title></programme>
   <programme channel="CCTV4中文国际" start="20261209180000 +0800" stop="20261209183100 +0800"><title lang="zh">中国新闻</title></programme>
   <programme channel="CCTV4中文国际" start="20261209183100 +0800" stop="20261209190000 +0800"><title lang="zh">中国缘-2026-57</title></programme>
-  <programme channel="CCTV4中文国际" start="20261209190000 +0800" stop="20261209193000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261209193000 +0800" stop="20261209200000 +0800"><title lang="zh">今日亚洲</title></programme>
+  <programme channel="CCTV4中文国际" start="20261209190000 +0800" stop="20261209193100 +0800"><title lang="zh">中国新闻</title></programme>
+  <programme channel="CCTV4中文国际" start="20261209193100 +0800" stop="20261209200000 +0800"><title lang="zh">今日亚洲</title></programme>
   <programme channel="CCTV4中文国际" start="20261209200000 +0800" stop="20261209203000 +0800"><title lang="zh">国家记忆-2026-172</title></programme>
   <programme channel="CCTV4中文国际" start="20261209203000 +0800" stop="20261209210000 +0800"><title lang="zh">海峡两岸-2026-343</title></programme>
   <programme channel="CCTV4中文国际" start="20261209210000 +0800" stop="20261209213000 +0800"><title lang="zh">中国新闻</title></programme>
@@ -704,8 +704,8 @@
   <programme channel="CCTV7国防军事" start="20261209182800 +0800" stop="20261209190000 +0800"><title lang="zh">国防故事-2026-204</title></programme>
   <programme channel="CCTV7国防军事" start="20261209190000 +0800" stop="20261209193300 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV7国防军事" start="20261209193300 +0800" stop="20261209200300 +0800"><title lang="zh">军事报道</title></programme>
-  <programme channel="CCTV7国防军事" start="20261209200300 +0800" stop="20261209200900 +0800"><title lang="zh">国防微视频-军歌嘹亮-砺剑海疆（2026）</title></programme>
-  <programme channel="CCTV7国防军事" start="20261209200900 +0800" stop="20261209204300 +0800"><title lang="zh">防务新观察-2026-343</title></programme>
+  <programme channel="CCTV7国防军事" start="20261209200300 +0800" stop="20261209201200 +0800"><title lang="zh">国防微视频-军歌嘹亮-砺剑海疆（2026）</title></programme>
+  <programme channel="CCTV7国防军事" start="20261209201200 +0800" stop="20261209204300 +0800"><title lang="zh">防务新观察-2026-343</title></programme>
   <programme channel="CCTV7国防军事" start="20261209204300 +0800" stop="20261209211600 +0800"><title lang="zh">军事纪实-2026-245</title></programme>
   <programme channel="CCTV7国防军事" start="20261209211600 +0800" stop="20261209215200 +0800"><title lang="zh">军迷行天下-2026-49</title></programme>
   <programme channel="CCTV7国防军事" start="20261209215200 +0800" stop="20261209224300 +0800"><title lang="zh">伟大的长征-(高清文件重播版)-49/60</title></programme>
@@ -1222,9 +1222,9 @@
   <programme channel="CCTV13新闻" start="20261209170000 +0800" stop="20261209180000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261209180000 +0800" stop="20261209190000 +0800"><title lang="zh">共同关注</title></programme>
   <programme channel="CCTV13新闻" start="20261209190000 +0800" stop="20261209193200 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV13新闻" start="20261209193200 +0800" stop="20261209193900 +0800"><title lang="zh">天气预报</title></programme>
-  <programme channel="CCTV13新闻" start="20261209193900 +0800" stop="20261209200000 +0800"><title lang="zh">焦点访谈</title></programme>
-  <programme channel="CCTV13新闻" start="20261209200000 +0800" stop="20261209210000 +0800"><title lang="zh">东方时空</title></programme>
+  <programme channel="CCTV13新闻" start="20261209193200 +0800" stop="20261209194100 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CCTV13新闻" start="20261209194100 +0800" stop="20261209200200 +0800"><title lang="zh">焦点访谈</title></programme>
+  <programme channel="CCTV13新闻" start="20261209200200 +0800" stop="20261209210000 +0800"><title lang="zh">东方时空</title></programme>
   <programme channel="CCTV13新闻" start="20261209210000 +0800" stop="20261209213000 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV13新闻" start="20261209213000 +0800" stop="20261209220000 +0800"><title lang="zh">新闻1+1</title></programme>
   <programme channel="CCTV13新闻" start="20261209220000 +0800" stop="20261209223000 +0800"><title lang="zh">国际时讯</title></programme>
