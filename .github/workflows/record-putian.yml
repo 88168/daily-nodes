@@ -1,0 +1,20 @@
+name: Putian Opera Record
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: '录制窗口分钟数'
+        required: true
+        default: '240'
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 aligo
+        run: pip install -q aligo
+      - name: 录制莆仙戏并上传阿里云盘
+        env:
+          RECORD_TOKEN: ${{ secrets.RECORD_TOKEN }}
+        run: python3 record_opera.py --minutes ${{ inputs.minutes }}
