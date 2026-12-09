@@ -1,3 +1,4 @@
+莆仙戏剧场,#genre#
 魂断鳌头,https://vod.ptbtv.com/video/2024/02/15/f7eb8b767239586fa53eecee050bb396.m3u8
 林龙江,https://vod.ptbtv.com/video/2024/02/15/814a55a8927fb46956d3fb0373fc74a0.m3u8
 借新娘,https://vod.ptbtv.com/video/2024/02/13/ce1649a9b61451e83ff7bb481b366691.m3u8
@@ -21,15 +22,15 @@
 仁兄义弟,https://vod.ptbtv.com/video/2022/04/12/8f9ab1d5dbedecee2a7edd3ac9fb286d.m3u8
 文武双状元,https://vod.ptbtv.com/video/2022/04/12/29f7f9f0fd33fd38ba3842100696e91d.m3u8
 孝子救母,https://vod.ptbtv.com/video/2022/04/12/1d99bb70d8793a88ce492ce59e8f2dc8.m3u8
-秦始皇选婿,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417790.html
-文武双状元,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417789.html
-孝子救母,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417785.html
-双锁恩怨,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417784.html
-边塞奇缘,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417779.html
-忠烈遗孤,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417778.html
-鞭锤闹殿,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417775.html
-风雨大明宫,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417773.html
-兰英泪,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417772.html
-赵子龙挂帅,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417769.html
-护储姻缘,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417768.html
-新沉香阁,NOT_FOUND https://www.ptbtv.com/vod/folder56/folder59/folder504/2025-04-27/417767.html
+秦始皇选婿,https://vod.ptbtv.com/2022/1644/8319/2565/164483192565.ssm/164483192565.m3u8
+文武双状元,https://vod.ptbtv.com/2022/1644/6543/6791/164465436791.ssm/164465436791.m3u8
+孝子救母,https://vod.ptbtv.com/2022/1644/4789/6822/164447896822.ssm/164447896822.m3u8
+双锁恩怨,https://vod.ptbtv.com/2022/1644/3765/9891/164437659891.ssm/164437659891.m3u8
+边塞奇缘,https://vod.ptbtv.com/2022/1644/2169/8935/164421698935.ssm/164421698935.m3u8
+忠烈遗孤,https://vod.ptbtv.com/2022/1644/1440/9033/164414409033.ssm/164414409033.m3u8
+鞭锤闹殿,https://vod.ptbtv.com/2022/1644/0671/6459/164406716459.ssm/164406716459.m3u8
+风雨大明宫,https://vod.ptbtv.com/2022/1643/8904/1550/164389041550.ssm/164389041550.m3u8
+兰英泪,https://vod.ptbtv.com/2022/1643/7630/9739/164376309739.ssm/164376309739.m3u8
+赵子龙挂帅,https://vod.ptbtv.com/2022/1643/6696/6471/164366966471.ssm/164366966471.m3u8
+护储姻缘,https://vod.ptbtv.com/2022/1643/6072/1088/164360721088.ssm/164360721088.m3u8
+新沉香阁,https://vod.ptbtv.com/2022/1643/6411/3355/164364113355.ssm/164364113355.m3u8
