@@ -1,0 +1,108 @@
+=== 秦始皇选婿 len=12325
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1644/8319/2565/164483192565.ssm/164483192565.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 文武双状元 len=12343
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1644/6543/6791/164465436791.ssm/164465436791.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 孝子救母 len=12334
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1644/4789/6822/164447896822.ssm/164447896822.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 双锁恩怨 len=12334
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1644/3765/9891/164437659891.ssm/164437659891.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 边塞奇缘 len=12334
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1644/2169/8935/164421698935.ssm/164421698935.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 忠烈遗孤 len=12334
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1644/1440/9033/164414409033.ssm/164414409033.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 鞭锤闹殿 len=12334
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1644/0671/6459/164406716459.ssm/164406716459.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 风雨大明宫 len=12343
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1643/8904/1550/164389041550.ssm/164389041550.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 兰英泪 len=12325
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1643/7630/9739/164376309739.ssm/164376309739.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 赵子龙挂帅 len=12343
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1643/6696/6471/164366966471.ssm/164366966471.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 护储姻缘 len=12334
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1643/6072/1088/164360721088.ssm/164360721088.m3u8
+vod
+#m2o_vodplayer
+#m3u8
+=== 新沉香阁 len=12334
+https:\/\/www.ptbtv.com\/vod\/folder56\/folder59\/folder504\/
+https://www.ptbtv.com/vod/
+m2o_vodplayer
+m3u8
+https://vod.ptbtv.com/2022/1643/6411/3355/164364113355.ssm/164364113355.m3u8
+vod
+#m2o_vodplayer
+#m3u8
