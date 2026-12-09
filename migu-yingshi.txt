@@ -1,2 +1,2 @@
-# generated=1796854853
+# generated=1796855871
 CHC影迷电影,http://gslbmgsplive.miguvideo.com/migu/kailu/chcymdy/51/20250415/index.m3u8?msisdn=f509b27b83a6a7c132c51b6ae914ff1f&mdspid=&spid=699004&netType=0&sid=5910022176&pid=2028597139&timestamp=20261210060453&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=952383261&ParentNodeID=-99&assertID=5910022176&client_ip=110.188.232.231&SecurityKey=20261210060453&promotionId=&mvid=5900006704&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=46ed12b1fb1dcbfedb1438c0459acb7e&ddCalcu=e476vbeacdaa1a925b410fcb813d4c1bbfde&sv=10004&ct=android
