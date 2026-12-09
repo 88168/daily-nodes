@@ -1,4 +1,5 @@
-# generated=1796846874
+# generated=1796848680
+# retained: 江苏卫视=1796846874,东方卫视=1796846874,广东卫视=1796846874,湖北卫视=1796846874,陕西卫视=1796846874,江西卫视=1796846874
 湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
 浙江卫视,http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
 江苏卫视,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/jiangsuhd/1200/index.m3u8?msisdn=f509b27b83a6a7c132c51b6ae914ff1f&mdspid=&spid=699067&netType=0&sid=5500199408&pid=2028597139&timestamp=20261210040325&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=623899368&ParentNodeID=-99&assertID=5500199408&client_ip=110.188.239.17&SecurityKey=20261210040325&promotionId=&mvid=5100156802&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=79cf4098fd6d385038cdd7de9c48b881&ddCalcu=1789v8cabfb84a40c998efdd76ddd3c88530&sv=10004&ct=android
@@ -8,7 +9,7 @@
 重庆卫视,http://38.75.136.137:98/gslb/dsdqpub/cqwshd.m3u8?auth=testpub
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
 陕西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/shan3xiws/51/20220809/index.m3u8?msisdn=f509b27b83a6a7c132c51b6ae914ff1f&mdspid=&spid=600633&netType=0&sid=5910020475&pid=2028597139&timestamp=20261210040357&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=738910838&ParentNodeID=-99&assertID=5910020475&client_ip=110.188.239.17&SecurityKey=20261210040357&promotionId=&mvid=5900004331&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=d38d87940956063e5e6dca7d461ee975&ddCalcu=5d73v98aedke8a176944d079a5c6d066e35e&sv=10004&ct=android
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=5ee59b213895b952df965e3a801ecd70&time=6b19b520
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=b3b2f92c1782ac82cd886e7d3a66a6ed&time=6b19bc73
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/jxwshd/51/20190820/index.m3u8?msisdn=f509b27b83a6a7c132c51b6ae914ff1f&mdspid=&spid=600633&netType=0&sid=5910021492&pid=2028597139&timestamp=20261210040335&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=783847495&ParentNodeID=-99&assertID=5910021492&client_ip=110.188.239.17&SecurityKey=20261210040335&promotionId=&mvid=5900004351&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=1ce706b6db824dbdb60b5e2d71f7cede&ddCalcu=e1dcveeac7y70af61b76dd2be852b40d6bbd&sv=10004&ct=android
