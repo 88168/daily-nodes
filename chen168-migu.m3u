@@ -1,10 +1,10 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/88168/daily-nodes/main/chen168-epg.xml"
 #EXTINF:-1 tvg-id="莆田一套" tvg-name="莆田一套" group-title="chen168咪咕",莆田一套
-https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=d1a831111796812774
+https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=5544797c1796813487
 #EXTINF:-1 tvg-id="莆田二套" tvg-name="莆田二套" group-title="chen168咪咕",莆田二套
-https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=2842f1fc1796812774
+https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=9f9986d01796813487
 #EXTINF:-1 tvg-id="仙游电视台" tvg-name="仙游电视台" group-title="chen168咪咕",仙游电视台
-https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=4815e13e1796812774
+https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=8962adb71796813487
 #EXTINF:-1 tvg-id="CCTV1综合" tvg-name="CCTV1综合" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",CCTV1综合
 http://gslbmgsplive.miguvideo.com/migu/kailu/cctv1hd265/51/20191230/index.m3u8?msisdn=62ce2b1095c613f1a295bc5f8a3b2b36&mdspid=&spid=699004&netType=0&sid=2201057821&pid=2028597139&timestamp=20261209145322&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=608807420&ParentNodeID=-99&assertID=2201057821&client_ip=123.189.187.63&SecurityKey=20261209145322&promotionId=&mvid=2201057821&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h265&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=2b39ef6bbf1bee32f9c42ef2408d0071&ddCalcu=127bv03a09ydea8f064b2bffe12b4ece93f2&sv=10004&ct=android
 #EXTINF:-1 tvg-id="CCTV2财经" tvg-name="CCTV2财经" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",CCTV2财经
@@ -88,7 +88,7 @@ http://gslbmgsplive.miguvideo.com/envivo_w/2018/SD/qinghai/1000/index.m3u8?msisd
 #EXTINF:-1 tvg-id="海南卫视" tvg-name="海南卫视" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",海南卫视
 http://gslbmgsplive.miguvideo.com/envivo_x/SD/lvyou/711/index.m3u8?msisdn=906ade70065b182c96dae51cb97960d7&mdspid=&spid=600633&netType=0&sid=5910022165&pid=2028597139&timestamp=20261209145323&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=947472502&ParentNodeID=-99&assertID=5910022165&client_ip=123.189.187.63&SecurityKey=20261209145323&promotionId=&mvid=5900004359&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=6054c796b0efe65ef5fab05bc19b2301&ddCalcu=1600v35a24zbca9719c6bb500ebfaef655fe&sv=10004&ct=android
 #EXTINF:-1 tvg-id="海峡卫视" tvg-name="海峡卫视" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",海峡卫视
-http://gslbmgsplive.miguvideo.com/migu/kailu/haixiaws/51/20230724/index.m3u8?msisdn=de01baf0f3d803fef0bbeda921761c20&mdspid=&spid=600717&netType=0&sid=5910022183&pid=2028597139&timestamp=20261209155112&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=849119120&ParentNodeID=-99&assertID=5910022183&client_ip=123.189.187.63&SecurityKey=20261209155112&promotionId=&mvid=5900006231&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=0f0adb36d4452b19b68a8181d4c89d5f&ddCalcu=f05fvd0a9ad8dacb43d61d841485a28b61b9&sv=10004&ct=android
+http://gslbmgsplive.miguvideo.com/migu/kailu/haixiaws/51/20230724/index.m3u8?msisdn=dff33b0fe6720cfbdcbe7daa66d88536&mdspid=&spid=600717&netType=0&sid=5910022183&pid=2028597139&timestamp=20261209160203&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=849119120&ParentNodeID=-99&assertID=5910022183&client_ip=123.189.187.63&SecurityKey=20261209160203&promotionId=&mvid=5900006231&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=9286a2fcccb684ccbd0cd828c280ee25&ddCalcu=5922ve8ae6d0aa822fcc8c2c8bd6c804dcbc&sv=10004&ct=android
 #EXTINF:-1 tvg-id="中国农林卫视" tvg-name="中国农林卫视" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",中国农林卫视
 http://gslbmgsplive.miguvideo.com/migu/kailu/zgnlws/51/20250804/index.m3u8?msisdn=2f8fb72d39a2568df14c7c9bf4b79805&mdspid=&spid=600572&netType=0&sid=5910022186&pid=2028597139&timestamp=20261209145323&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=956904896&ParentNodeID=-99&assertID=5910022186&client_ip=123.189.187.63&SecurityKey=20261209145323&promotionId=&mvid=5900006709&mcid=500020&playurlVersion=WX-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=759f2204cd7b0e9f748e3e6238c02f7a&ddCalcu=a775vf9a2fk02ac280342c6de73be08e497f&sv=10004&ct=android
 #EXTINF:-1 tvg-id="兵团卫视" tvg-name="兵团卫视" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",兵团卫视
@@ -112,8 +112,8 @@ http://107.150.60.122/live/chcdz.m3u8
 #EXTINF:-1 tvg-id="CHC家庭影院" tvg-name="CHC家庭影院" group-title="chen168咪咕",CHC家庭影院
 http://107.150.60.122/live/chcjt.m3u8
 #EXTINF:-1 tvg-id="凤凰资讯" tvg-name="凤凰资讯" group-title="chen168咪咕",凤凰资讯
-http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=e472b2893ed9a212df83b38013115ff6&txTime=6b1916e7
+http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=dab9653406699209d5ab8ac1a0ad4b4c&txTime=6b1919b0
 #EXTINF:-1 tvg-id="凤凰中文" tvg-name="凤凰中文" group-title="chen168咪咕",凤凰中文
-http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=a61e5e71144f6e0742e92ba70b16482b&txTime=6b1916e9
+http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=cf5eade5e4878621ea2309823bb3fcd0&txTime=6b1919b2
 #EXTINF:-1 tvg-id="凤凰香港" tvg-name="凤凰香港" group-title="chen168咪咕",凤凰香港
-http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=632d87ef0dd0dd974bca7ad3af569cdb&txTime=6b1916ea
+http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=3c632bfd8ef249530b2ca443db42824e&txTime=6b1919b3
