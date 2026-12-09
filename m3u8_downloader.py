@@ -12,7 +12,17 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-OUT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "m3u8下载")
+def _default_out():
+    cfg = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "m3u8下载器设置.txt")
+    try:
+        saved = open(cfg, encoding="utf-8").read().strip()
+        if saved:
+            return saved
+    except Exception:
+        pass
+    return os.path.join(os.path.expanduser("~"), "Downloads", "m3u8下载")
+
+OUT_DIR = _default_out()
 
 def fetch(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -57,6 +67,7 @@ class App:
         ttk.Button(mid, text="导入 txt 清单（剧名,地址）", command=self.import_txt).pack(side="left")
         ttk.Button(mid, text="清空列表", command=self.clear).pack(side="left", padx=5)
         ttk.Button(mid, text="打开下载文件夹", command=self.open_dir).pack(side="left")
+        ttk.Button(mid, text="选择保存位置", command=self.choose_dir).pack(side="left", padx=5)
         self.start_btn = ttk.Button(mid, text="▶ 开始下载", command=self.start)
         self.start_btn.pack(side="right")
 
@@ -100,6 +111,20 @@ class App:
     def clear(self):
         self.tasks.clear()
         self.listbox.delete(0, "end")
+
+    def choose_dir(self):
+        global OUT_DIR
+        path = filedialog.askdirectory(initialdir=OUT_DIR, title="选择下载保存位置")
+        if not path:
+            return
+        OUT_DIR = path
+        cfg = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "m3u8下载器设置.txt")
+        try:
+            open(cfg, "w", encoding="utf-8").write(path)
+        except Exception:
+            pass
+        self.status.set(f"保存到：{OUT_DIR}")
+        self.log(f"保存位置已改为：{OUT_DIR}")
 
     def open_dir(self):
         os.makedirs(OUT_DIR, exist_ok=True)
