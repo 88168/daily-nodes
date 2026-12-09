@@ -2,7 +2,7 @@
 # 莆仙戏自动录制：盯莆田二套+仙游台当前节目名，含莆仙戏关键词才录，30分钟切段传阿里云盘。
 # 环境变量：RECORD_TOKEN（Worker 口令）、WORKER_URL（默认 putian-record Worker）
 # 参数：--minutes 窗口分钟数（默认 240）
-import argparse, json, os, re, sys, threading, time, urllib.request
+import argparse, json, os, queue, re, sys, threading, time, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BJ = timezone(timedelta(hours=8))
@@ -96,26 +96,62 @@ class Aliyun:
             self.folder_id = f.file_id
         log("[阿里云] 已连接，录制文件夹 id 已就绪")
     def upload(self, path, name):
+        # 失败重试3次，每次断开重连、从 Worker 取最新令牌：
+        # 403/401 常是令牌被另一端(Worker /list、网页版)轮换作废，重连即可恢复。
         with self.lock:
-            if self.ali is None:
-                self.connect()
-            log("[上传] 开始", name, os.path.getsize(path) // 1048576, "MB")
-            self.ali.upload_file(path, parent_file_id=self.folder_id, name=name)
-            log("[上传] 完成", name)
-            self._sync_back()
+            last = None
+            for attempt in range(1, 4):
+                try:
+                    if self.ali is None:
+                        self.connect()
+                    log("[上传] 开始", name, os.path.getsize(path) // 1048576, "MB",
+                        "第%d次" % attempt)
+                    self.ali.upload_file(path, parent_file_id=self.folder_id, name=name)
+                    log("[上传] 完成", name)
+                    self._sync_back()
+                    return
+                except Exception as e:
+                    last = e
+                    detail = ""
+                    resp = getattr(e, "response", None)
+                    if resp is not None:
+                        detail = " HTTP %s %s" % (getattr(resp, "status_code", "?"),
+                                                  (getattr(resp, "text", "") or "")[:300])
+                    log("[上传] 第%d次失败" % attempt, name, type(e).__name__, e, detail)
+                    self.ali = None
+                    self.folder_id = None
+                    if attempt < 3:
+                        time.sleep(30 * attempt)
+            raise last
 
 ALI = Aliyun()
 state = {ch["stream"]: {"program": "", "url": "", "recording": False} for ch in CHANNELS}
 stop_at = 0
 
-def upload_async(path, name):
-    def job():
+# 上传走单队列串行处理。旧版每段开一个 daemon 线程、窗口结束只等120秒：
+# 30分钟段约700MB，两台串行上传远超120秒，进程退出会把最后一段截断/丢掉。
+UPLOAD_Q = queue.Queue()
+
+def _upload_worker():
+    while True:
+        item = UPLOAD_Q.get()
+        if item is None:
+            UPLOAD_Q.task_done()
+            return
+        path, name = item
         try:
             ALI.upload(path, name)
             os.remove(path)
         except Exception as e:
-            log("[上传] 失败保留本地", name, e)
-    threading.Thread(target=job, daemon=True).start()
+            # 保留本地文件，工作流的 artifact 兜底步骤会把它存下来，不随 runner 销毁
+            log("[上传] 最终失败保留本地(等artifact兜底)", name, e)
+        finally:
+            UPLOAD_Q.task_done()
+
+threading.Thread(target=_upload_worker, daemon=True).start()
+
+def upload_async(path, name):
+    UPLOAD_Q.put((path, name))
 
 def record_channel(ch):
     stream, name = ch["stream"], ch["name"]
@@ -202,8 +238,18 @@ def main():
         except Exception as e:
             log("[节目] 接口失败:", e)
         time.sleep(60)
-    log("窗口结束，等上传收尾 120 秒")
-    time.sleep(120)
+    # 等上传队列真正清空(最多50分钟；工作流 timeout 350 分钟、窗口默认240，有余量)。
+    # 旧版固定等120秒就退出，最后一段大文件必被截断。
+    for t in threads:
+        t.join(timeout=60)  # 等录制线程把最后一段收尾入队，避免误判队列已空
+    log("窗口结束，等上传队列清空(最多50分钟)，待传段数约", UPLOAD_Q.qsize())
+    deadline = time.time() + 50 * 60
+    while UPLOAD_Q.unfinished_tasks and time.time() < deadline:
+        time.sleep(10)
+    if UPLOAD_Q.unfinished_tasks:
+        log("[上传] 收尾超时，仍有", UPLOAD_Q.unfinished_tasks, "段未完成，靠artifact兜底")
+    else:
+        log("[上传] 队列已清空")
     log("RECORD_DONE")
 
 if __name__ == "__main__":
