@@ -118,7 +118,8 @@ MIGU_WEISHI_FILE = "migu-weishi.txt"  # v7.18.1：v7.18 漏了这组，补回
 MIGU_WEISHI_GROUP = "💝🇨🇳 iptv咪咕-卫视"
 MIGU_YINGSHI_FILE = "migu-yingshi.txt"  # v7.18.1：v7.18 漏了这组，补回
 MIGU_YINGSHI_GROUP = "💝🇨🇳 iptv咪咕-影视"
-CHEN168_MIGU_FILE = "chen168-migu.txt"  # 2026-12-09：手机 JSBox 大陆 IP 直连咪咕官方取源
+CHEN168_MIGU_FILE = "chen168-migu.txt"
+CHEN168_MIGU_H265_FILE = "chen168-migu-h265.txt"  # 电视版 H.265 高清，香色版用上面的 H.264  # 2026-12-09：手机 JSBox 大陆 IP 直连咪咕官方取源
 CHEN168_MIGU_GROUP = "💝🇨🇳 chen168咪咕"
 # v7.11：咪咕-卫视里湖南/浙江是 HEVC 4K（3840x2160，2026-12-06 ffprobe
 # 两次确认），香色播不出视频只有声音；原上游没有 H.264 版，必须换源。
@@ -730,7 +731,10 @@ def main():
              len(fujian_live), "、".join(n for n, _ in fujian_live) or "无"), flush=True)
     # chen168咪咕 回看订阅 + 节目单（失败不影响 merged.txt）
     try:
-        write_chen168_m3u(chen168_migu)
+        # 电视回看订阅用 H.265 高清版地址（有新鲜文件才换，没有回落 H.264）
+        _h265 = dict(load_chen168_migu(CHEN168_MIGU_H265_FILE))
+        _m3u_channels = [(n, _h265.get(n, u)) for n, u in chen168_migu]
+        write_chen168_m3u(_m3u_channels)
         write_chen168_epg(chen168_migu)
     except Exception as e:
         print("[提示] chen168 m3u/EPG 生成失败：%s" % e, flush=True)
