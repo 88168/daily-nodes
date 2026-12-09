@@ -18,3 +18,19 @@ jobs:
         env:
           RECORD_TOKEN: ${{ secrets.RECORD_TOKEN }}
         run: python3 record_opera.py --minutes ${{ inputs.minutes }}
+      # 兜底：阿里云上传失败时段文件还留在 /tmp/rec，存成 artifact 保住录像(保留2天)，
+      # 不然 runner 一销毁就全丢。全部上传成功时 /tmp/rec 为空，这步自动跳过。
+      - name: 保存未上传成功的录像段
+        if: always()
+        run: |
+          mkdir -p leftover-recordings
+          mv /tmp/rec/*.ts leftover-recordings/ 2>/dev/null || true
+          ls -lh leftover-recordings/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: putian-record-leftover-${{ github.run_id }}
+          path: leftover-recordings/*.ts
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
