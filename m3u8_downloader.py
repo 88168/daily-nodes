@@ -1,0 +1,171 @@
+# -*- coding: utf-8 -*-
+"""
+chen168 m3u8 下载器
+- 粘贴 m3u8 地址下载，自动合并分片
+- 支持批量：导入 txt 清单（每行 剧名,地址 或纯地址）
+- 只用 Python 自带库，不用装任何东西
+- 电脑装了 ffmpeg 的话自动转 mp4，没装就出 .ts（播放器都能播）
+运行：双击 启动.bat，或 python m3u8下载器.py
+"""
+import os, re, sys, threading, urllib.request, urllib.parse, subprocess, shutil
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+OUT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "m3u8下载")
+
+def fetch(url, timeout=30):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+def parse_m3u8(url, depth=0):
+    """返回分片地址列表；主清单自动选最高码率子清单"""
+    text = fetch(url).decode("utf-8", "ignore")
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    if "#EXT-X-STREAM-INF" in text and depth < 3:
+        best, best_bw = None, -1
+        for i, l in enumerate(lines):
+            if l.startswith("#EXT-X-STREAM-INF"):
+                m = re.search(r"BANDWIDTH=(\d+)", l)
+                bw = int(m.group(1)) if m else 0
+                if bw > best_bw and i + 1 < len(lines):
+                    best_bw, best = bw, urllib.parse.urljoin(url, lines[i + 1])
+        if best:
+            return parse_m3u8(best, depth + 1)
+    segs = [urllib.parse.urljoin(url, l) for l in lines if not l.startswith("#")]
+    return segs
+
+def safe_name(name):
+    return re.sub(r'[\\/:*?"<>|]', "_", name).strip() or "视频"
+
+class App:
+    def __init__(self, root):
+        self.root = root
+        root.title("chen168 m3u8 下载器")
+        root.geometry("720x520")
+        self.tasks = []  # (name, url)
+        self.running = False
+
+        top = ttk.Frame(root, padding=10); top.pack(fill="x")
+        ttk.Label(top, text="m3u8 地址：").pack(side="left")
+        self.url_var = tk.StringVar()
+        ttk.Entry(top, textvariable=self.url_var).pack(side="left", fill="x", expand=True, padx=5)
+        ttk.Button(top, text="添加", command=self.add_one).pack(side="left")
+
+        mid = ttk.Frame(root, padding=(10, 0)); mid.pack(fill="x")
+        ttk.Button(mid, text="导入 txt 清单（剧名,地址）", command=self.import_txt).pack(side="left")
+        ttk.Button(mid, text="清空列表", command=self.clear).pack(side="left", padx=5)
+        ttk.Button(mid, text="打开下载文件夹", command=self.open_dir).pack(side="left")
+        self.start_btn = ttk.Button(mid, text="▶ 开始下载", command=self.start)
+        self.start_btn.pack(side="right")
+
+        self.listbox = tk.Listbox(root, font=("Consolas", 10))
+        self.listbox.pack(fill="both", expand=True, padx=10, pady=10)
+
+        self.status = tk.StringVar(value=f"保存到：{OUT_DIR}")
+        ttk.Label(root, textvariable=self.status, padding=(10, 0, 10, 10)).pack(fill="x")
+
+    def log(self, msg):
+        self.root.after(0, lambda: (self.listbox.insert("end", msg), self.listbox.see("end")))
+
+    def add_one(self):
+        url = self.url_var.get().strip()
+        if not url:
+            return
+        name = safe_name(urllib.parse.urlparse(url).path.rsplit("/", 1)[-1].replace(".m3u8", ""))
+        self.tasks.append((name, url))
+        self.log(f"待下载：{name}  {url}")
+        self.url_var.set("")
+
+    def import_txt(self):
+        path = filedialog.askopenfilename(filetypes=[("文本清单", "*.txt"), ("所有文件", "*.*")])
+        if not path:
+            return
+        n = 0
+        for line in open(path, encoding="utf-8", errors="ignore"):
+            line = line.strip()
+            if not line or line.endswith("#genre#"):
+                continue
+            if "," in line and "http" in line:
+                name, url = line.split(",", 1)
+            elif line.startswith("http"):
+                name, url = "视频", line
+            else:
+                continue
+            self.tasks.append((safe_name(name), url.strip()))
+            n += 1
+        self.log(f"导入 {n} 条，队列共 {len(self.tasks)} 条")
+
+    def clear(self):
+        self.tasks.clear()
+        self.listbox.delete(0, "end")
+
+    def open_dir(self):
+        os.makedirs(OUT_DIR, exist_ok=True)
+        if sys.platform.startswith("win"):
+            os.startfile(OUT_DIR)
+        else:
+            subprocess.Popen(["xdg-open", OUT_DIR])
+
+    def start(self):
+        if self.running or not self.tasks:
+            if not self.tasks:
+                messagebox.showinfo("提示", "先添加地址或导入清单")
+            return
+        self.running = True
+        self.start_btn.config(state="disabled")
+        threading.Thread(target=self.worker, daemon=True).start()
+
+    def worker(self):
+        os.makedirs(OUT_DIR, exist_ok=True)
+        while self.tasks:
+            name, url = self.tasks.pop(0)
+            try:
+                self.download(name, url)
+            except Exception as e:
+                self.log(f"✗ {name} 失败：{e}")
+        self.log("全部完成")
+        self.running = False
+        self.root.after(0, lambda: self.start_btn.config(state="normal"))
+
+    def download(self, name, url):
+        self.log(f"解析 {name} …")
+        segs = parse_m3u8(url)
+        if not segs:
+            raise RuntimeError("没解析到分片")
+        ts_path = os.path.join(OUT_DIR, name + ".ts")
+        if os.path.exists(ts_path) or os.path.exists(os.path.join(OUT_DIR, name + ".mp4")):
+            self.log(f"跳过（已存在）：{name}")
+            return
+        tmp = ts_path + ".part"
+        done = 0
+        with open(tmp, "wb") as f:
+            for i, seg in enumerate(segs):
+                for attempt in range(3):
+                    try:
+                        f.write(fetch(seg, timeout=60))
+                        break
+                    except Exception:
+                        if attempt == 2:
+                            raise
+                done += 1
+                if done % 20 == 0 or done == len(segs):
+                    self.root.after(0, lambda d=done, t=len(segs), n=name:
+                        self.status.set(f"{n}：{d}/{t} 分片"))
+        os.replace(tmp, ts_path)
+        ffmpeg = shutil.which("ffmpeg")
+        if ffmpeg:
+            mp4 = os.path.join(OUT_DIR, name + ".mp4")
+            r = subprocess.run([ffmpeg, "-y", "-i", ts_path, "-c", "copy", mp4],
+                               capture_output=True)
+            if r.returncode == 0 and os.path.exists(mp4):
+                os.remove(ts_path)
+                self.log(f"✓ {name}.mp4 完成（{len(segs)} 分片）")
+                return
+        self.log(f"✓ {name}.ts 完成（{len(segs)} 分片）")
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    App(root)
+    root.mainloop()
