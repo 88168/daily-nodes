@@ -531,7 +531,7 @@ CHEN168_M3U = "chen168-migu.m3u"
 CHEN168_EPG = "chen168-epg.xml"
 CHEN168_EPG_URL = "https://raw.githubusercontent.com/88168/daily-nodes/main/chen168-epg.xml"
 
-def write_chen168_m3u(channels):
+def write_chen168_m3u(channels, path=None):
     """带回看的 m3u：咪咕官方台加 catchup 属性（TVBox 点节目单回看），
     其余台（莆田/凤凰/CHC直连）只直播。"""
     out = ['#EXTM3U x-tvg-url="%s"' % CHEN168_EPG_URL]
@@ -545,9 +545,10 @@ def write_chen168_m3u(channels):
             out.append('#EXTINF:-1 tvg-id="%s" tvg-name="%s" group-title="chen168咪咕",%s'
                        % (name, name, name))
         out.append(url)
-    with open(CHEN168_M3U, "w", encoding="utf-8") as f:
+    path = path or CHEN168_M3U
+    with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
-    print("[OK] 已写入 %s（%d 台）" % (CHEN168_M3U, len(channels)), flush=True)
+    print("[OK] 已写入 %s（%d 台）" % (path, len(channels)), flush=True)
 
 def write_chen168_epg(channels):
     """咪咕节目单（昨天+今天+明天）写 XMLTV，供回看选节目。失败不影响合并。"""
@@ -735,6 +736,8 @@ def main():
         _h265 = dict(load_chen168_migu(CHEN168_MIGU_H265_FILE))
         _m3u_channels = [(n, _h265.get(n, u)) for n, u in chen168_migu]
         write_chen168_m3u(_m3u_channels)
+        # 香色回看版 H.264（香色播放器解不了 H.265）
+        write_chen168_m3u(chen168_migu, "chen168-migu-h264.m3u")
         write_chen168_epg(chen168_migu)
     except Exception as e:
         print("[提示] chen168 m3u/EPG 生成失败：%s" % e, flush=True)
