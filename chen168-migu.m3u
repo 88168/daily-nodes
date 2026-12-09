@@ -1,10 +1,10 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/88168/daily-nodes/main/chen168-epg.xml"
 #EXTINF:-1 tvg-id="莆田一套" tvg-name="莆田一套" group-title="chen168咪咕",莆田一套
-https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=072b750c1796782650
+https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=fb9ea4d41796784470
 #EXTINF:-1 tvg-id="莆田二套" tvg-name="莆田二套" group-title="chen168咪咕",莆田二套
-https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=9587e9631796782650
+https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=a82245061796784470
 #EXTINF:-1 tvg-id="仙游电视台" tvg-name="仙游电视台" group-title="chen168咪咕",仙游电视台
-https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=757b0b441796782650
+https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=6ba2fc971796784470
 #EXTINF:-1 tvg-id="CCTV1综合" tvg-name="CCTV1综合" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",CCTV1综合
 http://gslbmgsplive.miguvideo.com/migu/kailu/cctv1hd265/51/20191230/index.m3u8?msisdn=895c9a809beb054200c965dae5ef20b7&mdspid=&spid=699004&netType=0&sid=2201057821&pid=2028597139&timestamp=20261209051518&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=608807420&ParentNodeID=-99&assertID=2201057821&client_ip=123.189.189.204&SecurityKey=20261209051518&promotionId=&mvid=2201057821&mcid=500020&playurlVersion=ZQ-A1-9.11.2-RELEASE&userid=&jmhm=&videocodec=h265&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=536fb7016ae540352b3c4736b54abeb7&ddCalcu=75b3ve6abfyaba4750b1663a7e45c430b325&sv=10004&ct=android
 #EXTINF:-1 tvg-id="CCTV2财经" tvg-name="CCTV2财经" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",CCTV2财经
@@ -110,8 +110,8 @@ http://107.150.60.122/live/chcdz.m3u8
 #EXTINF:-1 tvg-id="CHC家庭影院" tvg-name="CHC家庭影院" group-title="chen168咪咕",CHC家庭影院
 http://107.150.60.122/live/chcjt.m3u8
 #EXTINF:-1 tvg-id="凤凰资讯" tvg-name="凤凰资讯" group-title="chen168咪咕",凤凰资讯
-http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=0db61d301a1aabc83ecd6e8e201a3dd0&txTime=6b18a13b
+http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=5f3e7b3a5b67be9aa18b5fba82f63f0d&txTime=6b18a857
 #EXTINF:-1 tvg-id="凤凰中文" tvg-name="凤凰中文" group-title="chen168咪咕",凤凰中文
-http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=fc13dce6d1a6134a6c1288e943f4ce94&txTime=6b18a13e
+http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=c8cdefec267f568e93bc4dbf65bac054&txTime=6b18a859
 #EXTINF:-1 tvg-id="凤凰香港" tvg-name="凤凰香港" group-title="chen168咪咕",凤凰香港
-http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=6a08d5b1c41412334ece3e87db1f1a82&txTime=6b18a140
+http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=4fcf437b500d9d2a1efbaebf88a867d4&txTime=6b18a85b
