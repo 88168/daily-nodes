@@ -164,16 +164,17 @@ class App:
             self.log(f"跳过（已存在）：{name}")
             return
         tmp = ts_path + ".part"
+        def get(seg):
+            for attempt in range(3):
+                try:
+                    return fetch(seg, timeout=60)
+                except Exception:
+                    if attempt == 2:
+                        raise
         done = 0
-        with open(tmp, "wb") as f:
-            for i, seg in enumerate(segs):
-                for attempt in range(3):
-                    try:
-                        f.write(fetch(seg, timeout=60))
-                        break
-                    except Exception:
-                        if attempt == 2:
-                            raise
+        with open(tmp, "wb") as f, ThreadPoolExecutor(max_workers=16) as ex:
+            for data in ex.map(get, segs):
+                f.write(data)
                 done += 1
                 if done % 20 == 0 or done == len(segs):
                     self.root.after(0, lambda d=done, t=len(segs), n=name:
