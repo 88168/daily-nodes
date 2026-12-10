@@ -9,6 +9,7 @@ chen168 m3u8 下载器
 """
 import os, re, sys, threading, urllib.request, urllib.parse, subprocess, shutil
 import tkinter as tk
+from concurrent.futures import ThreadPoolExecutor
 from tkinter import ttk, filedialog, messagebox
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
@@ -52,16 +53,17 @@ def safe_name(name):
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("chen168 m3u8 下载器")
+        root.title("chen168 下载器（m3u8+文件，多任务+断点续传）")
         root.geometry("720x520")
         self.tasks = []  # (name, url)
         self.running = False
 
         top = ttk.Frame(root, padding=10); top.pack(fill="x")
-        ttk.Label(top, text="m3u8 地址：").pack(side="left")
+        ttk.Label(top, text="下载地址：").pack(side="left")
         self.url_var = tk.StringVar()
         ttk.Entry(top, textvariable=self.url_var).pack(side="left", fill="x", expand=True, padx=5)
         ttk.Button(top, text="添加", command=self.add_one).pack(side="left")
+        ttk.Button(top, text="粘贴链接", command=self.paste_link).pack(side="left", padx=5)
 
         mid = ttk.Frame(root, padding=(10, 0)); mid.pack(fill="x")
         ttk.Button(mid, text="导入 txt 清单（剧名,地址）", command=self.import_txt).pack(side="left")
@@ -71,6 +73,17 @@ class App:
         self.start_btn = ttk.Button(mid, text="▶ 开始下载", command=self.start)
         self.start_btn.pack(side="right")
 
+        drop = ttk.Label(root, text="把链接拖到这里放开即可添加（或点“粘贴链接”）", padding=8, relief="groove")
+        drop.pack(fill="x", padx=10, pady=(10,0))
+        self.drop_label = drop
+        try:
+            from tkinterdnd2 import DND_TEXT, DND_FILES
+            drop.drop_target_register(DND_TEXT, DND_FILES)
+            drop.dnd_bind("<<Drop>>", lambda e: self.add_text(e.data))
+            root.drop_target_register(DND_TEXT, DND_FILES)
+            root.dnd_bind("<<Drop>>", lambda e: self.add_text(e.data))
+        except Exception:
+            pass
         self.listbox = tk.Listbox(root, font=("Consolas", 10))
         self.listbox.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -88,6 +101,21 @@ class App:
         self.tasks.append((name, url))
         self.log(f"待下载：{name}  {url}")
         self.url_var.set("")
+
+    def paste_link(self):
+        try:
+            self.add_text(self.root.clipboard_get())
+        except Exception:
+            messagebox.showinfo("提示", "剪贴板里没有链接")
+
+    def add_text(self, text):
+        urls = re.findall(r"https?://[^\s<>\"']+", str(text))
+        for url in urls:
+            name = safe_name(urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/",1)[-1].replace(".m3u8",""))) or "文件"
+            self.tasks.append((name, url))
+            self.log(f"待下载：{name}  {url}")
+        if urls:
+            self.status.set(f"已添加 {len(urls)} 条，队列共 {len(self.tasks)} 条，保存到：{OUT_DIR}")
 
     def import_txt(self):
         path = filedialog.askopenfilename(filetypes=[("文本清单", "*.txt"), ("所有文件", "*.*")])
@@ -144,15 +172,52 @@ class App:
 
     def worker(self):
         os.makedirs(OUT_DIR, exist_ok=True)
-        while self.tasks:
-            name, url = self.tasks.pop(0)
+        tasks, self.tasks = self.tasks, []
+        def run(t):
+            name, url = t
             try:
-                self.download(name, url)
+                if ".m3u8" in urllib.parse.urlparse(url).path.lower():
+                    self.download(name, url)
+                else:
+                    self.download_file(name, url)
             except Exception as e:
-                self.log(f"✗ {name} 失败：{e}")
+                self.log(f"✗ {name} 失败：{e}（.part 已保留，再下可断点续传）")
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            list(ex.map(run, tasks))
         self.log("全部完成")
         self.running = False
         self.root.after(0, lambda: self.start_btn.config(state="normal"))
+
+    def download_file(self, name, url):
+        fname = safe_name(urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/",1)[-1])) or name
+        if "." not in fname:
+            fname = name
+        path = os.path.join(OUT_DIR, fname)
+        if os.path.exists(path):
+            self.log(f"跳过（已存在）：{fname}"); return
+        tmp = path + ".part"
+        pos = os.path.getsize(tmp) if os.path.exists(tmp) else 0
+        for attempt in range(5):
+            try:
+                headers = {"User-Agent": UA}
+                if pos: headers["Range"] = f"bytes={pos}-"
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    if pos and r.status != 206:
+                        pos = 0  # 服务器不支持续传，从头下
+                    mode = "ab" if pos else "wb"
+                    with open(tmp, mode) as f:
+                        while True:
+                            chunk = r.read(1024*256)
+                            if not chunk: break
+                            f.write(chunk); pos += len(chunk)
+                            self.root.after(0, lambda n=fname,p=pos: self.status.set(f"{n}：{p/1048576:.1f} MB"))
+                break
+            except Exception:
+                if attempt == 4: raise
+                pos = os.path.getsize(tmp) if os.path.exists(tmp) else 0
+        os.replace(tmp, path)
+        self.log(f"✓ {fname} 完成（{pos/1048576:.1f} MB）")
 
     def download(self, name, url):
         self.log(f"解析 {name} …")
@@ -192,6 +257,10 @@ class App:
         self.log(f"✓ {name}.ts 完成（{len(segs)} 分片）")
 
 if __name__ == "__main__":
-    root = tk.Tk()
+    try:
+        from tkinterdnd2 import TkinterDnD
+        root = TkinterDnD.Tk()
+    except Exception:
+        root = tk.Tk()
     App(root)
     root.mainloop()
