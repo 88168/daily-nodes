@@ -9,8 +9,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pyinstaller
-      - run: pyinstaller --onefile --windowed --name m3u8下载器 m3u8_downloader.py
+      - run: pip install pyinstaller tkinterdnd2
+      - run: pyinstaller --onefile --windowed --collect-all tkinterdnd2 --name m3u8下载器 m3u8_downloader.py
       - uses: actions/upload-artifact@v4
         with:
           name: m3u8下载器-exe
