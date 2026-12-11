@@ -1,11 +1,11 @@
 💝🇨🇳 iptv福建台,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=390ac2dd1797026146
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=5b5670e41797026146
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=9ef65cfd1797026146
-东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=c0bafccc1797026155
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=583fa7bd1797026159
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=8f8633851797026161
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=f3d23b541797027920
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=f51da0c31797027920
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=bab11af31797027920
+东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=d65537eb1797027926
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=22a6548b1797027931
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=4e4124a61797027932
 
 央视-咪咕,#genre#
 
@@ -37,7 +37,7 @@ CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m
 重庆卫视,http://38.75.136.137:98/gslb/dsdqpub/cqwshd.m3u8?auth=testpub
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
 陕西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/shan3xiws/51/20220809/index.m3u8?msisdn=369aaf6de1e312b34944f6fdb6622b0f&mdspid=&spid=600633&netType=0&sid=5910020475&pid=2028597139&timestamp=20261212030402&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=738910838&ParentNodeID=-99&assertID=5910020475&client_ip=110.188.237.187&SecurityKey=20261212030402&promotionId=&mvid=5900004331&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=0e919d0a57936820c3a008dd146e909b&ddCalcu=b09ev09a91ke9a6d401ad5d7890306a832c0&sv=10004&ct=android
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=445d7db79b428d23c39aa26d75c7da99&time=6b1c4a0a
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=0bce76fe50e3c144be6486d506186f3a&time=6b1c5113
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/jxwshd/51/20190820/index.m3u8?msisdn=369aaf6de1e312b34944f6fdb6622b0f&mdspid=&spid=600633&netType=0&sid=5910021492&pid=2028597139&timestamp=20261212030340&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=783847495&ParentNodeID=-99&assertID=5910021492&client_ip=110.188.237.187&SecurityKey=20261212030340&promotionId=&mvid=5900004351&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=3bb32b59ead300f5abfce0e66376338c&ddCalcu=c38bv3ba33y62a7b35696eea0de3c0f0bfa5&sv=10004&ct=android
@@ -50,14 +50,14 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 chen168咪咕,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=390ac2dd1797026146
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=5b5670e41797026146
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=9ef65cfd1797026146
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=f3d23b541797027920
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=f51da0c31797027920
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=bab11af31797027920
 CHC动作电影,http://107.150.60.122/live/chcdz.m3u8
 CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=7785aeaf2c4ea6c2d67521ad27422b18&txTime=6b1c5863
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=5ab225b4aa306a9e83c6de443ceb1102&txTime=6b1c5865
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=f4ecc02998fb7985cccd24785825deec&txTime=6b1c5868
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=6e850794c887015d733d030d38ef6a4a&txTime=6b1c5f51
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=296a5906f14021bf36077e942b8e96c5&txTime=6b1c5f53
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=0a31d05757c469410cd27289fe01b7e6&txTime=6b1c5f55
 
 央视卫视-华视界,#genre#
 
@@ -115,9 +115,9 @@ CCTV17,https://putian.750319.xyz/live/hsj-cctv17.m3u8
 
 凤凰台,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=7785aeaf2c4ea6c2d67521ad27422b18&txTime=6b1c5863
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=5ab225b4aa306a9e83c6de443ceb1102&txTime=6b1c5865
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=f4ecc02998fb7985cccd24785825deec&txTime=6b1c5868
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=6e850794c887015d733d030d38ef6a4a&txTime=6b1c5f51
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=296a5906f14021bf36077e942b8e96c5&txTime=6b1c5f53
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=0a31d05757c469410cd27289fe01b7e6&txTime=6b1c5f55
 
 💝🇨🇳 iptv港澳台,#genre#
 港台电视31,https://putian.750319.xyz/live/hktw-rthk31.m3u8
