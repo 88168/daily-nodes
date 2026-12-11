@@ -399,10 +399,10 @@
   <programme channel="CCTV4中文国际" start="20261211183100 +0800" stop="20261211190000 +0800"><title lang="zh">中国缘-2026-54</title></programme>
   <programme channel="CCTV4中文国际" start="20261211190000 +0800" stop="20261211193000 +0800"><title lang="zh">中国新闻</title></programme>
   <programme channel="CCTV4中文国际" start="20261211193000 +0800" stop="20261211200000 +0800"><title lang="zh">好好安个家-7</title></programme>
-  <programme channel="CCTV4中文国际" start="20261211200000 +0800" stop="20261211203000 +0800"><title lang="zh">好好安个家-8</title></programme>
-  <programme channel="CCTV4中文国际" start="20261211203000 +0800" stop="20261211210000 +0800"><title lang="zh">海峡两岸-2026-345</title></programme>
-  <programme channel="CCTV4中文国际" start="20261211210000 +0800" stop="20261211213000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261211213000 +0800" stop="20261211220000 +0800"><title lang="zh">今日关注</title></programme>
+  <programme channel="CCTV4中文国际" start="20261211200000 +0800" stop="20261211203400 +0800"><title lang="zh">好好安个家-8</title></programme>
+  <programme channel="CCTV4中文国际" start="20261211203400 +0800" stop="20261211210000 +0800"><title lang="zh">海峡两岸-2026-345</title></programme>
+  <programme channel="CCTV4中文国际" start="20261211210000 +0800" stop="20261211213400 +0800"><title lang="zh">中国新闻</title></programme>
+  <programme channel="CCTV4中文国际" start="20261211213400 +0800" stop="20261211220000 +0800"><title lang="zh">今日关注</title></programme>
   <programme channel="CCTV4中文国际" start="20261211220000 +0800" stop="20261211223000 +0800"><title lang="zh">鲁健访谈-2026-50</title></programme>
   <programme channel="CCTV4中文国际" start="20261211223000 +0800" stop="20261211230400 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV4中文国际" start="20261211230400 +0800" stop="20261211235000 +0800"><title lang="zh">米良与麦青4/26</title></programme>
@@ -1109,8 +1109,8 @@
   <programme channel="CCTV12社会与法" start="20261211173500 +0800" stop="20261211182500 +0800"><title lang="zh">剧懂法2025-91</title></programme>
   <programme channel="CCTV12社会与法" start="20261211182500 +0800" stop="20261211185800 +0800"><title lang="zh">热线12-2026-247</title></programme>
   <programme channel="CCTV12社会与法" start="20261211185800 +0800" stop="20261211193200 +0800"><title lang="zh">法律讲堂-2026-345</title></programme>
-  <programme channel="CCTV12社会与法" start="20261211193200 +0800" stop="20261211202500 +0800"><title lang="zh">剧懂法2026-56</title></programme>
-  <programme channel="CCTV12社会与法" start="20261211202500 +0800" stop="20261211210000 +0800"><title lang="zh">一线-2026-247</title></programme>
+  <programme channel="CCTV12社会与法" start="20261211193200 +0800" stop="20261211202600 +0800"><title lang="zh">剧懂法2026-56</title></programme>
+  <programme channel="CCTV12社会与法" start="20261211202600 +0800" stop="20261211210000 +0800"><title lang="zh">一线-2026-247</title></programme>
   <programme channel="CCTV12社会与法" start="20261211210000 +0800" stop="20261211213000 +0800"><title lang="zh">天网-2026-247</title></programme>
   <programme channel="CCTV12社会与法" start="20261211213000 +0800" stop="20261211222300 +0800"><title lang="zh">普法剧场2026-345</title></programme>
   <programme channel="CCTV12社会与法" start="20261211222300 +0800" stop="20261211231100 +0800"><title lang="zh">2026社会与法电视剧精选-刑警的日子-14/25</title></programme>
@@ -1204,11 +1204,11 @@
   <programme channel="CCTV13新闻" start="20261211170000 +0800" stop="20261211180000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261211180000 +0800" stop="20261211190000 +0800"><title lang="zh">共同关注</title></programme>
   <programme channel="CCTV13新闻" start="20261211190000 +0800" stop="20261211193200 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV13新闻" start="20261211193200 +0800" stop="20261211193900 +0800"><title lang="zh">天气预报</title></programme>
-  <programme channel="CCTV13新闻" start="20261211193900 +0800" stop="20261211200000 +0800"><title lang="zh">焦点访谈</title></programme>
-  <programme channel="CCTV13新闻" start="20261211200000 +0800" stop="20261211210000 +0800"><title lang="zh">东方时空</title></programme>
-  <programme channel="CCTV13新闻" start="20261211210000 +0800" stop="20261211213000 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV13新闻" start="20261211213000 +0800" stop="20261211220000 +0800"><title lang="zh">高端访谈</title></programme>
+  <programme channel="CCTV13新闻" start="20261211193200 +0800" stop="20261211194100 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CCTV13新闻" start="20261211194100 +0800" stop="20261211200200 +0800"><title lang="zh">焦点访谈</title></programme>
+  <programme channel="CCTV13新闻" start="20261211200200 +0800" stop="20261211210000 +0800"><title lang="zh">东方时空</title></programme>
+  <programme channel="CCTV13新闻" start="20261211210000 +0800" stop="20261211213400 +0800"><title lang="zh">新闻联播</title></programme>
+  <programme channel="CCTV13新闻" start="20261211213400 +0800" stop="20261211220000 +0800"><title lang="zh">高端访谈</title></programme>
   <programme channel="CCTV13新闻" start="20261211220000 +0800" stop="20261211223000 +0800"><title lang="zh">新闻1+1</title></programme>
   <programme channel="CCTV13新闻" start="20261211223000 +0800" stop="20261211230000 +0800"><title lang="zh">国际时讯</title></programme>
   <programme channel="CCTV13新闻" start="20261211230000 +0800" stop="20261212000000 +0800"><title lang="zh">24小时</title></programme>
