@@ -1,10 +1,10 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/88168/daily-nodes/main/chen168-epg.xml"
 #EXTINF:-1 tvg-id="莆田一套" tvg-name="莆田一套" group-title="chen168咪咕",莆田一套
-https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=8b97286b1797105342
+https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=7df279fb1797107126
 #EXTINF:-1 tvg-id="莆田二套" tvg-name="莆田二套" group-title="chen168咪咕",莆田二套
-https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=3f5eef771797105342
+https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=3d979ccf1797107126
 #EXTINF:-1 tvg-id="仙游电视台" tvg-name="仙游电视台" group-title="chen168咪咕",仙游电视台
-https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=f7e564961797105342
+https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=7ab1b72f1797107126
 #EXTINF:-1 tvg-id="CHC动作电影" tvg-name="CHC动作电影" group-title="chen168咪咕",CHC动作电影
 http://107.150.60.122/live/chcdz.m3u8
 #EXTINF:-1 tvg-id="CHC家庭影院" tvg-name="CHC家庭影院" group-title="chen168咪咕",CHC家庭影院
