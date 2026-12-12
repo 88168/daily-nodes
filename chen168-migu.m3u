@@ -1,10 +1,10 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/88168/daily-nodes/main/chen168-epg.xml"
 #EXTINF:-1 tvg-id="莆田一套" tvg-name="莆田一套" group-title="chen168咪咕",莆田一套
-https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=1172aaa41797088753
+https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=ad8624341797089083
 #EXTINF:-1 tvg-id="莆田二套" tvg-name="莆田二套" group-title="chen168咪咕",莆田二套
-https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=e2284d801797088753
+https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=88c7855c1797089083
 #EXTINF:-1 tvg-id="仙游电视台" tvg-name="仙游电视台" group-title="chen168咪咕",仙游电视台
-https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=9ef18a771797088753
+https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=d070ac741797089083
 #EXTINF:-1 tvg-id="CCTV1综合" tvg-name="CCTV1综合" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",CCTV1综合
 http://gslbmgsplive.miguvideo.com/migu/kailu/cctv1hd265/51/20191230/index.m3u8?msisdn=d3cb79a92feb92ea1ba85f965dea8a40&mdspid=&spid=699004&netType=0&sid=2201057821&pid=2028597139&timestamp=20261212201942&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=608807420&ParentNodeID=-99&assertID=2201057821&client_ip=123.189.189.204&SecurityKey=20261212201942&promotionId=&mvid=2201057821&mcid=500020&playurlVersion=ZQ-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h265&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=3a73d2dfd76d1a16ecb56b7669b639aa&ddCalcu=a3aav97a33y6dab29d6f6d77b66d51bac1e6&sv=10004&ct=android
 #EXTINF:-1 tvg-id="CCTV2财经" tvg-name="CCTV2财经" group-title="chen168咪咕" catchup="append" catchup-days="7" catchup-source="&playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}",CCTV2财经
