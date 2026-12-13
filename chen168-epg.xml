@@ -100,8 +100,8 @@
   <programme channel="CCTV1综合" start="20261213173700 +0800" stop="20261213182000 +0800"><title lang="zh">生活早参考-特别节目（生活圈）2026-342</title></programme>
   <programme channel="CCTV1综合" start="20261213182000 +0800" stop="20261213185100 +0800"><title lang="zh">国家荣光-2026-34</title></programme>
   <programme channel="CCTV1综合" start="20261213185100 +0800" stop="20261213190000 +0800"><title lang="zh">秘境之眼-2026-340</title></programme>
-  <programme channel="CCTV1综合" start="20261213190000 +0800" stop="20261213193800 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV1综合" start="20261213193800 +0800" stop="20261213200500 +0800"><title lang="zh">焦点访谈</title></programme>
+  <programme channel="CCTV1综合" start="20261213190000 +0800" stop="20261213193900 +0800"><title lang="zh">新闻联播</title></programme>
+  <programme channel="CCTV1综合" start="20261213193900 +0800" stop="20261213200500 +0800"><title lang="zh">焦点访谈</title></programme>
   <programme channel="CCTV1综合" start="20261213200500 +0800" stop="20261213214700 +0800"><title lang="zh">山水间的家（第五季）-9</title></programme>
   <programme channel="CCTV1综合" start="20261213214700 +0800" stop="20261213220000 +0800"><title lang="zh">三餐四季-宣传片</title></programme>
   <programme channel="CCTV1综合" start="20261213220000 +0800" stop="20261213223600 +0800"><title lang="zh">晚间新闻</title></programme>
@@ -397,8 +397,8 @@
   <programme channel="CCTV4中文国际" start="20261213180300 +0800" stop="20261213183000 +0800"><title lang="zh">国家记忆-2026-172</title></programme>
   <programme channel="CCTV4中文国际" start="20261213183000 +0800" stop="20261213190000 +0800"><title lang="zh">国家记忆-2026-173</title></programme>
   <programme channel="CCTV4中文国际" start="20261213190000 +0800" stop="20261213193000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261213193000 +0800" stop="20261213203000 +0800"><title lang="zh">中国舆论场-2026-50</title></programme>
-  <programme channel="CCTV4中文国际" start="20261213203000 +0800" stop="20261213210000 +0800"><title lang="zh">海峡两岸-2026-347</title></programme>
+  <programme channel="CCTV4中文国际" start="20261213193000 +0800" stop="20261213203400 +0800"><title lang="zh">中国舆论场-2026-50</title></programme>
+  <programme channel="CCTV4中文国际" start="20261213203400 +0800" stop="20261213210000 +0800"><title lang="zh">海峡两岸-2026-347</title></programme>
   <programme channel="CCTV4中文国际" start="20261213210000 +0800" stop="20261213213000 +0800"><title lang="zh">中国新闻</title></programme>
   <programme channel="CCTV4中文国际" start="20261213213000 +0800" stop="20261213220000 +0800"><title lang="zh">传世书院-4</title></programme>
   <programme channel="CCTV4中文国际" start="20261213220000 +0800" stop="20261213223000 +0800"><title lang="zh">时代追梦人-20</title></programme>
@@ -1186,8 +1186,8 @@
   <programme channel="CCTV13新闻" start="20261213190000 +0800" stop="20261213194000 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV13新闻" start="20261213194000 +0800" stop="20261213200000 +0800"><title lang="zh">焦点访谈</title></programme>
   <programme channel="CCTV13新闻" start="20261213200000 +0800" stop="20261213210000 +0800"><title lang="zh">东方时空</title></programme>
-  <programme channel="CCTV13新闻" start="20261213210000 +0800" stop="20261213213000 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV13新闻" start="20261213213000 +0800" stop="20261213221500 +0800"><title lang="zh">面对面</title></programme>
+  <programme channel="CCTV13新闻" start="20261213210000 +0800" stop="20261213213100 +0800"><title lang="zh">新闻联播</title></programme>
+  <programme channel="CCTV13新闻" start="20261213213100 +0800" stop="20261213221500 +0800"><title lang="zh">面对面</title></programme>
   <programme channel="CCTV13新闻" start="20261213221500 +0800" stop="20261213230000 +0800"><title lang="zh">世界周刊</title></programme>
   <programme channel="CCTV13新闻" start="20261213230000 +0800" stop="20261214001500 +0800"><title lang="zh">24小时</title></programme>
   <programme channel="CCTV13新闻" start="20261214001500 +0800" stop="20261214010000 +0800"><title lang="zh">面对面</title></programme>
