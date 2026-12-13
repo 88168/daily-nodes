@@ -259,18 +259,40 @@ def canary_fake_network(timeout=3.0):
         return False
 
 
+_HOSTNAME_RE = re.compile(
+    r"^(?=.{1,253}$)(?!-)[A-Za-z0-9-]{1,63}(?<!-)"
+    r"(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))*$")
+
+
+def valid_sni(value):
+    """SNI 必须是合法 hostname：非空、总长<=253、每 label 1-63 且不以-开头结尾。
+    收割源里常见畸形 sni（空 label、超长、带下划线/空格/中文），
+    直接传 wrap_socket 会抛 UnicodeError(idna) 崩掉整轮测速。"""
+    if not value or not isinstance(value, str):
+        return None
+    value = value.strip().rstrip(".")
+    if not value or len(value) > 253:
+        return None
+    try:
+        value.encode("idna")
+    except (UnicodeError, ValueError):
+        return None
+    return value if _HOSTNAME_RE.match(value) else None
+
+
 def tls_sni_for(node):
     """trojan / vless+tls|reality 节点返回 TLS SNI（做握手探活），否则 None。"""
     if node["proto"] == "trojan":
         query = urllib.parse.parse_qs(
             urllib.parse.urlparse(node["uri"]).query)
-        return (query.get("sni") or query.get("peer") or [node["host"]])[0]
+        return (valid_sni((query.get("sni") or query.get("peer") or [""])[0])
+                or valid_sni(node["host"]))
     if node["proto"] == "vless":
         query = urllib.parse.parse_qs(
             urllib.parse.urlparse(node["uri"]).query)
         security = (query.get("security") or [""])[0].lower()
         if security in ("tls", "reality"):
-            return (query.get("sni") or [node["host"]])[0]
+            return valid_sni((query.get("sni") or [""])[0]) or valid_sni(node["host"])
     return None
 
 
@@ -283,7 +305,7 @@ def tcp_latency(node, timeout):
     try:
         sock = socket.create_connection((node["host"], node["port"]),
                                         timeout=timeout)
-    except OSError:
+    except Exception:
         return None
     try:
         sni = tls_sni_for(node)
@@ -296,7 +318,7 @@ def tcp_latency(node, timeout):
                 pass
         else:
             sock.close()
-    except (OSError, ssl.SSLError):
+    except Exception:
         try:
             sock.close()
         except OSError:
@@ -463,7 +485,10 @@ def main():
             futures = {ex.submit(tcp_latency, n, args.timeout): n
                        for n in testable}
             for fut in concurrent.futures.as_completed(futures):
-                futures[fut]["latency"] = fut.result()
+                try:
+                    futures[fut]["latency"] = fut.result()
+                except Exception:
+                    futures[fut]["latency"] = None
         alive = [n for n in pool if n["latency"] is not None]
         print(f"测速完成 {time.time() - t0:.1f}s：TCP/TLS 存活 "
               f"{len(alive)}/{len(testable)}，hy2 未测 {len(hy2)}")
