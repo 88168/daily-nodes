@@ -121,18 +121,12 @@
   <programme channel="CCTV1综合" start="20261214052700 +0800" stop="20261214060000 +0800"><title lang="zh">自然中国-青海-沙海生绿能</title></programme>
   <programme channel="CCTV1综合" start="20261214060000 +0800" stop="20261214083600 +0800"><title lang="zh">朝闻天下</title></programme>
   <programme channel="CCTV1综合" start="20261214083600 +0800" stop="20261214092200 +0800"><title lang="zh">生活早参考-特别节目（生活圈）2026-343</title></programme>
-  <programme channel="CCTV1综合" start="20261214092200 +0800" stop="20261214101300 +0800"><title lang="zh">问心231/40</title></programme>
-  <programme channel="CCTV1综合" start="20261214101300 +0800" stop="20261214110300 +0800"><title lang="zh">问心232/40</title></programme>
-  <programme channel="CCTV1综合" start="20261214110300 +0800" stop="20261214114900 +0800"><title lang="zh">问心233/40</title></programme>
+  <programme channel="CCTV1综合" start="20261214092200 +0800" stop="20261214114900 +0800"><title lang="zh">问心2 31-33</title></programme>
   <programme channel="CCTV1综合" start="20261214114900 +0800" stop="20261214115400 +0800"><title lang="zh">非遗里的中国-MV</title></programme>
   <programme channel="CCTV1综合" start="20261214115400 +0800" stop="20261214120000 +0800"><title lang="zh">秘境之眼-2026-313</title></programme>
   <programme channel="CCTV1综合" start="20261214120000 +0800" stop="20261214123400 +0800"><title lang="zh">新闻30分</title></programme>
   <programme channel="CCTV1综合" start="20261214123400 +0800" stop="20261214130800 +0800"><title lang="zh">今日说法-2026-228</title></programme>
-  <programme channel="CCTV1综合" start="20261214130800 +0800" stop="20261214135500 +0800"><title lang="zh">金关10/22</title></programme>
-  <programme channel="CCTV1综合" start="20261214135500 +0800" stop="20261214144200 +0800"><title lang="zh">金关11/22</title></programme>
-  <programme channel="CCTV1综合" start="20261214144200 +0800" stop="20261214153100 +0800"><title lang="zh">金关12/22</title></programme>
-  <programme channel="CCTV1综合" start="20261214153100 +0800" stop="20261214161700 +0800"><title lang="zh">金关13/22</title></programme>
-  <programme channel="CCTV1综合" start="20261214161700 +0800" stop="20261214170600 +0800"><title lang="zh">金关14/22</title></programme>
+  <programme channel="CCTV1综合" start="20261214130800 +0800" stop="20261214170600 +0800"><title lang="zh">金关10-14</title></programme>
   <programme channel="CCTV1综合" start="20261214170600 +0800" stop="20261214173600 +0800"><title lang="zh">第一动画乐园-2026-282</title></programme>
   <programme channel="CCTV1综合" start="20261214173600 +0800" stop="20261214181900 +0800"><title lang="zh">生活早参考-特别节目（生活圈）2026-343</title></programme>
   <programme channel="CCTV1综合" start="20261214181900 +0800" stop="20261214185000 +0800"><title lang="zh">农耕探文明-2026-15</title></programme>
@@ -140,9 +134,7 @@
   <programme channel="CCTV1综合" start="20261214190000 +0800" stop="20261214193900 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV1综合" start="20261214193900 +0800" stop="20261214200200 +0800"><title lang="zh">焦点访谈</title></programme>
   <programme channel="CCTV1综合" start="20261214200200 +0800" stop="20261214200700 +0800"><title lang="zh">前情提要-多喜一家人-33/34</title></programme>
-  <programme channel="CCTV1综合" start="20261214200700 +0800" stop="20261214205900 +0800"><title lang="zh">多喜一家人33/34</title></programme>
-  <programme channel="CCTV1综合" start="20261214205900 +0800" stop="20261214210200 +0800"><title lang="zh">前情提要-多喜一家人-34/34</title></programme>
-  <programme channel="CCTV1综合" start="20261214210200 +0800" stop="20261214220000 +0800"><title lang="zh">多喜一家人34/34</title></programme>
+  <programme channel="CCTV1综合" start="20261214200700 +0800" stop="20261214220000 +0800"><title lang="zh">多喜一家人33-34</title></programme>
   <programme channel="CCTV1综合" start="20261214220000 +0800" stop="20261214223600 +0800"><title lang="zh">晚间新闻</title></programme>
   <programme channel="CCTV1综合" start="20261214223600 +0800" stop="20261214230600 +0800"><title lang="zh">牛河梁-1</title></programme>
   <programme channel="CCTV1综合" start="20261214230600 +0800" stop="20261215004300 +0800"><title lang="zh">非遗里的中国（第五季）-四川德阳篇</title></programme>
@@ -623,9 +615,7 @@
   <programme channel="CCTV6电影" start="20261214201900 +0800" stop="20261214220000 +0800"><title lang="zh">盲侠</title></programme>
   <programme channel="CCTV6电影" start="20261214220000 +0800" stop="20261214221800 +0800"><title lang="zh">中国电影报道2026-348</title></programme>
   <programme channel="CCTV6电影" start="20261214221800 +0800" stop="20261214222300 +0800"><title lang="zh">中国福利彩票阳光开奖2026-12-14</title></programme>
-  <programme channel="CCTV6电影" start="20261214222300 +0800" stop="20261214230000 +0800"><title lang="zh">速度与激情10（上）</title></programme>
-  <programme channel="CCTV6电影" start="20261214230000 +0800" stop="20261214230100 +0800"><title lang="zh">中国体育彩票阳光开奖2026-12-14</title></programme>
-  <programme channel="CCTV6电影" start="20261214230100 +0800" stop="20261215004400 +0800"><title lang="zh">速度与激情10（下）</title></programme>
+  <programme channel="CCTV6电影" start="20261214222300 +0800" stop="20261215004400 +0800"><title lang="zh">速度与激情10（上下）</title></programme>
   <programme channel="CCTV7国防军事" start="20261211233500 +0800" stop="20261212000900 +0800"><title lang="zh">军事纪实-2026-247</title></programme>
   <programme channel="CCTV7国防军事" start="20261212000900 +0800" stop="20261212060300 +0800"><title lang="zh">兵器面面观-2026-247</title></programme>
   <programme channel="CCTV7国防军事" start="20261212060300 +0800" stop="20261212063300 +0800"><title lang="zh">军事纪实-2026-247</title></programme>
