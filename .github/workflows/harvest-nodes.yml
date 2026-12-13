@@ -1,0 +1,56 @@
+name: Harvest Nodes
+
+# 每 6 小时收割一次免费节点，测速优选后更新 subscription.txt
+# 注意：daily-nodes 的 GitHub 定时曾大面积丢班；若 schedule 不触发，
+# 可用现有 Cloudflare Worker 外部触发器（同 merge-iptv-trigger 模式）
+# 定时 POST workflow_dispatch，或手动 Run workflow。
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: harvest-nodes
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Harvest and test nodes
+        run: |
+          python3 harvest_nodes.py \
+            --out subscription.txt \
+            --report harvest-report.md \
+            --limit 100 \
+            --timeout 3 \
+            --workers 200
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add subscription.txt harvest-report.md
+          if git diff --cached --quiet; then
+            echo "无变化，不提交"
+          else
+            git commit -m "chore: harvest nodes $(date -u +%Y-%m-%dT%H:%MZ)"
+            # 与 merge-iptv 等工作流撞车推送时，rebase 后重试
+            for i in 1 2 3; do
+              git push && break
+              git pull --rebase origin main
+              sleep 5
+            done
+          fi
