@@ -264,7 +264,7 @@
           </div>
         </div>
         <iframe id="player" title="视频播放器" allowfullscreen
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" referrerpolicy="no-referrer"></iframe>
       </section>
 
       <div class="player-tools">
@@ -302,14 +302,15 @@
         "use strict";
 
         var LINES = [
-          { id: "xiami",   name: "虾米",   tag: "默认 · 最快", prefix: "https://jx.xmflv.com/?url=" },
-          { id: "77",      name: "77解析", tag: "",           prefix: "https://jx.77flv.cc/?url=" },
-          { id: "pangu",   name: "盘古",   tag: "",           prefix: "https://www.playm3u8.cn/jiexi.php?url=" },
-          { id: "bingdou", name: "冰豆",   tag: "",           prefix: "https://bd.jx.cn/?url=" },
-          { id: "xianyu",  name: "咸鱼",   tag: "",           prefix: "https://jx.xymp4.cc/?url=" },
-          { id: "yemu",    name: "夜幕",   tag: "",           prefix: "https://yemu.xyz/?url=" },
-          { id: "taopian", name: "淘片",   tag: "",           prefix: "https://jx.yparse.com/index.php?url=" }
+          { id: "yemu",    name: "夜幕",   tag: "默认",       prefix: "https://yemu.xyz/?url=" },
+          { id: "taopian", name: "淘片",   tag: "",           prefix: "https://jx.yparse.com/index.php?url=" },
+          { id: "aidouer", name: "爱豆",   tag: "",           prefix: "https://jx.aidouer.net/?url=" },
+          { id: "ckmov",   name: "CK",     tag: "",           prefix: "https://www.ckmov.vip/api.php?url=" },
+          { id: "8090",    name: "8090",   tag: "",           prefix: "https://www.8090g.cn/?url=" },
+          { id: "m1907",   name: "M1907",  tag: "",           prefix: "https://z1.m1907.top/?jx=" },
+          { id: "xiami",   name: "虾米",   tag: "备用",       prefix: "https://jx.xmflv.com/?url=" }
         ];
+
 
         var PLATFORMS = [
           { hosts: ["youku.com"],            name: "优酷",     color: "#00a0e9" },
