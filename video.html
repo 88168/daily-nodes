@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>视频解析</title>
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --panel: #ffffff;
+        --panel-2: #eceef2;
+        --ink: #171a21;
+        --ink-2: #5b6270;
+        --line: #dde1e8;
+        --accent: #e03131;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdecec;
+        --ok: #1a7f4b;
+        --stage: #0b0d12;
+        --stage-ink: #c9cfda;
+        --radius: 14px;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1015;
+          --panel: #171a21;
+          --panel-2: #1f232e;
+          --ink: #eef0f4;
+          --ink-2: #9aa2b1;
+          --line: #2a2f3b;
+          --accent: #f04444;
+          --accent-soft: #3a1d20;
+          --ok: #4cc38a;
+          --stage: #05070a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      .intro { margin: 4px 0 18px; font-size: 15px; color: var(--ink-2); }
+      .intro strong { color: var(--ink); font-weight: 600; }
+
+      h2 {
+        font-size: 13px; font-weight: 600; letter-spacing: .04em;
+        color: var(--ink-2); margin: 0 0 10px;
+      }
+
+      /* 平台快捷入口 */
+      .platforms {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+        margin-bottom: 22px;
+      }
+      .platform {
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+        padding: 16px 6px 13px; min-height: 44px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); text-decoration: none; color: var(--ink);
+        transition: border-color .15s ease, transform .15s ease;
+      }
+      .platform:hover { border-color: var(--ink-2); transform: translateY(-1px); }
+      .platform .mark {
+        width: 42px; height: 42px; border-radius: 11px;
+        display: grid; place-items: center;
+        color: #fff; font-size: 17px; font-weight: 700; line-height: 1;
+      }
+      .platform .name { font-size: 14px; font-weight: 600; }
+      .platform .go { font-size: 11px; color: var(--ink-2); }
+      .mark-youku { background: #00a0e9; }
+      .mark-iqiyi { background: #00be06; }
+      .mark-qq { background: #ff7a1a; }
+      .mark-mgtv { background: #f26522; }
+      .mark-bili { background: #fb7299; }
+
+      /* 输入区 */
+      .inputbar {
+        display: flex; gap: 8px; align-items: stretch;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 8px;
+      }
+      .inputbar:focus-within { border-color: var(--accent); }
+      .urlbox { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 8px; }
+      .urlbox svg { flex: none; color: var(--ink-2); }
+      #url {
+        flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+        color: var(--ink); font-size: 16px; min-height: 40px; padding: 0;
+      }
+      #url::placeholder { color: var(--ink-2); }
+      .btn {
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        border-radius: 10px; padding: 0 16px; min-height: 44px;
+        font-size: 15px; font-weight: 600; white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 6px; justify-content: center;
+      }
+      .btn:hover { border-color: var(--ink-2); }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); padding: 0 22px; }
+      .btn-primary:hover { border-color: var(--accent); filter: brightness(1.07); }
+      .btn:disabled { opacity: .45; cursor: default; }
+
+      .status { min-height: 24px; margin: 8px 2px 0; font-size: 13px; color: var(--ink-2); }
+      .status .detected { color: var(--ok); font-weight: 600; }
+      .status .error { color: var(--accent); font-weight: 600; }
+
+      /* 播放器 */
+      .stage {
+        position: relative; margin-top: 10px;
+        background: var(--stage); border-radius: var(--radius); overflow: hidden;
+        aspect-ratio: 16 / 9; max-height: 72vh; width: 100%;
+      }
+      .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #000; }
+      .stage.playing iframe { display: block; }
+      .stage-empty {
+        position: absolute; inset: 0; display: grid; place-items: center;
+        color: var(--stage-ink); text-align: center; padding: 20px;
+      }
+      .stage.playing .stage-empty { display: none; }
+      .stage-empty .play-ico {
+        width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
+        border: 2px solid #3a4152; display: grid; place-items: center; color: #8b93a5;
+      }
+      .stage-empty p { margin: 0; font-size: 15px; }
+      .stage-empty .sub { margin-top: 6px; font-size: 13px; color: #78818f; }
+      .stage:fullscreen { border-radius: 0; max-height: none; }
+
+      .player-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .player-tools .btn { min-height: 40px; font-size: 14px; padding: 0 14px; }
+
+      /* 线路 */
+      .lines { margin-top: 26px; }
+      .lines-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .lines-head .hint { font-size: 13px; color: var(--ink-2); }
+      .line-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+      .line-btn {
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 999px; padding: 0 18px; min-height: 44px;
+        font-size: 15px; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 7px;
+      }
+      .line-btn .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); flex: none; }
+      .line-btn[aria-pressed="true"] {
+        background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+      }
+      .line-btn[aria-pressed="true"] .dot { background: var(--accent); }
+      .line-btn .tag { font-size: 11px; font-weight: 500; color: var(--ink-2); }
+      .line-btn[aria-pressed="true"] .tag { color: var(--accent); }
+
+      /* 历史 */
+      .history { margin-top: 30px; }
+      .history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .history-head h2 { margin: 0; }
+      .clear-all {
+        border: 0; background: none; color: var(--ink-2); font-size: 13px;
+        min-height: 36px; padding: 0 8px;
+      }
+      .clear-all:hover { color: var(--accent); }
+      .history-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+      .history-item {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 8px 10px 14px;
+      }
+      .history-main {
+        flex: 1; min-width: 0; text-align: left; border: 0; background: none;
+        color: var(--ink); padding: 4px 0; min-height: 40px;
+      }
+      .history-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+      .badge {
+        flex: none; font-size: 11px; font-weight: 600; color: #fff;
+        border-radius: 5px; padding: 1px 6px; line-height: 1.5;
+      }
+      .history-url {
+        display: block; margin-top: 2px; font-size: 12px; color: var(--ink-2);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .history-meta { flex: none; font-size: 12px; color: var(--ink-2); text-align: right; }
+      .history-del {
+        flex: none; width: 40px; height: 40px; border: 0; border-radius: 9px;
+        background: none; color: var(--ink-2); font-size: 17px; line-height: 1;
+      }
+      .history-del:hover { color: var(--accent); background: var(--accent-soft); }
+      .history-empty { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+
+      .foot { margin-top: 34px; font-size: 12px; color: var(--ink-2); line-height: 1.7; }
+
+      @media (max-width: 640px) {
+        .wrap { padding: 14px 12px 40px; }
+        .platforms { gap: 7px; }
+        .platform { padding: 12px 2px 10px; }
+        .platform .mark { width: 36px; height: 36px; font-size: 15px; border-radius: 9px; }
+        .platform .name { font-size: 13px; }
+        .platform .go { display: none; }
+        .inputbar { flex-wrap: wrap; }
+        .urlbox { flex-basis: 100%; padding: 2px 4px; }
+        .inputbar .btn { flex: 1; }
+        .inputbar .btn-primary { flex: 1.4; }
+        .history-meta { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .platform { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <p class="intro"><strong>粘贴视频链接，选一条线路就能播。</strong>先去平台找到想看的剧，复制那一集的链接，贴到下面点「解析播放」。</p>
+
+      <h2>打开平台找片</h2>
+      <nav class="platforms" aria-label="视频平台">
+        <a class="platform" href="https://www.youku.com/" target="_blank" rel="noopener">
+          <span class="mark mark-youku" aria-hidden="true">优</span>
+          <span class="name">优酷</span><span class="go">新窗口打开 ↗</span>
+        </a>
+        <a class="platform" href="https://www.iqiyi.com/" target="_blank" rel="noopener">
+          <span class="mark mark-iqiyi" aria-hidden="true">爱</span>
+          <span class="name">爱奇艺</span><span class="go">新窗口打开 ↗</span>
+        </a>
+        <a class="platform" href="https://v.qq.com/" target="_blank" rel="noopener">
+          <span class="mark mark-qq" aria-hidden="true">腾</span>
+          <span class="name">腾讯视频</span><span class="go">新窗口打开 ↗</span>
+        </a>
+        <a class="platform" href="https://www.mgtv.com/" target="_blank" rel="noopener">
+          <span class="mark mark-mgtv" aria-hidden="true">芒</span>
+          <span class="name">芒果TV</span><span class="go">新窗口打开 ↗</span>
+        </a>
+        <a class="platform" href="https://www.bilibili.com/" target="_blank" rel="noopener">
+          <span class="mark mark-bili" aria-hidden="true">B</span>
+          <span class="name">哔哩哔哩</span><span class="go">新窗口打开 ↗</span>
+        </a>
+      </nav>
+
+      <div class="inputbar">
+        <label class="urlbox">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="粘贴视频链接，如 https://v.qq.com/x/cover/…" aria-label="视频链接" />
+        </label>
+        <button class="btn" id="pasteBtn" type="button">粘贴</button>
+        <button class="btn" id="clearBtn" type="button">清空</button>
+        <button class="btn btn-primary" id="playBtn" type="button">▶ 解析播放</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+
+      <section class="stage" id="stage" aria-label="播放器">
+        <div class="stage-empty">
+          <div>
+            <div class="play-ico" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </div>
+            <p>还没有开始播放</p>
+            <p class="sub">粘贴链接后点「解析播放」，视频会出现在这里</p>
+          </div>
+        </div>
+        <iframe id="player" title="视频播放器" allowfullscreen
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>
+      </section>
+
+      <div class="player-tools">
+        <button class="btn" id="newTabBtn" type="button">↗ 新窗口播放</button>
+        <button class="btn" id="fullscreenBtn" type="button">⛶ 全屏</button>
+        <button class="btn" id="copyBtn" type="button">复制解析链接</button>
+      </div>
+
+      <section class="lines" aria-label="解析线路">
+        <div class="lines-head">
+          <h2>解析线路</h2>
+          <span class="hint">播不了、卡顿或没声音，就换一条试试，切换会自动重新加载</span>
+        </div>
+        <div class="line-grid" id="lineGrid"></div>
+      </section>
+
+      <section class="history" aria-label="播放历史">
+        <div class="history-head">
+          <h2>播放历史</h2>
+          <button class="clear-all" id="clearHistoryBtn" type="button" hidden>清空全部</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+        <p class="history-empty" id="historyEmpty">播过的链接会记在这里，点一下就能接着看。</p>
+      </section>
+
+      <p class="foot">
+        小提示：链接要贴具体某一集的播放页地址，只贴平台首页解析不出来。
+        某条线路在页内一直转圈或空白，多半是那条线路不让嵌在页面里，点「新窗口播放」即可；
+        还不行就换一条线路。历史记录只存在这台设备的浏览器里。
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var LINES = [
+          { id: "xiami",   name: "虾米",   tag: "默认 · 最快", prefix: "https://jx.xmflv.com/?url=" },
+          { id: "77",      name: "77解析", tag: "",           prefix: "https://jx.77flv.cc/?url=" },
+          { id: "pangu",   name: "盘古",   tag: "",           prefix: "https://www.playm3u8.cn/jiexi.php?url=" },
+          { id: "bingdou", name: "冰豆",   tag: "",           prefix: "https://bd.jx.cn/?url=" },
+          { id: "xianyu",  name: "咸鱼",   tag: "",           prefix: "https://jx.xymp4.cc/?url=" },
+          { id: "yemu",    name: "夜幕",   tag: "",           prefix: "https://yemu.xyz/?url=" },
+          { id: "taopian", name: "淘片",   tag: "",           prefix: "https://jx.yparse.com/index.php?url=" }
+        ];
+
+        var PLATFORMS = [
+          { hosts: ["youku.com"],            name: "优酷",     color: "#00a0e9" },
+          { hosts: ["iqiyi.com", "iq.com"],  name: "爱奇艺",   color: "#00be06" },
+          { hosts: ["v.qq.com", "qq.com"],   name: "腾讯视频", color: "#ff7a1a" },
+          { hosts: ["mgtv.com"],             name: "芒果TV",   color: "#f26522" },
+          { hosts: ["bilibili.com", "b23.tv"], name: "哔哩哔哩", color: "#fb7299" },
+          { hosts: ["sohu.com"],             name: "搜狐视频", color: "#d6000f" },
+          { hosts: ["le.com"],               name: "乐视视频", color: "#e60012" },
+          { hosts: ["pptv.com"],             name: "PPTV",     color: "#1b9bd8" },
+          { hosts: ["1905.com"],             name: "1905电影网", color: "#c8102e" },
+          { hosts: ["ixigua.com"],           name: "西瓜视频", color: "#fe2c55" }
+        ];
+
+        var HISTORY_KEY = "video-parser-history-v1";
+        var LINE_KEY = "video-parser-line-v1";
+        var HISTORY_MAX = 30;
+
+        var urlInput = document.getElementById("url");
+        var statusEl = document.getElementById("status");
+        var stage = document.getElementById("stage");
+        var player = document.getElementById("player");
+        var lineGrid = document.getElementById("lineGrid");
+        var historyList = document.getElementById("historyList");
+        var historyEmpty = document.getElementById("historyEmpty");
+        var clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+        var currentLine = LINES[0];
+        var playingUrl = "";   // 正在播的原始视频链接
+        var memoryHistory = null; // localStorage 不可用时的兜底
+
+        function storeGet(key) {
+          try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function storeSet(key, value) {
+          try { window.localStorage.setItem(key, value); } catch (e) { /* 忽略 */ }
+        }
+
+        function loadHistory() {
+          if (memoryHistory) return memoryHistory;
+          try {
+            var raw = storeGet(HISTORY_KEY);
+            var parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (e) { return []; }
+        }
+        function saveHistory(list) {
+          memoryHistory = list;
+          storeSet(HISTORY_KEY, JSON.stringify(list));
+        }
+
+        function extractUrl(text) {
+          if (!text) return "";
+          var match = String(text).match(/https?:\/\/[^\s"'<>，。、）】]+/i);
+          return match ? match[0].replace(/[)\]}>]+$/, "") : "";
+        }
+
+        function detectPlatform(url) {
+          var host = "";
+          try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return null; }
+          for (var i = 0; i < PLATFORMS.length; i++) {
+            var p = PLATFORMS[i];
+            for (var j = 0; j < p.hosts.length; j++) {
+              if (host === p.hosts[j] || host.slice(-(p.hosts[j].length + 1)) === "." + p.hosts[j]) return p;
+            }
+          }
+          return null;
+        }
+
+        function setStatus(html) { statusEl.innerHTML = html || ""; }
+
+        function refreshDetected() {
+          var url = extractUrl(urlInput.value);
+          if (!url) { setStatus(""); return; }
+          var p = detectPlatform(url);
+          if (p) {
+            setStatus('已识别：<span class="detected">' + p.name + "</span>的链接，点「解析播放」开始看。");
+          } else {
+            setStatus("链接已填好，点「解析播放」试试（不在常见平台名单里，也可能能播）。");
+          }
+        }
+
+        function parseUrl(videoUrl) {
+          return currentLine.prefix + encodeURIComponent(videoUrl);
+        }
+
+        function addHistory(videoUrl) {
+          var p = detectPlatform(videoUrl);
+          var list = loadHistory().filter(function (item) { return item.url !== videoUrl; });
+          list.unshift({
+            url: videoUrl,
+            platform: p ? p.name : "其他",
+            color: p ? p.color : "#5b6270",
+            line: currentLine.name,
+            ts: Date.now()
+          });
+          saveHistory(list.slice(0, HISTORY_MAX));
+          renderHistory();
+        }
+
+        function play(videoUrl, opts) {
+          opts = opts || {};
+          playingUrl = videoUrl;
+          player.src = parseUrl(videoUrl);
+          stage.classList.add("playing");
+          var p = detectPlatform(videoUrl);
+          setStatus("正在用「" + currentLine.name + "」线路播放" +
+            (p ? " " + p.name : "") + "的视频。转圈太久就换一条线路，或点「新窗口播放」。");
+          if (!opts.skipHistory) addHistory(videoUrl);
+          if (!opts.skipScroll) {
+            stage.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+
+        function playFromInput() {
+          var url = extractUrl(urlInput.value);
+          if (!url) {
+            setStatus('<span class="error">先粘贴一个视频链接</span>，比如在腾讯视频打开某一集，复制浏览器地址栏的链接贴进来。');
+            urlInput.focus();
+            return;
+          }
+          urlInput.value = url;
+          play(url);
+        }
+
+        /* 线路按钮 */
+        function renderLines() {
+          lineGrid.innerHTML = "";
+          LINES.forEach(function (line) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "line-btn";
+            btn.setAttribute("aria-pressed", line.id === currentLine.id ? "true" : "false");
+            btn.innerHTML = '<span class="dot" aria-hidden="true"></span>' + line.name +
+              (line.tag ? ' <span class="tag">' + line.tag + "</span>" : "");
+            btn.addEventListener("click", function () {
+              if (line.id === currentLine.id) return;
+              currentLine = line;
+              storeSet(LINE_KEY, line.id);
+              renderLines();
+              if (playingUrl) play(playingUrl, { skipScroll: true });
+              else setStatus("已切到「" + line.name + "」线路，粘贴链接后点「解析播放」。");
+            });
+            lineGrid.appendChild(btn);
+          });
+        }
+
+        /* 历史 */
+        function formatTime(ts) {
+          var d = new Date(ts);
+          var now = new Date();
+          var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+          var hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+          if (d.toDateString() === now.toDateString()) return "今天 " + hm;
+          var yesterday = new Date(now.getTime() - 86400000);
+          if (d.toDateString() === yesterday.toDateString()) return "昨天 " + hm;
+          return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+        }
+
+        function renderHistory() {
+          var list = loadHistory();
+          historyList.innerHTML = "";
+          historyEmpty.hidden = list.length > 0;
+          clearHistoryBtn.hidden = list.length === 0;
+          list.forEach(function (item, index) {
+            var li = document.createElement("li");
+            li.className = "history-item";
+
+            var main = document.createElement("button");
+            main.type = "button";
+            main.className = "history-main";
+            main.title = item.url;
+            var title = document.createElement("span");
+            title.className = "history-title";
+            var badge = document.createElement("span");
+            badge.className = "badge";
+            badge.style.background = item.color || "#5b6270";
+            badge.textContent = item.platform || "其他";
+            title.appendChild(badge);
+            title.appendChild(document.createTextNode("点这里继续播放"));
+            var urlLine = document.createElement("span");
+            urlLine.className = "history-url";
+            urlLine.textContent = item.url;
+            main.appendChild(title);
+            main.appendChild(urlLine);
+            main.addEventListener("click", function () {
+              urlInput.value = item.url;
+              play(item.url);
+            });
+
+            var meta = document.createElement("span");
+            meta.className = "history-meta";
+            meta.textContent = (item.line ? item.line + " · " : "") + formatTime(item.ts);
+
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "history-del";
+            del.textContent = "×";
+            del.setAttribute("aria-label", "删除这条历史");
+            del.addEventListener("click", function () {
+              var next = loadHistory();
+              next.splice(index, 1);
+              saveHistory(next);
+              renderHistory();
+            });
+
+            li.appendChild(main);
+            li.appendChild(meta);
+            li.appendChild(del);
+            historyList.appendChild(li);
+          });
+        }
+
+        /* 按钮 */
+        document.getElementById("playBtn").addEventListener("click", playFromInput);
+        urlInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); playFromInput(); }
+        });
+        urlInput.addEventListener("input", refreshDetected);
+        urlInput.addEventListener("paste", function () {
+          setTimeout(refreshDetected, 0);
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", function () {
+          urlInput.value = "";
+          setStatus("");
+          urlInput.focus();
+        });
+
+        document.getElementById("pasteBtn").addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(function (text) {
+              var url = extractUrl(text);
+              if (url) {
+                urlInput.value = url;
+                refreshDetected();
+              } else {
+                setStatus('<span class="error">剪贴板里没有链接</span>，先去平台复制某一集的链接再回来粘贴。');
+              }
+            }).catch(function () {
+              setStatus("浏览器不让直接读剪贴板，长按输入框选「粘贴」也可以。");
+              urlInput.focus();
+            });
+          } else {
+            setStatus("这个浏览器不支持一键粘贴，长按输入框选「粘贴」也可以。");
+            urlInput.focus();
+          }
+        });
+
+        document.getElementById("newTabBtn").addEventListener("click", function () {
+          var url = playingUrl || extractUrl(urlInput.value);
+          if (!url) {
+            setStatus('<span class="error">先粘贴一个视频链接</span>，再点新窗口播放。');
+            urlInput.focus();
+            return;
+          }
+          window.open(parseUrl(url), "_blank", "noopener");
+          if (!playingUrl) addHistory(url);
+        });
+
+        document.getElementById("fullscreenBtn").addEventListener("click", function () {
+          if (!playingUrl) {
+            setStatus("先解析播放一个视频，再点全屏。");
+            return;
+          }
+          var target = stage;
+          if (target.requestFullscreen) target.requestFullscreen();
+          else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
+          else setStatus("这个浏览器不支持页内全屏，可以点播放器右下角的全屏按钮。");
+        });
+
+        document.getElementById("copyBtn").addEventListener("click", function () {
+          var url = playingUrl || extractUrl(urlInput.value);
+          if (!url) {
+            setStatus('<span class="error">先粘贴一个视频链接</span>，才能复制解析链接。');
+            return;
+          }
+          var link = parseUrl(url);
+          function done() { setStatus("解析链接已复制，可以发到电视或别的设备上打开。"); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(done).catch(function () {
+              setStatus("复制没成功，解析链接是：" + link);
+            });
+          } else {
+            setStatus("解析链接是：" + link);
+          }
+        });
+
+        clearHistoryBtn.addEventListener("click", function () {
+          saveHistory([]);
+          renderHistory();
+          setStatus("播放历史已清空。");
+        });
+
+        /* 初始化：恢复上次用的线路 */
+        var savedLine = storeGet(LINE_KEY);
+        for (var i = 0; i < LINES.length; i++) {
+          if (LINES[i].id === savedLine) currentLine = LINES[i];
+        }
+        renderLines();
+        renderHistory();
+      })();
+    </script>
+  </body>
+</html>
