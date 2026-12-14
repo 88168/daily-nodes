@@ -203,6 +203,34 @@
     box-shadow:0 14px 36px rgba(0,0,0,.5);
   }
   .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  /* ---------- download quality sheet ---------- */
+  .dl-mask{
+    position:fixed; inset:0; z-index:70; display:none;
+    background:rgba(6,4,10,.62); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  }
+  .dl-mask.open{ display:block; }
+  .dl-card{
+    position:absolute; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%); width:min(92vw,420px);
+    background:var(--card); border:1px solid var(--line); border-radius:22px;
+    padding:18px 16px 12px; box-shadow:0 22px 50px rgba(0,0,0,.55);
+  }
+  .dl-card h2{ margin:0 4px 2px; font-size:17px; font-weight:800; }
+  .dl-card .sub{ margin:0 4px 14px; color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dl-opt{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:13px 14px; margin-bottom:8px; border-radius:15px;
+    background:var(--card2); border:1px solid var(--line); min-height:56px;
+  }
+  .dl-opt:active{ border-color:rgba(255,77,94,.6); }
+  .dl-opt .q{ font-size:16px; font-weight:700; }
+  .dl-opt .d{ color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .dl-opt .tag{
+    margin-left:auto; flex:none; font-size:11.5px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,var(--accent),#ff7a4d); border-radius:999px; padding:3px 9px;
+  }
+  .dl-cancel{ width:100%; padding:12px; color:var(--muted); font-size:15px; min-height:48px; }
   @media (prefers-reduced-motion: reduce){
     .disc, .eq i, .spin{ animation:none !important; }
   }
@@ -278,6 +306,15 @@
       <span class="time" id="durTime">0:00</span>
     </div>
     <div class="mode-row"><button id="modeBtn2">顺序播放 · 点我切换</button></div>
+  </div>
+</div>
+
+<div class="dl-mask" id="dlMask" aria-hidden="true">
+  <div class="dl-card" role="dialog" aria-label="选择下载音质">
+    <h2>下载音质</h2>
+    <p class="sub" id="dlSub"></p>
+    <div id="dlOpts"></div>
+    <button class="dl-cancel" id="dlCancel">取消</button>
   </div>
 </div>
 
@@ -751,28 +788,164 @@ audio.addEventListener("timeupdate", function(){
   syncLyric(audio.currentTime);
 });
 
-$("dlBtn").addEventListener("click", function(){
+/* ---------------- download (quality selectable) ----------------
+   GD 接口实测(2026-12-15): types=url&br=999(或740)给无损
+   (网易云 .flac, 返回 br=实际码率如1032; JOOX F000*.flac, 返回 br=999),
+   br=320 给 320k mp3, br=192 给 192k(网易云 mp3 / JOOX m4a), br=128 给 128k mp3;
+   br=flac 报 422。个别命中 size=0 且直链 404(如 JOOX 某专辑无无损),
+   故多命中逐个实测下载, 失败自动换命中/换源, 无损拿不到自动降 320。 */
+var DL_QUALITIES = [
+  { br: 999, label: "无损 FLAC", desc: "音质最好，文件最大（约 25–55MB）", tag: "默认最高" },
+  { br: 320, label: "高品质 320k", desc: "MP3，音质和体积最均衡（约 10MB）" },
+  { br: 192, label: "中品质 192k", desc: "文件较小（约 6MB）" },
+  { br: 128, label: "标准 128k", desc: "文件最小，省流量（约 4MB）" }
+];
+var dlBusy = false;
+function dlQualityLabel(actualBr, ext){
+  if (actualBr > 320 || ext === "flac") return "无损 FLAC";
+  if (actualBr > 0) return actualBr + "k " + ext.toUpperCase();
+  return ext.toUpperCase();
+}
+function dlExtOf(url, actualBr){
+  var m = String(url || "").split("?")[0].match(/\.(flac|mp3|m4a|aac|ogg|wav)$/i);
+  if (m) return m[1].toLowerCase();
+  return actualBr > 320 ? "flac" : "mp3";
+}
+function dlSaveBlob(blob, s, ext, label, downgradedFrom){
+  var name = (s.title + " - " + s.artist).replace(/[\\/:*?"<>|]/g, "_") + "." + ext;
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+  toast((downgradedFrom ? downgradedFrom + "没拿到，已降到 " : "开始下载《" + s.title + "》")
+    + label + "（" + (blob.size / 1048576).toFixed(1) + "MB）");
+}
+// 按歌名+歌手在 GD 搜一个源, 返回同名命中(同歌手优先), 最多 4 个
+function dlSearchHits(source, s){
+  var artist = String(s.artist || "").split(/[\/、,&]/)[0].trim();
+  var kw = encodeURIComponent(s.title + (artist && artist !== "未知歌手" ? " " + artist : ""));
+  return fetchJSON("https://music-api.gdstudio.xyz/api.php?types=search&source=" + source
+      + "&name=" + kw + "&count=10&pages=1", 20000)
+    .then(function(res){
+      if (!Array.isArray(res)) return [];
+      var tt = normName(s.title), ta = normName(artist);
+      var exact = [], exactArtist = [];
+      res.forEach(function(hit){
+        if (!hit || !hit.url_id || normName(hit.name) !== tt) return;
+        exact.push(hit);
+        var ha = normName([].concat(hit.artist || []).join(" "));
+        if (!ta || ha.indexOf(ta) >= 0 || ta.indexOf(ha) >= 0) exactArtist.push(hit);
+      });
+      return (exactArtist.length ? exactArtist : exact).slice(0, 4)
+        .map(function(hit){ return { source: source, id: hit.url_id }; });
+    }).catch(function(){ return []; });
+}
+// 试一个命中在指定档位下载; 成功 resolve {blob,ext,label,actualBr}, 失败 reject
+function dlTryHit(hit, br){
+  return fetchJSON("https://music-api.gdstudio.xyz/api.php?types=url&source=" + hit.source
+      + "&id=" + encodeURIComponent(hit.id) + "&br=" + br, 20000)
+    .then(function(j){
+      if (!j || !/^https?:\/\//.test(j.url || "")) throw new Error("no url");
+      var actualBr = parseInt(j.br, 10) || 0;
+      var ext = dlExtOf(j.url, actualBr);
+      return fetch(j.url).then(function(r){
+        if (!r.ok) throw new Error("HTTP " + r.status); // size=0 的假无损直链在此 404
+        return r.blob();
+      }).then(function(blob){
+        if (!blob.size || blob.size < 200 * 1024) throw new Error("too small");
+        if (/xml|json|html/.test(blob.type || "")) throw new Error("not audio");
+        return { blob: blob, ext: ext, actualBr: actualBr,
+                 label: dlQualityLabel(actualBr, ext), url: j.url };
+      });
+    });
+}
+// 在某一档位依次试 JOOX→网易云 的全部命中; 实际档位低于所选的先留作备选
+function dlTryQuality(s, br){
+  return dlSearchHits("joox", s).then(function(jooxHits){
+    return dlSearchHits("netease", s).then(function(neHits){
+      var hits = jooxHits.concat(neHits);
+      var reserve = null, i = 0;
+      var next = function(){
+        if (i >= hits.length){
+          if (reserve) return reserve;
+          throw new Error("no hit");
+        }
+        return dlTryHit(hits[i++], br).then(function(got){
+          var wantLossless = br > 320;
+          var gotLossless = got.actualBr > 320 || got.ext === "flac";
+          if ((wantLossless && !gotLossless) || (!wantLossless && got.actualBr > 0 && got.actualBr < br)){
+            if (!reserve) reserve = got; // 降档备选, 继续找足档的
+            return next();
+          }
+          return got;
+        }).catch(function(){ return next(); });
+      };
+      return next();
+    });
+  });
+}
+function dlDownload(s, quality){
+  if (dlBusy){ toast("上一首还在下载中，稍等一下"); return; }
+  dlBusy = true;
+  toast("正在找《" + s.title + "》" + quality.label + "版…");
+  dlTryQuality(s, quality.br).then(function(got){
+    dlBusy = false;
+    var downgraded = (quality.br > 320 && !(got.actualBr > 320 || got.ext === "flac"))
+      ? "无损" : (got.actualBr > 0 && got.actualBr < quality.br ? quality.label : "");
+    dlSaveBlob(got.blob, s, got.ext, got.label, downgraded);
+  }).catch(function(){
+    // 所选档位全军覆没: 无损/192 自动降 320, 再不行降 128
+    var fallbacks = DL_QUALITIES.filter(function(q){ return q.br < quality.br && q.br <= 320; });
+    var i = 0;
+    var nextFb = function(){
+      if (i >= fallbacks.length){
+        dlBusy = false;
+        // 最后兜底: 当前播放的真实直链(绝不拿 gd:/gdsearch: 伪地址)
+        var cur = state.candidates[state.candIdx] || "";
+        if (/^https?:\/\//.test(cur)){
+          window.open(cur, "_blank");
+          toast("所选音质没拿到，已打开当前播放地址，长按或另存为保存");
+        } else {
+          toast("这首暂时下载不了，换一首或稍后再试");
+        }
+        return;
+      }
+      var q = fallbacks[i++];
+      toast(quality.label + "没拿到，正在改下 " + q.label + "…");
+      dlTryQuality(s, q.br).then(function(got){
+        dlBusy = false;
+        dlSaveBlob(got.blob, s, got.ext, got.label, quality.label);
+      }).catch(nextFb);
+    };
+    nextFb();
+  });
+}
+function openDlSheet(){
   var s = currentSong();
   if (!s){ toast("先选一首歌"); return; }
-  var url = state.candidates[state.candIdx] || (playCandidates(s)[0] || "");
-  if (!url){ toast("这首暂时没有下载地址"); return; }
-  var name = (s.title + " - " + s.artist).replace(/[\\/:*?"<>|]/g, "_") + ".mp3";
-  toast("正在准备下载…");
-  fetch(url).then(function(r){
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.blob();
-  }).then(function(blob){
-    if (!blob.size) throw new Error("empty");
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    toast("开始下载《" + s.title + "》");
-  }).catch(function(){
-    window.open(url, "_blank");
-    toast("已打开音频地址, 长按或另存为保存");
-  });
+  $("dlSub").textContent = s.title + " - " + s.artist;
+  $("dlOpts").innerHTML = DL_QUALITIES.map(function(q, i){
+    return '<button class="dl-opt" data-i="' + i + '"><span><span class="q">' + q.label
+      + '</span><div class="d">' + q.desc + "</div></span>"
+      + (q.tag ? '<span class="tag">' + q.tag + "</span>" : "") + "</button>";
+  }).join("");
+  $("dlMask").classList.add("open");
+  $("dlMask").setAttribute("aria-hidden", "false");
+}
+function closeDlSheet(){
+  $("dlMask").classList.remove("open");
+  $("dlMask").setAttribute("aria-hidden", "true");
+}
+$("dlBtn").addEventListener("click", openDlSheet);
+$("dlCancel").addEventListener("click", closeDlSheet);
+$("dlMask").addEventListener("click", function(e){
+  if (e.target === $("dlMask")){ closeDlSheet(); return; }
+  var btn = e.target.closest ? e.target.closest(".dl-opt") : null;
+  if (!btn) return;
+  var s = currentSong();
+  closeDlSheet();
+  if (s) dlDownload(s, DL_QUALITIES[+btn.getAttribute("data-i")]);
 });
 $("playBtn").addEventListener("click", togglePlay);
 $("nextBtn").addEventListener("click", function(){ state.failStreak = 0; step(1, true); });
