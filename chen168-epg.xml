@@ -1914,7 +1914,7 @@
   <programme channel="CGTN阿拉伯语" start="20261214100000 +0800" stop="20261214103000 +0800"><title lang="zh">综合新闻</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214103000 +0800" stop="20261214110000 +0800"><title lang="zh">动画公园</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214110000 +0800" stop="20261214113000 +0800"><title lang="zh">纪录片</title></programme>
-  <programme channel="CGTN阿拉伯语" start="20261214113000 +0800" stop="20261214120000 +0800"><title lang="zh">财经中国</title></programme>
+  <programme channel="CGTN阿拉伯语" start="20261214113000 +0800" stop="20261214120000 +0800"><title lang="zh">面对面</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214120000 +0800" stop="20261214123000 +0800"><title lang="zh">综合新闻</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214123000 +0800" stop="20261214131500 +0800"><title lang="zh">剧场</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214131500 +0800" stop="20261214140000 +0800"><title lang="zh">剧场</title></programme>
@@ -1930,7 +1930,7 @@
   <programme channel="CGTN阿拉伯语" start="20261214183000 +0800" stop="20261214191500 +0800"><title lang="zh">剧场</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214191500 +0800" stop="20261214200000 +0800"><title lang="zh">剧场</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214200000 +0800" stop="20261214203000 +0800"><title lang="zh">综合新闻</title></programme>
-  <programme channel="CGTN阿拉伯语" start="20261214203000 +0800" stop="20261214210000 +0800"><title lang="zh">财经中国</title></programme>
+  <programme channel="CGTN阿拉伯语" start="20261214203000 +0800" stop="20261214210000 +0800"><title lang="zh">面对面</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214210000 +0800" stop="20261214213000 +0800"><title lang="zh">话说中国</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214213000 +0800" stop="20261214220000 +0800"><title lang="zh">中国中东</title></programme>
   <programme channel="CGTN阿拉伯语" start="20261214220000 +0800" stop="20261214223000 +0800"><title lang="zh">综合新闻</title></programme>
@@ -2035,7 +2035,7 @@
   <programme channel="CGTN西班牙语" start="20261214030000 +0800" stop="20261214033000 +0800"><title lang="zh">综合新闻</title></programme>
   <programme channel="CGTN西班牙语" start="20261214033000 +0800" stop="20261214034500 +0800"><title lang="zh">寻味中国</title></programme>
   <programme channel="CGTN西班牙语" start="20261214034500 +0800" stop="20261214040000 +0800"><title lang="zh">中国通</title></programme>
-  <programme channel="CGTN西班牙语" start="20261214040000 +0800" stop="20261214043000 +0800"><title lang="zh">纪录片</title></programme>
+  <programme channel="CGTN西班牙语" start="20261214040000 +0800" stop="20261214043000 +0800"><title lang="zh">中华艺苑</title></programme>
   <programme channel="CGTN西班牙语" start="20261214043000 +0800" stop="20261214050000 +0800"><title lang="zh">动画片</title></programme>
   <programme channel="CGTN西班牙语" start="20261214050000 +0800" stop="20261214053000 +0800"><title lang="zh">CGTN咖啡座</title></programme>
   <programme channel="CGTN西班牙语" start="20261214053000 +0800" stop="20261214060000 +0800"><title lang="zh">纪录片</title></programme>
@@ -2045,7 +2045,7 @@
   <programme channel="CGTN西班牙语" start="20261214080000 +0800" stop="20261214083000 +0800"><title lang="zh">纪录片</title></programme>
   <programme channel="CGTN西班牙语" start="20261214083000 +0800" stop="20261214090000 +0800"><title lang="zh">这就是中国</title></programme>
   <programme channel="CGTN西班牙语" start="20261214090000 +0800" stop="20261214093000 +0800"><title lang="zh">综合新闻</title></programme>
-  <programme channel="CGTN西班牙语" start="20261214093000 +0800" stop="20261214100000 +0800"><title lang="zh">纪录片</title></programme>
+  <programme channel="CGTN西班牙语" start="20261214093000 +0800" stop="20261214100000 +0800"><title lang="zh">文化之约</title></programme>
   <programme channel="CGTN西班牙语" start="20261214100000 +0800" stop="20261214103000 +0800"><title lang="zh">综合新闻</title></programme>
   <programme channel="CGTN西班牙语" start="20261214103000 +0800" stop="20261214110000 +0800"><title lang="zh">动画片</title></programme>
   <programme channel="CGTN西班牙语" start="20261214110000 +0800" stop="20261214113000 +0800"><title lang="zh">CGTN咖啡座</title></programme>
@@ -2056,8 +2056,8 @@
   <programme channel="CGTN西班牙语" start="20261214134500 +0800" stop="20261214140000 +0800"><title lang="zh">中国通</title></programme>
   <programme channel="CGTN西班牙语" start="20261214140000 +0800" stop="20261214143000 +0800"><title lang="zh">纪录片</title></programme>
   <programme channel="CGTN西班牙语" start="20261214143000 +0800" stop="20261214150000 +0800"><title lang="zh">这就是中国</title></programme>
-  <programme channel="CGTN西班牙语" start="20261214150000 +0800" stop="20261214153000 +0800"><title lang="zh">动画片</title></programme>
-  <programme channel="CGTN西班牙语" start="20261214153000 +0800" stop="20261214160000 +0800"><title lang="zh">纪录片</title></programme>
+  <programme channel="CGTN西班牙语" start="20261214150000 +0800" stop="20261214153000 +0800"><title lang="zh">文化之约</title></programme>
+  <programme channel="CGTN西班牙语" start="20261214153000 +0800" stop="20261214160000 +0800"><title lang="zh">中华艺苑</title></programme>
   <programme channel="CGTN西班牙语" start="20261214160000 +0800" stop="20261214163000 +0800"><title lang="zh">综合新闻</title></programme>
   <programme channel="CGTN西班牙语" start="20261214163000 +0800" stop="20261214170000 +0800"><title lang="zh">CGTN咖啡座</title></programme>
   <programme channel="CGTN西班牙语" start="20261214170000 +0800" stop="20261214173000 +0800"><title lang="zh">综合新闻</title></programme>
@@ -2068,8 +2068,8 @@
   <programme channel="CGTN西班牙语" start="20261214200000 +0800" stop="20261214203000 +0800"><title lang="zh">纪录片</title></programme>
   <programme channel="CGTN西班牙语" start="20261214203000 +0800" stop="20261214210000 +0800"><title lang="zh">这就是中国</title></programme>
   <programme channel="CGTN西班牙语" start="20261214210000 +0800" stop="20261214213000 +0800"><title lang="zh">综合新闻</title></programme>
-  <programme channel="CGTN西班牙语" start="20261214213000 +0800" stop="20261214220000 +0800"><title lang="zh">纪录片</title></programme>
-  <programme channel="CGTN西班牙语" start="20261214220000 +0800" stop="20261214223000 +0800"><title lang="zh">纪录片</title></programme>
+  <programme channel="CGTN西班牙语" start="20261214213000 +0800" stop="20261214220000 +0800"><title lang="zh">文化之约</title></programme>
+  <programme channel="CGTN西班牙语" start="20261214220000 +0800" stop="20261214223000 +0800"><title lang="zh">中华艺苑</title></programme>
   <programme channel="CGTN西班牙语" start="20261214223000 +0800" stop="20261214230000 +0800"><title lang="zh">动画片</title></programme>
   <programme channel="CGTN西班牙语" start="20261214230000 +0800" stop="20261214233000 +0800"><title lang="zh">CGTN咖啡座</title></programme>
   <programme channel="CGTN西班牙语" start="20261214233000 +0800" stop="20261215000000 +0800"><title lang="zh">纪录片</title></programme>
@@ -2675,49 +2675,59 @@
   <programme channel="CGTN" start="20261213220000 +0800" stop="20261213230000 +0800"><title lang="zh">环球纪实</title></programme>
   <programme channel="CGTN" start="20261213230000 +0800" stop="20261213233000 +0800"><title lang="zh">今日世界</title></programme>
   <programme channel="CGTN" start="20261213233000 +0800" stop="20261214000000 +0800"><title lang="zh">旅游指南</title></programme>
-  <programme channel="CGTN" start="20261214000000 +0800" stop="20261214003000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214003000 +0800" stop="20261214010000 +0800"><title lang="zh">议程</title></programme>
-  <programme channel="CGTN" start="20261214010000 +0800" stop="20261214013000 +0800"><title lang="zh">非洲直播室</title></programme>
-  <programme channel="CGTN" start="20261214013000 +0800" stop="20261214020000 +0800"><title lang="zh">对话非洲</title></programme>
-  <programme channel="CGTN" start="20261214020000 +0800" stop="20261214023000 +0800"><title lang="zh">环球体育</title></programme>
-  <programme channel="CGTN" start="20261214023000 +0800" stop="20261214030000 +0800"><title lang="zh">财经高峰会</title></programme>
-  <programme channel="CGTN" start="20261214030000 +0800" stop="20261214033000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214033000 +0800" stop="20261214040000 +0800"><title lang="zh">旅游指南</title></programme>
+  <programme channel="CGTN" start="20261214000000 +0800" stop="20261214010500 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214010500 +0800" stop="20261214011500 +0800"><title lang="zh">非洲直播室</title></programme>
+  <programme channel="CGTN" start="20261214011500 +0800" stop="20261214020000 +0800"><title lang="zh">对话非洲</title></programme>
+  <programme channel="CGTN" start="20261214020000 +0800" stop="20261214023100 +0800"><title lang="zh">科技秀</title></programme>
+  <programme channel="CGTN" start="20261214023100 +0800" stop="20261214030000 +0800"><title lang="zh">非洲面孔</title></programme>
+  <programme channel="CGTN" start="20261214030000 +0800" stop="20261214032800 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214032800 +0800" stop="20261214033000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CGTN" start="20261214033000 +0800" stop="20261214040000 +0800"><title lang="zh">传承中国</title></programme>
   <programme channel="CGTN" start="20261214040000 +0800" stop="20261214043000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214043000 +0800" stop="20261214050000 +0800"><title lang="zh">议程</title></programme>
-  <programme channel="CGTN" start="20261214050000 +0800" stop="20261214053000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214053000 +0800" stop="20261214060000 +0800"><title lang="zh">高端访谈</title></programme>
-  <programme channel="CGTN" start="20261214060000 +0800" stop="20261214070000 +0800"><title lang="zh">全景</title></programme>
-  <programme channel="CGTN" start="20261214070000 +0800" stop="20261214073000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214073000 +0800" stop="20261214080000 +0800"><title lang="zh">亚洲观察</title></programme>
-  <programme channel="CGTN" start="20261214080000 +0800" stop="20261214083000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214083000 +0800" stop="20261214090000 +0800"><title lang="zh">议程</title></programme>
-  <programme channel="CGTN" start="20261214090000 +0800" stop="20261214100000 +0800"><title lang="zh">环球纪实</title></programme>
-  <programme channel="CGTN" start="20261214100000 +0800" stop="20261214103000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214103000 +0800" stop="20261214110000 +0800"><title lang="zh">传承中国</title></programme>
+  <programme channel="CGTN" start="20261214043000 +0800" stop="20261214050000 +0800"><title lang="zh">旅游指南</title></programme>
+  <programme channel="CGTN" start="20261214050000 +0800" stop="20261214052800 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214052800 +0800" stop="20261214053000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CGTN" start="20261214053000 +0800" stop="20261214060100 +0800"><title lang="zh">亚洲观察</title></programme>
+  <programme channel="CGTN" start="20261214060100 +0800" stop="20261214070000 +0800"><title lang="zh">美洲观察</title></programme>
+  <programme channel="CGTN" start="20261214070000 +0800" stop="20261214072800 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214072800 +0800" stop="20261214073000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CGTN" start="20261214073000 +0800" stop="20261214080000 +0800"><title lang="zh">非洲面孔</title></programme>
+  <programme channel="CGTN" start="20261214080000 +0800" stop="20261214082800 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214082800 +0800" stop="20261214083100 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CGTN" start="20261214083100 +0800" stop="20261214090000 +0800"><title lang="zh">传承中国</title></programme>
+  <programme channel="CGTN" start="20261214090000 +0800" stop="20261214092800 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214092800 +0800" stop="20261214093000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CGTN" start="20261214093000 +0800" stop="20261214100000 +0800"><title lang="zh">科技秀</title></programme>
+  <programme channel="CGTN" start="20261214100000 +0800" stop="20261214102600 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214102600 +0800" stop="20261214103000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="CGTN" start="20261214103000 +0800" stop="20261214110000 +0800"><title lang="zh">旅游指南</title></programme>
   <programme channel="CGTN" start="20261214110000 +0800" stop="20261214111500 +0800"><title lang="zh">今日世界</title></programme>
   <programme channel="CGTN" start="20261214111500 +0800" stop="20261214113000 +0800"><title lang="zh">环球体育</title></programme>
-  <programme channel="CGTN" start="20261214113000 +0800" stop="20261214120000 +0800"><title lang="zh">高端访谈</title></programme>
+  <programme channel="CGTN" start="20261214113000 +0800" stop="20261214120000 +0800"><title lang="zh">视点</title></programme>
   <programme channel="CGTN" start="20261214120000 +0800" stop="20261214130000 +0800"><title lang="zh">环球瞭望</title></programme>
-  <programme channel="CGTN" start="20261214130000 +0800" stop="20261214140000 +0800"><title lang="zh">全景</title></programme>
+  <programme channel="CGTN" start="20261214130000 +0800" stop="20261214131500 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214131500 +0800" stop="20261214133000 +0800"><title lang="zh">环球体育</title></programme>
+  <programme channel="CGTN" start="20261214133000 +0800" stop="20261214140000 +0800"><title lang="zh">中国再发现</title></programme>
   <programme channel="CGTN" start="20261214140000 +0800" stop="20261214143000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214143000 +0800" stop="20261214150000 +0800"><title lang="zh">财经高峰会</title></programme>
+  <programme channel="CGTN" start="20261214143000 +0800" stop="20261214150000 +0800"><title lang="zh">锋向标</title></programme>
   <programme channel="CGTN" start="20261214150000 +0800" stop="20261214153000 +0800"><title lang="zh">今日世界</title></programme>
   <programme channel="CGTN" start="20261214153000 +0800" stop="20261214160000 +0800"><title lang="zh">环球体育</title></programme>
-  <programme channel="CGTN" start="20261214160000 +0800" stop="20261214163000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214163000 +0800" stop="20261214170000 +0800"><title lang="zh">对话非洲</title></programme>
+  <programme channel="CGTN" start="20261214160000 +0800" stop="20261214161500 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214161500 +0800" stop="20261214170000 +0800"><title lang="zh">全球财经</title></programme>
   <programme channel="CGTN" start="20261214170000 +0800" stop="20261214173000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214173000 +0800" stop="20261214180000 +0800"><title lang="zh">非洲人物</title></programme>
+  <programme channel="CGTN" start="20261214173000 +0800" stop="20261214180000 +0800"><title lang="zh">文化速递</title></programme>
   <programme channel="CGTN" start="20261214180000 +0800" stop="20261214181500 +0800"><title lang="zh">今日世界</title></programme>
   <programme channel="CGTN" start="20261214181500 +0800" stop="20261214190000 +0800"><title lang="zh">非洲直播室</title></programme>
-  <programme channel="CGTN" start="20261214190000 +0800" stop="20261214200000 +0800"><title lang="zh">周末聚焦</title></programme>
+  <programme channel="CGTN" start="20261214190000 +0800" stop="20261214193000 +0800"><title lang="zh">亚洲直播室</title></programme>
+  <programme channel="CGTN" start="20261214193000 +0800" stop="20261214200000 +0800"><title lang="zh">对话</title></programme>
   <programme channel="CGTN" start="20261214200000 +0800" stop="20261214201500 +0800"><title lang="zh">今日世界</title></programme>
   <programme channel="CGTN" start="20261214201500 +0800" stop="20261214210000 +0800"><title lang="zh">中国24小时</title></programme>
-  <programme channel="CGTN" start="20261214210000 +0800" stop="20261214213000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214213000 +0800" stop="20261214220000 +0800"><title lang="zh">议程</title></programme>
-  <programme channel="CGTN" start="20261214220000 +0800" stop="20261214230000 +0800"><title lang="zh">环球纪实</title></programme>
+  <programme channel="CGTN" start="20261214210000 +0800" stop="20261214213000 +0800"><title lang="zh">全球财经</title></programme>
+  <programme channel="CGTN" start="20261214213000 +0800" stop="20261214220000 +0800"><title lang="zh">视点</title></programme>
+  <programme channel="CGTN" start="20261214220000 +0800" stop="20261214223000 +0800"><title lang="zh">今日世界</title></programme>
+  <programme channel="CGTN" start="20261214223000 +0800" stop="20261214230000 +0800"><title lang="zh">世界观察</title></programme>
   <programme channel="CGTN" start="20261214230000 +0800" stop="20261214233000 +0800"><title lang="zh">今日世界</title></programme>
-  <programme channel="CGTN" start="20261214233000 +0800" stop="20261215000000 +0800"><title lang="zh">旅游指南</title></programme>
+  <programme channel="CGTN" start="20261214233000 +0800" stop="20261215000000 +0800"><title lang="zh">文化速递</title></programme>
   <programme channel="CGTN" start="20261215000000 +0800" stop="20261215010000 +0800"><title lang="zh">全球财经</title></programme>
   <programme channel="CGTN" start="20261215010000 +0800" stop="20261215020000 +0800"><title lang="zh">非洲直播室</title></programme>
   <programme channel="CGTN" start="20261215020000 +0800" stop="20261215030000 +0800"><title lang="zh">全球财经</title></programme>
