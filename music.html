@@ -521,6 +521,7 @@ function playCandidates(s){
     } else if (s.server === "kugou"){
       list.push("https://api.qijieya.cn/meting/?server=kugou&type=url&id=" + idq);
     } else {
+      list.push("gd:" + s.server + ":" + idq);
       list.push("https://api.injahow.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
       list.push("https://api.moeyao.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
       list.push("https://api.qijieya.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
@@ -558,6 +559,17 @@ function tryCandidate(userAction){
   var url = state.candidates[state.candIdx];
   if (!url){ onSongFailed(); return; }
   var token = state.playToken;
+  if (url.indexOf("gd:") === 0){
+    var parts = url.split(":");
+    fetch("https://music-api.gdstudio.xyz/api.php?types=url&source=" + parts[1] + "&id=" + parts[2] + "&br=320")
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (token !== state.playToken) return;
+        if (j && j.url){ state.candidates[state.candIdx] = j.url; tryCandidate(userAction); }
+        else nextCandidate();
+      }).catch(function(){ if (token === state.playToken) nextCandidate(); });
+    return;
+  }
   audio.src = url;
   audio.load();
   var p = audio.play();
