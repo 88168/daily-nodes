@@ -380,12 +380,12 @@
   <programme channel="CCTV4中文国际" start="20261214165500 +0800" stop="20261214171500 +0800"><title lang="zh">平凡匠心-2026-65</title></programme>
   <programme channel="CCTV4中文国际" start="20261214171500 +0800" stop="20261214180000 +0800"><title lang="zh">远方的家2026-257</title></programme>
   <programme channel="CCTV4中文国际" start="20261214180000 +0800" stop="20261214190000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261214190000 +0800" stop="20261214193000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261214193000 +0800" stop="20261214200000 +0800"><title lang="zh">今日亚洲</title></programme>
-  <programme channel="CCTV4中文国际" start="20261214200000 +0800" stop="20261214203000 +0800"><title lang="zh">国家记忆-2026-175</title></programme>
-  <programme channel="CCTV4中文国际" start="20261214203000 +0800" stop="20261214210000 +0800"><title lang="zh">海峡两岸-2026-348</title></programme>
-  <programme channel="CCTV4中文国际" start="20261214210000 +0800" stop="20261214213000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261214213000 +0800" stop="20261214220000 +0800"><title lang="zh">今日关注</title></programme>
+  <programme channel="CCTV4中文国际" start="20261214190000 +0800" stop="20261214193100 +0800"><title lang="zh">中国新闻</title></programme>
+  <programme channel="CCTV4中文国际" start="20261214193100 +0800" stop="20261214200000 +0800"><title lang="zh">今日亚洲</title></programme>
+  <programme channel="CCTV4中文国际" start="20261214200000 +0800" stop="20261214203400 +0800"><title lang="zh">国家记忆-2026-175</title></programme>
+  <programme channel="CCTV4中文国际" start="20261214203400 +0800" stop="20261214210000 +0800"><title lang="zh">海峡两岸-2026-348</title></programme>
+  <programme channel="CCTV4中文国际" start="20261214210000 +0800" stop="20261214213400 +0800"><title lang="zh">中国新闻</title></programme>
+  <programme channel="CCTV4中文国际" start="20261214213400 +0800" stop="20261214220000 +0800"><title lang="zh">今日关注</title></programme>
   <programme channel="CCTV4中文国际" start="20261214220000 +0800" stop="20261214223000 +0800"><title lang="zh">走遍中国-2026-198</title></programme>
   <programme channel="CCTV4中文国际" start="20261214223000 +0800" stop="20261214230000 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV4中文国际" start="20261214230000 +0800" stop="20261214233400 +0800"><title lang="zh">中国新闻</title></programme>
@@ -471,8 +471,8 @@
   <programme channel="CCTV5体育" start="20261214153000 +0800" stop="20261214165500 +0800"><title lang="zh">实况录像-2026/2027赛季斯诺克英国锦标赛 1</title></programme>
   <programme channel="CCTV5体育" start="20261214165500 +0800" stop="20261214170000 +0800"><title lang="zh">健身动起来</title></programme>
   <programme channel="CCTV5体育" start="20261214170000 +0800" stop="20261214180000 +0800"><title lang="zh">运动一起赢</title></programme>
-  <programme channel="CCTV5体育" start="20261214180000 +0800" stop="20261214183000 +0800"><title lang="zh">体育新闻</title></programme>
-  <programme channel="CCTV5体育" start="20261214183000 +0800" stop="20261214193000 +0800"><title lang="zh">天下足球</title></programme>
+  <programme channel="CCTV5体育" start="20261214180000 +0800" stop="20261214183300 +0800"><title lang="zh">体育新闻</title></programme>
+  <programme channel="CCTV5体育" start="20261214183300 +0800" stop="20261214193000 +0800"><title lang="zh">天下足球</title></programme>
   <programme channel="CCTV5体育" start="20261214193000 +0800" stop="20261214213000 +0800"><title lang="zh">2026/2027赛季中国男子篮球职业联赛-常规赛第13轮 (北京首钢 - 福建晋江文旅)</title></programme>
   <programme channel="CCTV5体育" start="20261214213000 +0800" stop="20261214223500 +0800"><title lang="zh">体育世界</title></programme>
   <programme channel="CCTV5体育" start="20261214223500 +0800" stop="20261215000000 +0800"><title lang="zh">录像：CMG乒乓盛典-齐鲁之夜</title></programme>
@@ -1192,11 +1192,12 @@
   <programme channel="CCTV13新闻" start="20261214160000 +0800" stop="20261214170000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261214170000 +0800" stop="20261214180000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261214180000 +0800" stop="20261214190000 +0800"><title lang="zh">共同关注</title></programme>
-  <programme channel="CCTV13新闻" start="20261214190000 +0800" stop="20261214194000 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV13新闻" start="20261214194000 +0800" stop="20261214200000 +0800"><title lang="zh">焦点访谈</title></programme>
-  <programme channel="CCTV13新闻" start="20261214200000 +0800" stop="20261214210000 +0800"><title lang="zh">东方时空</title></programme>
-  <programme channel="CCTV13新闻" start="20261214210000 +0800" stop="20261214213000 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV13新闻" start="20261214213000 +0800" stop="20261214220000 +0800"><title lang="zh">新闻1+1</title></programme>
+  <programme channel="CCTV13新闻" start="20261214190000 +0800" stop="20261214194100 +0800"><title lang="zh">新闻联播</title></programme>
+  <programme channel="CCTV13新闻" start="20261214194100 +0800" stop="20261214200000 +0800"><title lang="zh">焦点访谈</title></programme>
+  <programme channel="CCTV13新闻" start="20261214200000 +0800" stop="20261214201100 +0800"><title lang="zh">东方时空</title></programme>
+  <programme channel="CCTV13新闻" start="20261214201100 +0800" stop="20261214210000 +0800"><title lang="zh">东方时空</title></programme>
+  <programme channel="CCTV13新闻" start="20261214210000 +0800" stop="20261214213400 +0800"><title lang="zh">新闻联播</title></programme>
+  <programme channel="CCTV13新闻" start="20261214213400 +0800" stop="20261214220000 +0800"><title lang="zh">新闻1+1</title></programme>
   <programme channel="CCTV13新闻" start="20261214220000 +0800" stop="20261214223000 +0800"><title lang="zh">国际时讯</title></programme>
   <programme channel="CCTV13新闻" start="20261214223000 +0800" stop="20261214230000 +0800"><title lang="zh">环球视线</title></programme>
   <programme channel="CCTV13新闻" start="20261214230000 +0800" stop="20261215000000 +0800"><title lang="zh">24小时</title></programme>
