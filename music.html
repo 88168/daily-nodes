@@ -33,16 +33,18 @@
   .hero h1 .dot{ color:var(--accent); }
   .hero p{ margin:0; color:var(--muted); font-size:13px; }
 
-  .search{ display:flex; gap:8px; }
+  .search{ display:flex; gap:8px; position:relative; z-index:80; pointer-events:auto; }
   .search .box{
-    flex:1; display:flex; align-items:center; gap:8px;
+    flex:1; display:flex; align-items:center; gap:8px; position:relative; z-index:81;
     background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0 8px 0 16px;
   }
   .search .box:focus-within{ border-color:rgba(255,77,94,.55); }
-  .search svg{ flex:none; color:var(--faint); }
+  .search svg{ flex:none; color:var(--faint); pointer-events:none; }
   .search input{
     flex:1; min-width:0; height:48px; background:none; border:0; outline:0;
-    color:var(--ink); font-size:16px;
+    color:var(--ink); font-size:16px; position:relative; z-index:82; pointer-events:auto;
+    -webkit-appearance:none; appearance:none; -webkit-user-select:text; user-select:text;
+    touch-action:manipulation; caret-color:var(--accent);
   }
   .search input::placeholder{ color:var(--faint); }
   .search .clear{ display:none; width:36px; height:36px; border-radius:50%; color:var(--muted); font-size:18px; line-height:1; }
@@ -175,11 +177,11 @@
 
   /* ---------- lyrics sheet ---------- */
   .sheet{
-    position:fixed; inset:0; z-index:30; display:none;
+    position:fixed; inset:0; z-index:30; display:none; pointer-events:none;
     background:linear-gradient(180deg, #1a1424, #120e19);
     padding:22px 20px calc(var(--player-h) + 30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
-  .sheet.open{ display:block; }
+  .sheet.open{ display:block; pointer-events:auto; }
   .sheet .head{ max-width:640px; margin:0 auto 10px; text-align:center; }
   .sheet .head .t{ font-size:20px; font-weight:800; }
   .sheet .head .a{ color:var(--muted); font-size:13.5px; margin-top:4px; }
@@ -206,10 +208,10 @@
 
   /* ---------- download quality sheet ---------- */
   .dl-mask{
-    position:fixed; inset:0; z-index:70; display:none;
+    position:fixed; inset:0; z-index:70; display:none; pointer-events:none;
     background:rgba(6,4,10,.62); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
   }
-  .dl-mask.open{ display:block; }
+  .dl-mask.open{ display:block; pointer-events:auto; }
   .dl-card{
     position:absolute; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translateX(-50%); width:min(92vw,420px);
@@ -246,7 +248,7 @@
   <form class="search" id="searchForm">
     <div class="box">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-      <input id="kw" type="search" placeholder="搜歌名、歌手，如：周杰伦 晴天" autocomplete="off" enterkeyhint="search" />
+      <input id="kw" type="text" inputmode="search" placeholder="搜歌名、歌手，如：周杰伦 晴天" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="search" />
       <button type="button" class="clear" id="clearBtn" aria-label="清空">×</button>
     </div>
     <button type="submit" class="go">搜索</button>
@@ -1139,6 +1141,9 @@ $("searchForm").addEventListener("submit", function(e){
 });
 kwEl.addEventListener("input", function(){
   $("clearBtn").classList.toggle("show", !!kwEl.value);
+});
+document.querySelector(".search .box").addEventListener("click", function(e){
+  if (e.target !== kwEl && e.target.id !== "clearBtn") kwEl.focus();
 });
 $("clearBtn").addEventListener("click", function(){
   kwEl.value = "";
