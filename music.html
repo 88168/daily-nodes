@@ -33,9 +33,9 @@
   .hero h1 .dot{ color:var(--accent); }
   .hero p{ margin:0; color:var(--muted); font-size:13px; }
 
-  .search{ display:flex; gap:8px; position:relative; z-index:80; pointer-events:auto; }
+  .search{ display:flex; gap:8px; position:relative; z-index:80; pointer-events:auto; width:100%; max-width:100%; }
   .search .box{
-    flex:1; display:flex; align-items:center; gap:8px; position:relative; z-index:81;
+    flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; position:relative; z-index:81;
     background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0 8px 0 16px;
   }
   .search .box:focus-within{ border-color:rgba(255,77,94,.55); }
@@ -47,14 +47,15 @@
     touch-action:manipulation; caret-color:var(--accent);
   }
   .search input::placeholder{ color:var(--faint); }
-  .search .clear{ display:none; width:36px; height:36px; border-radius:50%; color:var(--muted); font-size:18px; line-height:1; }
+  .search .clear{ display:none; flex:none; width:36px; height:36px; border-radius:50%; color:var(--muted); font-size:18px; line-height:1; }
   .search .clear.show{ display:block; }
   .search .go{
-    flex:none; height:50px; padding:0 24px; border-radius:999px; font-weight:700; font-size:16px;
+    flex:0 0 auto; white-space:nowrap; height:50px; padding:0 20px; border-radius:999px; font-weight:700; font-size:16px; position:relative; z-index:82;
     background:linear-gradient(135deg,var(--accent),#ff7a4d); color:#fff;
     box-shadow:0 8px 22px rgba(255,77,94,.35);
   }
   .search .go:active{ transform:scale(.97); }
+  @media (max-width:420px){ .wrap{ padding-left:12px; padding-right:12px; } .search{ gap:6px; } .search .box{ padding-left:12px; } .search .go{ padding:0 16px; } }
 
   .chips{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 2px 0; }
   .chips button{
