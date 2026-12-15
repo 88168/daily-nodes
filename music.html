@@ -579,13 +579,10 @@ function playCandidates(s){
       list.push("https://api.qijieya.cn/meting/?server=kugou&type=url&id=" + idq);
     }
     if (s.server === "tencent" || s.server === "kugou"){
-      list.push("gdsearch:joox");
-      list.push("gdsearch:netease");
     } else {
       list.push("https://api.injahow.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
       list.push("https://api.moeyao.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
       list.push("https://api.qijieya.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
-      list.push("gd:" + s.server + ":" + idq);
     }
   }
   // 原始 url 仅网易云保留(i-meto 的 QQ/酷狗地址 404, 跳过免等)
@@ -670,7 +667,7 @@ function tryCandidate(userAction){
     if (audio.readyState < 2 && !audio.ended){
       nextCandidate();
     }
-  }, 8000);
+  }, 4000);
 }
 function nextCandidate(){
   state.candIdx++;
