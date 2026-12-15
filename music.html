@@ -582,10 +582,10 @@ function playCandidates(s){
       list.push("gdsearch:joox");
       list.push("gdsearch:netease");
     } else {
-      list.push("gd:" + s.server + ":" + idq);
       list.push("https://api.injahow.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
       list.push("https://api.moeyao.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
       list.push("https://api.qijieya.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
+      list.push("gd:" + s.server + ":" + idq);
     }
   }
   // 原始 url 仅网易云保留(i-meto 的 QQ/酷狗地址 404, 跳过免等)
@@ -657,14 +657,17 @@ function tryCandidate(userAction){
   audio.load();
   var p = audio.play();
   if (p && p.catch) p.catch(function(err){
+    if (token !== state.playToken) return;
     if (err && err.name === "NotAllowedError" && !userAction){
       toast("浏览器拦了自动播放，点一下播放键就行");
+    } else if (audio.readyState < 2) {
+      setTimeout(function(){ if (token === state.playToken && audio.readyState < 2) nextCandidate(); }, 600);
     }
   });
   // Watchdog: if nothing playable arrives, move to the next line.
   state.watchdog = setTimeout(function(){
     if (token !== state.playToken) return;
-    if (audio.readyState < 2 && !audio.paused && !audio.ended){
+    if (audio.readyState < 2 && !audio.ended){
       nextCandidate();
     }
   }, 8000);
