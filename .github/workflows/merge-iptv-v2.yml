@@ -55,6 +55,15 @@ jobs:
       - name: 预取电影轮播签名（v7.8：Worker 按预取文件发 302）
         run: python3 fetch_movie_all.py . || echo "电影预取失败，保留旧文件"
 
+      - name: 预取华视界 51 台最终地址（v7.18：Worker 只读 hsj-prefetch.txt 发 302）
+        # 2026-12-16 恢复：此步此前在工作流重写时丢失，hsj-prefetch.txt
+        # 停在 2026-12-08，华视界 51 台全回落 live_resolve.php 现解析
+        # （9-30 秒，播放器等到超时=全部歇菜）。脚本 10 路并发约 2-3 分钟，
+        # 放在稳定/电影预取之后，不拖凤凰签名；6 分钟硬上限兜底，
+        # 失败保留旧文件、不拖垮合并（脚本单台失败也保留旧行）。
+        timeout-minutes: 6
+        run: python3 fetch_hsj_all.py . || echo "华视界预取失败，保留旧文件"
+
       - name: 合并 live.txt + 莆田/福建台 + 华视界 + 凤凰台
         run: python3 merge_iptv.py live.txt merged.txt
 
@@ -62,7 +71,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add merged.txt chen168-migu.m3u chen168-migu-h264.m3u chen168-epg.xml huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt
+          git add merged.txt chen168-migu.m3u chen168-migu-h264.m3u chen168-epg.xml huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt hsj-prefetch.txt
           if git diff --cached --quiet; then
             echo "无变化，不提交"
             exit 0
