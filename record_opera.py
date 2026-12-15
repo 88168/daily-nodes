@@ -14,7 +14,7 @@ CHANNELS = [
 ]
 KEYWORDS = ["莆仙戏", "剧场", "戏曲", "鲤声"]
 CHUNK_SECONDS = 30 * 60
-WORKER_URL = os.environ.get("WORKER_URL", "https://putian-record.chen168.workers.dev")
+WORKER_URL = os.environ.get("WORKER_URL", "https://record.750319.xyz")
 RECORD_TOKEN = os.environ.get("RECORD_TOKEN", "")
 FOLDER_NAME = "莆仙戏录制"
 
@@ -186,10 +186,16 @@ def record_channel(ch):
         try:
             _, raw = http_get(url, timeout=10, headers={"User-Agent": UA})
             base = url.rsplit("/", 1)[0] + "/"
-            for line in raw.decode("utf-8", "ignore").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
+            lines = [l.strip() for l in raw.decode("utf-8", "ignore").splitlines()
+                     if l.strip() and not l.strip().startswith("#")]
+            # 主清单跟进子清单（旧 bug：把子清单文本写进 .ts 导致空段）
+            if lines and all(".m3u8" in l for l in lines):
+                sub = lines[0] if lines[0].startswith("http") else urllib.request.urljoin(base, lines[0])
+                _, raw2 = http_get(sub, timeout=10, headers={"User-Agent": UA})
+                base = sub.rsplit("/", 1)[0] + "/"
+                lines = [l.strip() for l in raw2.decode("utf-8", "ignore").splitlines()
+                         if l.strip() and not l.strip().startswith("#")]
+            for line in lines:
                 seg = line if line.startswith("http") else urllib.request.urljoin(base, line)
                 key = seg.split("?")[0]
                 if key in seen:
