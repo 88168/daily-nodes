@@ -413,10 +413,22 @@ function fetchText(url, ms){
 }
 
 /* ---------------- data: search / hot ---------------- */
+function qqSmartbox(kw){
+  return new Promise(function(resolve){
+    var cb="qqcb"+Date.now(), sc=document.createElement("script"), done=false;
+    var finish=function(v){ if(done)return; done=true; try{delete window[cb];}catch(e){} sc.remove(); resolve(v); };
+    window[cb]=function(j){
+      var items=((j&&j.data&&j.data.song&&j.data.song.itemlist)||[]);
+      finish(items.map(function(x){return {id:x.mid,server:"tencent",title:x.name,artist:x.singer,url:"",pic:"",lrc:""};}));
+    };
+    sc.onerror=function(){finish([]);};
+    setTimeout(function(){finish([]);},8000);
+    sc.src="https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg?key="+encodeURIComponent(kw)+"&jsonpCallback="+cb;
+    document.head.appendChild(sc);
+  });
+}
 function apiSearch(server, kw){
   var q = encodeURIComponent(kw);
-  // QQ/酷狗: i-meto 搜索结果播放地址已失效(404), qijieya 可播, 故优先 qijieya
-  // 网易云: qijieya 搜索为空, 优先 i-meto
   var imeto = "https://api.i-meto.com/meting/api?server=" + server + "&type=search&id=" + q;
   var qijie = "https://api.qijieya.cn/meting/?server=" + server + "&type=search&id=" + q;
   var primary = (server === "netease") ? imeto : qijie;
@@ -426,9 +438,13 @@ function apiSearch(server, kw){
     throw new Error("empty");
   }).catch(function(){
     return fetchJSON(backup).then(function(j){
-      if (Array.isArray(j)) return j.map(function(r){ return normalize(r, server); });
-      return [];
+      if (Array.isArray(j) && j.length) return j.map(function(r){ return normalize(r, server); });
+      throw new Error("empty");
     });
+  }).catch(function(){
+    // QQ meting 搜索已全空: 走 QQ 官方 smartbox(JSONP)
+    if (server === "tencent") return qqSmartbox(kw);
+    return [];
   });
 }
 function apiHot(){
@@ -551,17 +567,17 @@ function playCandidates(s){
   var list = [];
   if (s.id){
     var idq = encodeURIComponent(s.id);
-    if (s.server === "tencent" || s.server === "kugou"){
-      // QQ/酷狗直链多为空/试听: 先用 GD 接口按歌名+歌手找完整版(JOOX优先,周杰伦等版权歌齐;网易云备用)
-      list.push("gdsearch:joox");
-      list.push("gdsearch:netease");
-    }
     if (s.server === "tencent"){
       // moeyao 跳转 https 直链(不被混合内容拦); injahow 对 QQ 返回空, 不用
       list.push("https://api.moeyao.cn/meting/?server=tencent&type=url&id=" + idq);
       list.push("https://api.qijieya.cn/meting/?server=tencent&type=url&id=" + idq);
     } else if (s.server === "kugou"){
+      list.push("https://api.moeyao.cn/meting/?server=kugou&type=url&id=" + idq);
       list.push("https://api.qijieya.cn/meting/?server=kugou&type=url&id=" + idq);
+    }
+    if (s.server === "tencent" || s.server === "kugou"){
+      list.push("gdsearch:joox");
+      list.push("gdsearch:netease");
     } else {
       list.push("gd:" + s.server + ":" + idq);
       list.push("https://api.injahow.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
