@@ -570,15 +570,11 @@ function playCandidates(s){
   var list = [];
   if (s.id){
     var idq = encodeURIComponent(s.id);
-    if (s.server === "tencent"){
-      // moeyao 跳转 https 直链(不被混合内容拦); injahow 对 QQ 返回空, 不用
-      list.push("https://api.moeyao.cn/meting/?server=tencent&type=url&id=" + idq);
-      list.push("https://api.qijieya.cn/meting/?server=tencent&type=url&id=" + idq);
-    } else if (s.server === "kugou"){
-      list.push("https://api.moeyao.cn/meting/?server=kugou&type=url&id=" + idq);
-      list.push("https://api.qijieya.cn/meting/?server=kugou&type=url&id=" + idq);
-    }
     if (s.server === "tencent" || s.server === "kugou"){
+      // 2026-12-16 实测: moeyao 已死、qijieya QQ/酷狗 url 返回空页, 串行等它们只会跳歌
+      // 直接按歌名+歌手走 JOOX 完整版(约4秒), 网易 GD 兜底, 都带超时不慢等
+      list.push("gdsearch:joox");
+      list.push("gdsearch:netease");
     } else {
       list.push("https://api.injahow.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
       list.push("https://api.moeyao.cn/meting/?server=" + s.server + "&type=url&id=" + idq);
@@ -621,16 +617,16 @@ function tryCandidate(userAction){
     var gsrc = url.split(":")[1];
     var song = currentSong();
     var kw = encodeURIComponent(song.title + " " + String(song.artist||"").split("/")[0].trim());
-    fetch("https://music-api.gdstudio.xyz/api.php?types=search&source=" + gsrc + "&name=" + kw + "&count=10&pages=1")
-      .then(function(r){ return r.json(); })
+    fetchJSON("https://music-api.gdstudio.xyz/api.php?types=search&source=" + gsrc + "&name=" + kw + "&count=10&pages=1", 6000)
       .then(function(res){
         if (token !== state.playToken) return;
         if (!Array.isArray(res) || !res.length){ nextCandidate(); return; }
-        var tt = normName(song.title), hit = null;
-        for (var i=0;i<res.length;i++){ if (normName(res[i].name) === tt){ hit = res[i]; break; } }
-        if (!hit) hit = res[0];
-        return fetch("https://music-api.gdstudio.xyz/api.php?types=url&source=" + gsrc + "&id=" + encodeURIComponent(hit.url_id) + "&br=320")
-          .then(function(r){ return r.json(); })
+        var tt = normName(song.title), aa = normName(String(song.artist||"").split("/")[0]), hit = null;
+        for (var i=0;i<res.length;i++){ var ra = normName([].concat(res[i].artist||[]).join(" ")); if (normName(res[i].name) === tt && (!aa || ra.indexOf(aa) >= 0 || aa.indexOf(ra) >= 0)){ hit = res[i]; break; } }
+        if (!hit) for (var i=0;i<res.length;i++){ if (normName(res[i].name) === tt){ hit = res[i]; break; } }
+        if (!hit) nextCandidate(), hit = null;
+        if (!hit) return;
+        return fetchJSON("https://music-api.gdstudio.xyz/api.php?types=url&source=" + gsrc + "&id=" + encodeURIComponent(hit.url_id) + "&br=320", 6000)
           .then(function(j){
             if (token !== state.playToken) return;
             if (j && j.url){ state.candidates[state.candIdx] = j.url; tryCandidate(userAction); }
@@ -641,8 +637,7 @@ function tryCandidate(userAction){
   }
   if (url.indexOf("gd:") === 0){
     var parts = url.split(":");
-    fetch("https://music-api.gdstudio.xyz/api.php?types=url&source=" + parts[1] + "&id=" + parts[2] + "&br=320")
-      .then(function(r){ return r.json(); })
+    fetchJSON("https://music-api.gdstudio.xyz/api.php?types=url&source=" + parts[1] + "&id=" + parts[2] + "&br=320", 6000)
       .then(function(j){
         if (token !== state.playToken) return;
         if (j && j.url){ state.candidates[state.candIdx] = j.url; tryCandidate(userAction); }
@@ -680,7 +675,7 @@ function nextCandidate(){
 function normName(x){ var m={"風":"风","傳":"传","鳳":"凤","倫":"伦","樂":"乐","愛":"爱","國":"国","夢":"梦","藍":"蓝","紅":"红","綠":"绿","黃":"黄","時":"时","間":"间","這":"这","個":"个","們":"们","來":"来","還":"还","麼":"么","為":"为","與":"与","對":"对","開":"开","關":"关","聽":"听","說":"说","話":"话","語":"语","聲":"声","歡":"欢","慶":"庆","歲":"岁","萬":"万","長":"长","門":"门","馬":"马","龍":"龙","雲":"云","飛":"飞","鳥":"鸟","魚":"鱼","花":"花","葉":"叶","樹":"树","陽":"阳","陰":"阴","麗":"丽","華":"华","榮":"荣","貴":"贵","寶":"宝","貝":"贝","錢":"钱","銀":"银","鐵":"铁","鋼":"钢","鑽":"钻","環":"环","繞":"绕","線":"线","網":"网","絡":"络","電":"电","腦":"脑","機":"机","車":"车","輪":"轮","轉":"转","輕":"轻","重":"重","遠":"远","近":"近","進":"进","退":"退","過":"过","達":"达","運":"运","動":"动","靜":"静","熱":"热","冷":"冷","涼":"凉","暖":"暖","濕":"湿","乾":"干","淨":"净","髒":"脏","亂":"乱","齊":"齐","整":"整","滿":"满","空":"空","實":"实","虛":"虚","真":"真","假":"假","美":"美","醜":"丑","善":"善","惡":"恶","喜":"喜","怒":"怒","哀":"哀","懼":"惧","驚":"惊","憂":"忧","慮":"虑","思":"思","想":"想","念":"念","忘":"忘","記":"记","憶":"忆","懷":"怀","戀":"恋","情":"情","緣":"缘","份":"份","結":"结","婚":"婚","離":"离","別":"别","聚":"聚","散":"散","會":"会","見":"见","面":"面","臉":"脸","眼":"眼","淚":"泪","笑":"笑","哭":"哭","喊":"喊","叫":"叫","唱":"唱","跳":"跳","舞":"舞","戲":"戏","劇":"剧","影":"影","視":"视","頻":"频","錄":"录","製":"制","作":"作","品":"品","藝":"艺","術":"术","畫":"画","寫":"写","讀":"读","書":"书","詩":"诗","詞":"词","歌":"歌","曲":"曲","調":"调","音":"音","響":"响","節":"节","奏":"奏","韻":"韵","律":"律","旋":"旋","律":"律"}; return String(x||"").split("").map(function(c){return m[c]||c;}).join("").toLowerCase().replace(/[\s\-_/·・.,，。()（）\[\]【】]/g,""); }
 function tryFullVersion(s, token, done){
   // 网易云 VIP 试听/放不出时, 去 QQ/酷狗找同名同歌手完整版
-  var others = ["tencent","kugou","netease"].filter(function(x){ return x !== s.server; });
+  var others = (s.server === "tencent" || s.server === "kugou") ? ["netease"] : ["tencent","kugou"].filter(function(x){ return x !== s.server; });
   var kw = s.title + " " + String(s.artist||"").split("/")[0].trim();
   var idx = 0;
   var next = function(){
