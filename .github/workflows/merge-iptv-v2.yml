@@ -12,12 +12,25 @@ on:
 permissions:
   contents: write
 
+# 防推送竞态（2026-12-16 #390 教训）：定时 cron、Cloudflare 触发器、JSBox/手动
+# 触发可能同时跑多轮，或运行期间有 music.html 等其它提交进 main，
+# 旧版直接 git push 被 rejected (fetch first)，整轮合并白跑、签名过期全平台超时。
+# concurrency 让合并轮次排队串行（不取消正在跑的，排队只保留最新一轮）；
+# 下方推送步骤再做 fetch+rebase 重试兜底其它提交的竞态。
+concurrency:
+  group: merge-iptv-v2
+  cancel-in-progress: false
+
 jobs:
   merge:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 取仓库代码
         uses: actions/checkout@v4
+        with:
+          # rebase 到最新 main 需要完整历史，浅克隆会找不到 merge-base
+          fetch-depth: 0
 
       - name: 装 Python
         uses: actions/setup-python@v5
@@ -52,7 +65,25 @@ jobs:
           git add merged.txt chen168-migu.m3u chen168-migu-h264.m3u chen168-epg.xml huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt
           if git diff --cached --quiet; then
             echo "无变化，不提交"
-          else
-            git commit -m "合并 IPTV：莆田/福建台 + 华视界 51 台 + 凤凰台 + 央视-咪咕 + 咪咕-卫视/影视 + v7.8 预取 $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push
+            exit 0
           fi
+          git commit -m "合并 IPTV：莆田/福建台 + 华视界 51 台 + 凤凰台 + 央视-咪咕 + 咪咕-卫视/影视 + v7.8 预取 $(date -u +'%Y-%m-%d %H:%M UTC')"
+          # 推送重试：运行期间 main 有新提交时先 rebase 再推，最多 5 次。
+          # 若 rebase 冲突（另一轮合并已提交了更新的生成文件），放弃本轮不算失败，
+          # 线上已有更新的一轮，下一班次会再刷新。
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo "推送成功（第 $i 次）"
+              exit 0
+            fi
+            echo "推送被拒，拉取最新 main 后 rebase 重试（第 $i 次）"
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "rebase 冲突：另一轮已提交更新的合并结果，本轮放弃"
+              exit 0
+            fi
+            sleep $((i * 5))
+          done
+          echo "推送重试 5 次仍失败"
+          exit 1
