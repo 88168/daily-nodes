@@ -241,7 +241,7 @@
         </a>
       </nav>
 
-      <div class="inputbar">
+      <div class="inputbar" style="margin-bottom:10px"><label class="urlbox"><input id="kw" placeholder="搜剧名，点平台直达搜索" style="flex:1;border:0;outline:0;background:transparent;color:var(--ink);font-size:16px;min-height:40px"></label><button class="btn" data-search="https://www.iqiyi.com/search?q=">爱奇艺搜</button><button class="btn" data-search="https://v.qq.com/x/search/?q=">腾讯搜</button><button class="btn" data-search="https://so.youku.com/search_video/q_">优酷搜</button><button class="btn" data-search="https://so.mgtv.com/so/k-">芒果搜</button></div><div class="inputbar">
         <label class="urlbox">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
@@ -270,7 +270,7 @@
       <div class="player-tools">
         <button class="btn" id="newTabBtn" type="button">↗ 新窗口播放</button>
         <button class="btn" id="fullscreenBtn" type="button">⛶ 全屏</button>
-        <button class="btn" id="copyBtn" type="button">复制解析链接</button>
+        <button class="btn" id="copyBtn" type="button">复制解析链接</button><button class="btn" id="failBtn" type="button">播不了，换下一条</button><label style="align-self:center;font-size:14px"><input type="checkbox" id="autoSwitch" checked> 12秒没加载自动换线</label>
       </div>
 
       <section class="lines" aria-label="解析线路">
@@ -308,7 +308,9 @@
           { id: "ckmov",   name: "CK",     tag: "",           prefix: "https://www.ckmov.vip/api.php?url=" },
           { id: "8090",    name: "8090",   tag: "",           prefix: "https://www.8090g.cn/?url=" },
           { id: "m1907",   name: "M1907",  tag: "",           prefix: "https://z1.m1907.top/?jx=" },
-          { id: "xiami",   name: "虾米",   tag: "备用",       prefix: "https://jx.xmflv.com/?url=" }
+          { id: "xiami",   name: "虾米",   tag: "备用",       prefix: "https://jx.xmflv.com/?url=" },
+          { id: "m3u8tv", name: "M3U8", tag: "新", prefix: "https://jx.m3u8.tv/jiexi/?url=" },
+          { id: "hlsone", name: "HLS", tag: "新", prefix: "https://jx.hls.one/?url=" }
         ];
 
 
@@ -414,7 +416,7 @@
         function play(videoUrl, opts) {
           opts = opts || {};
           playingUrl = videoUrl;
-          player.src = parseUrl(videoUrl);
+          player.src = parseUrl(videoUrl); clearTimeout(switchTimer); if(document.getElementById("autoSwitch").checked){switchTimer=setTimeout(function(){tried[currentLine.id]=1;nextLine()},12000)}
           stage.classList.add("playing");
           var p = detectPlatform(videoUrl);
           setStatus("正在用「" + currentLine.name + "」线路播放" +
@@ -524,6 +526,11 @@
           });
         }
 
+        document.querySelectorAll("[data-search]").forEach(function(b){b.onclick=function(){var k=document.getElementById("kw").value.trim();if(k)window.open(b.dataset.search+encodeURIComponent(k),"_blank")}});
+        var switchTimer=null,tried={};
+        function nextLine(){var i=LINES.indexOf(currentLine);for(var n=1;n<=LINES.length;n++){var c=LINES[(i+n)%LINES.length];if(!tried[c.id]){currentLine=c;storeSet(LINE_KEY,c.id);renderLines();if(playingUrl)play(playingUrl,{skipScroll:true,skipHistory:true});return}}setStatus("所有线路都试过了，换新窗口或稍后再试。")}
+        document.getElementById("failBtn").onclick=function(){tried[currentLine.id]=1;nextLine()};
+        player.addEventListener("load",function(){clearTimeout(switchTimer)});
         /* 按钮 */
         document.getElementById("playBtn").addEventListener("click", playFromInput);
         urlInput.addEventListener("keydown", function (e) {
