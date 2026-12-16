@@ -45,6 +45,25 @@ def fetch_channels():
                 out[ch["stream"]] = {"program": prog, "url": url, "name": ch["name"]}
     return out
 
+def parse_playlist(text, base):
+    """返回 [(seq, seg_url)]。seq 用 EXT-X-MEDIA-SEQUENCE 递增；
+    莆田分片文件名会回收复用（同名不同内容），绝不能用文件名/去query的URL做去重键，
+    否则第一批后全被 seen 挡掉、后续段 0 字节（2026-12-15 实测真因）。"""
+    seq = None
+    out = []
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("#EXT-X-MEDIA-SEQUENCE:"):
+            try: seq = int(line.split(":", 1)[1])
+            except ValueError: seq = None
+            continue
+        if not line or line.startswith("#"):
+            continue
+        seg = line if line.startswith("http") else urllib.request.urljoin(base, line)
+        out.append((seq, seg))
+        if seq is not None: seq += 1
+    return out
+
 def is_opera(prog):
     return any(k in (prog or "") for k in KEYWORDS)
 
@@ -95,7 +114,14 @@ class Aliyun:
             f = self.ali.create_folder(FOLDER_NAME)
             self.folder_id = f.file_id
         log("[阿里云] 已连接，录制文件夹 id 已就绪")
+    def preflight(self):
+        """上传前校验令牌/账号/文件夹，403 时能分清是令牌、账号还是分片上传环节。"""
+        user = self.ali.get_user()
+        log("[阿里云] preflight user ok, drive_id=%s folder=%s" % (
+            getattr(user, "default_drive_id", "?"), self.folder_id))
     def upload(self, path, name):
+        if os.path.getsize(path) == 0:
+            log("[上传] 跳过0字节段", name); return
         # 失败重试3次，每次断开重连、从 Worker 取最新令牌：
         # 403/401 常是令牌被另一端(Worker /list、网页版)轮换作废，重连即可恢复。
         with self.lock:
@@ -104,6 +130,7 @@ class Aliyun:
                 try:
                     if self.ali is None:
                         self.connect()
+                    self.preflight()
                     log("[上传] 开始", name, os.path.getsize(path) // 1048576, "MB",
                         "第%d次" % attempt)
                     self.ali.upload_file(path, parent_file_id=self.folder_id, name=name)
@@ -115,8 +142,12 @@ class Aliyun:
                     detail = ""
                     resp = getattr(e, "response", None)
                     if resp is not None:
-                        detail = " HTTP %s %s" % (getattr(resp, "status_code", "?"),
-                                                  (getattr(resp, "text", "") or "")[:300])
+                        detail = " HTTP %s body=%s headers=%s" % (
+                            getattr(resp, "status_code", "?"),
+                            (getattr(resp, "text", "") or "")[:2000],
+                            dict(getattr(resp, "headers", {}) or {}))
+                    else:
+                        detail = " args=%r" % (getattr(e, "args", ()),)
                     log("[上传] 第%d次失败" % attempt, name, type(e).__name__, e, detail)
                     self.ali = None
                     self.folder_id = None
@@ -186,18 +217,17 @@ def record_channel(ch):
         try:
             _, raw = http_get(url, timeout=10, headers={"User-Agent": UA})
             base = url.rsplit("/", 1)[0] + "/"
-            lines = [l.strip() for l in raw.decode("utf-8", "ignore").splitlines()
-                     if l.strip() and not l.strip().startswith("#")]
+            text = raw.decode("utf-8", "ignore")
+            items = parse_playlist(text, base)
             # 主清单跟进子清单（旧 bug：把子清单文本写进 .ts 导致空段）
-            if lines and all(".m3u8" in l for l in lines):
-                sub = lines[0] if lines[0].startswith("http") else urllib.request.urljoin(base, lines[0])
+            if items and all(".m3u8" in s for _, s in items):
+                sub = items[0][1]
                 _, raw2 = http_get(sub, timeout=10, headers={"User-Agent": UA})
                 base = sub.rsplit("/", 1)[0] + "/"
-                lines = [l.strip() for l in raw2.decode("utf-8", "ignore").splitlines()
-                         if l.strip() and not l.strip().startswith("#")]
-            for line in lines:
-                seg = line if line.startswith("http") else urllib.request.urljoin(base, line)
-                key = seg.split("?")[0]
+                items = parse_playlist(raw2.decode("utf-8", "ignore"), base)
+            for seq, seg in items:
+                # 去重键：有序号用序号；无序号用完整URL（含签名query，文件名回收时query不同）
+                key = ("seq", seq) if seq is not None else ("url", seg)
                 if key in seen:
                     continue
                 seen.add(key)
@@ -210,6 +240,8 @@ def record_channel(ch):
                         if attempt == 2:
                             log("[录制]", name, "分片失败", e)
                         time.sleep(2)
+            if len(seen) > 5000:
+                seen = set(sorted([k for k in seen if k[0] == "seq"], key=lambda k: k[1])[-1000:])
         except Exception as e:
             log("[录制]", name, "清单失败", e)
             time.sleep(5)
