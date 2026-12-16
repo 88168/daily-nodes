@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# 莆仙戏自动录制：盯莆田二套+仙游台，含莆仙戏关键词才录，30分钟切段双存(R2播放留3天+阿里云盘备份)。
-# 环境变量：RECORD_TOKEN（Worker 口令）、WORKER_URL（默认 putian-record Worker）
+# 莆仙戏自动录制：盯莆田二套+仙游台，含莆仙戏关键词才录，30分钟切段双存(GitHub Release暂存播放+阿里云盘备份)。
+# 环境变量：RECORD_TOKEN（Worker 口令）、GITHUB_TOKEN（Actions 自带，需 contents:write）、WORKER_URL
 # 参数：--minutes 窗口分钟数（默认 240）
 import argparse, json, os, queue, re, sys, threading, time, urllib.request
 from datetime import datetime, timezone, timedelta
@@ -155,63 +155,111 @@ class Aliyun:
                         time.sleep(30 * attempt)
             raise last
 
-# ---------- R2 双存(播放源,经 Worker 分片上传,留3天) ----------
+# ---------- GitHub Release 暂存(播放源,固定tag recordings,留最近12段) ----------
 import urllib.parse, urllib.error
-R2_PART = 64 * 1048576
-def _worker_req(path, data=None, method="POST", ctype=None, timeout=300):
-    headers = {"Authorization": "Bearer " + RECORD_TOKEN}
+GH_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GH_REPO = os.environ.get("GITHUB_REPOSITORY", "88168/daily-nodes")
+GH_TAG = "recordings"
+GH_MAX_ASSETS = 12
+GH_MAX_TOTAL = 8 * 1024**3
+def _gh_req(url, data=None, method="GET", ctype="application/json", timeout=120, raw_file=None, size=None):
+    headers = {"Authorization": "Bearer " + GH_TOKEN,
+               "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "putian-record"}
     if ctype: headers["Content-Type"] = ctype
-    req = urllib.request.Request(WORKER_URL + path, data=data, headers=headers, method=method)
+    if size is not None: headers["Content-Length"] = str(size)
+    req = urllib.request.Request(url, data=raw_file if raw_file is not None else data,
+                                 headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode())
+            body = r.read()
+            return json.loads(body.decode()) if body else {}
     except urllib.error.HTTPError as e:
-        raise RuntimeError("Worker %s HTTP %s %s" % (path, e.code, e.read().decode('utf-8','ignore')[:300]))
-def upload_r2(path, name):
+        raise RuntimeError("GitHub %s %s HTTP %s %s" % (method, url.split('?')[0], e.code,
+                           e.read().decode('utf-8', 'ignore')[:300]))
+def _gh_release():
+    api = "https://api.github.com/repos/%s/releases" % GH_REPO
+    try:
+        return _gh_req(api + "/tags/" + GH_TAG)
+    except RuntimeError as e:
+        if "HTTP 404" not in str(e): raise
+    return _gh_req(api, data=json.dumps({
+        "tag_name": GH_TAG, "name": "莆仙戏录制暂存",
+        "body": "自动录制暂存，只留最近%d段，勿手动删tag" % GH_MAX_ASSETS}).encode(), method="POST")
+def asset_name(name):
+    # GitHub 附件名会把中文改掉，用 ASCII 名；显示名存 Worker 清单
+    stream = "pttv2" if "莆田二套" in name else ("xytv" if "仙游" in name else "tv")
+    m = re.match(r"(\d{8}-\d{4})-.*-(\d+)\.ts$", name)
+    if m: return "%s-%s-%s.ts" % (m.group(1), stream, m.group(2))
+    return re.sub(r"[^A-Za-z0-9._-]", "-", name)
+def _manifest_sync(assets, display):
+    """把暂存清单写进 Worker KV，/list 不用调 GitHub API(未认证限流)。"""
+    try:
+        req = urllib.request.Request(WORKER_URL + "/manifest",
+            headers={"Authorization": "Bearer " + RECORD_TOKEN})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            old = {it.get("asset"): it.get("name") for it in json.loads(r.read().decode()).get("items", [])}
+    except Exception:
+        old = {}
+    old.update(display)
+    items = [{"name": old.get(a["name"], a["name"]), "asset": a["name"],
+              "size": a["size"], "uploaded": a.get("created_at", "")} for a in assets]
+    req = urllib.request.Request(WORKER_URL + "/manifest",
+        data=json.dumps({"items": items}).encode(), method="PUT",
+        headers={"Authorization": "Bearer " + RECORD_TOKEN, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        r.read()
+    log("[暂存] 清单已同步 Worker", len(items), "段")
+def _gh_assets(rel):
+    return _gh_req("https://api.github.com/repos/%s/releases/%d/assets?per_page=100"
+                   % (GH_REPO, rel["id"]))
+def _gh_cleanup(rel, display):
+    assets = sorted(_gh_assets(rel), key=lambda a: a.get("created_at", ""), reverse=True)
+    keep, total = [], 0
+    for a in assets:
+        if len(keep) < GH_MAX_ASSETS and total + a["size"] <= GH_MAX_TOTAL:
+            keep.append(a); total += a["size"]
+        else:
+            _gh_req(a["url"], method="DELETE")
+            log("[暂存] 删旧附件", a["name"], a["size"] // 1048576, "MB")
+    _manifest_sync(keep, display)
+    return keep
+def upload_github(path, name):
     size = os.path.getsize(path)
     if size == 0:
-        log("[R2] 跳过0字节段", name); return
-    q = urllib.parse.quote(name)
-    if size <= R2_PART:
-        with open(path, "rb") as f: data = f.read()
-        j = _worker_req("/upload/" + q, data=data, ctype="video/mp2t")
-        log("[R2] 直传完成", name, j.get("size"))
-        return
-    j = _worker_req("/r2-multipart/create/" + q, data=b"")
-    uid = j["uploadId"]; parts = []
+        log("[暂存] 跳过0字节段", name); return
+    if not GH_TOKEN:
+        raise RuntimeError("没有 GITHUB_TOKEN，workflow 需 contents:write 并传 env")
+    rel = _gh_release()
+    asset = asset_name(name)
+    for a in _gh_assets(rel):
+        if a["name"] == asset:
+            _gh_req(a["url"], method="DELETE")
+            log("[暂存] 删同名旧附件", asset)
+    url = "https://uploads.github.com/repos/%s/releases/%d/assets?name=%s" % (
+        GH_REPO, rel["id"], urllib.parse.quote(asset))
+    last = None
+    for attempt in range(1, 4):
+        try:
+            log("[暂存] 上传", asset, size // 1048576, "MB 第%d次" % attempt)
+            with open(path, "rb") as f:
+                j = _gh_req(url, method="POST", ctype="video/mp2t",
+                            raw_file=f, size=size, timeout=1800)
+            log("[暂存] 上传完成", asset, j.get("size"))
+            break
+        except Exception as e:
+            last = e; log("[暂存] 第%d次失败" % attempt, asset, e)
+            if attempt < 3: time.sleep(20 * attempt)
+    else:
+        raise last
+    _gh_cleanup(rel, {asset: name})
+def cleanup_github():
+    if not GH_TOKEN:
+        log("[暂存] 无 GITHUB_TOKEN，跳过清理"); return
     try:
-        with open(path, "rb") as f:
-            n = 0
-            while True:
-                data = f.read(R2_PART)
-                if not data: break
-                n += 1
-                for attempt in range(1, 4):
-                    try:
-                        pj = _worker_req("/r2-multipart/part/%s?uploadId=%s&part=%d" % (q, uid, n),
-                                         data=data, ctype="video/mp2t")
-                        break
-                    except Exception as e:
-                        log("[R2] 分片%d第%d次失败" % (n, attempt), e)
-                        if attempt == 3: raise
-                        time.sleep(10 * attempt)
-                parts.append({"partNumber": pj["partNumber"], "etag": pj["etag"]})
-                log("[R2] 分片", n, "/", (size + R2_PART - 1) // R2_PART, name)
-        j = _worker_req("/r2-multipart/complete/%s?uploadId=%s" % (q, uid),
-                        data=json.dumps({"uploadId": uid, "parts": parts}).encode(),
-                        ctype="application/json")
-        log("[R2] 分片上传完成", name, j.get("size"), "清理旧文件", j.get("cleaned"))
-    except Exception:
-        try: _worker_req("/r2-multipart/abort/%s?uploadId=%s" % (q, uid),
-                         data=json.dumps({"uploadId": uid}).encode(), ctype="application/json", timeout=30)
-        except Exception: pass
-        raise
-def cleanup_r2():
-    try:
-        j = _worker_req("/cleanup", data=b"", timeout=60)
-        log("[R2] 清理3天前文件", j.get("deleted"))
+        _gh_cleanup(_gh_release(), {})
     except Exception as e:
-        log("[R2] 清理失败(不影响录制)", e)
+        log("[暂存] 清理失败(不影响录制)", e)
 
 ALI = Aliyun()
 state = {ch["stream"]: {"program": "", "url": "", "recording": False} for ch in CHANNELS}
@@ -228,18 +276,18 @@ def _upload_worker():
             UPLOAD_Q.task_done()
             return
         path, name = item
-        r2_ok = ali_ok = False
+        gh_ok = ali_ok = False
         try:
-            upload_r2(path, name); r2_ok = True
+            upload_github(path, name); gh_ok = True
         except Exception as e:
-            log("[R2] 上传失败(继续传阿里云盘备份)", name, e)
+            log("[暂存] 上传失败(继续传阿里云盘备份)", name, e)
         try:
             ALI.upload(path, name); ali_ok = True
         except Exception as e:
-            log("[阿里云] 备份失败(R2播放不受影响)" if r2_ok else "[阿里云] 备份失败", name, e)
-        if r2_ok or ali_ok:
+            log("[阿里云] 备份失败(暂存播放不受影响)" if gh_ok else "[阿里云] 备份失败", name, e)
+        if gh_ok or ali_ok:
             os.remove(path)
-            log("[双存]", name, "R2=%s 阿里云=%s" % (r2_ok, ali_ok))
+            log("[双存]", name, "GitHub暂存=%s 阿里云=%s" % (gh_ok, ali_ok))
         else:
             # 两边都失败才保留本地，工作流 artifact 兜底存下来，不随 runner 销毁
             log("[双存] 两边都失败保留本地(等artifact兜底)", name)
@@ -325,7 +373,7 @@ def main():
     os.makedirs("/tmp/rec", exist_ok=True)
     stop_at = time.time() + args.minutes * 60
     log("录制窗口", args.minutes, "分钟，盯节目名:", KEYWORDS)
-    cleanup_r2()
+    cleanup_github()
     threads = [threading.Thread(target=record_channel, args=(ch,), daemon=True) for ch in CHANNELS]
     for t in threads: t.start()
     while time.time() < stop_at:
