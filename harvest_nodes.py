@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-harvest_nodes.py v2 — 免费节点收割（复测+稳定评分）
+harvest_nodes.py v3 — 免费节点收割（sing-box 真连通测试）
 
 从多个维护中的公开聚合源抓取 ss/vmess/vless/trojan/hysteria2 节点，
 去重 -> TCP 并发测速（过滤死节点）-> 按延迟排序并做地区/协议多样性限额
 -> 选出最优 N 个 -> 输出 base64 subscription.txt + 报告。
 
 说明：
-- TCP 连通只证明"服务器端口活着"，不保证协议握手成功，更不保证国内能用
+- v2 只测 TCP/TLS，CF 边缘假节点全被误判存活，QX 导入 75 个 0 有效。
+  v3 候选节点逐个用 sing-box 真发 generate_204（协议鉴权+转发全链路），
+  两次 204 才入选；hysteria2 同样真测，不再未测保留。
+- 真测在 GitHub Actions 海外进行，通过只证明协议真通，不保证国内不被墙
   （IP/SNI 可能被墙）。最终以手机 QX url-test 实测为准。
-- hysteria2 是 UDP/QUIC，TCP 测速无效，单独给少量配额保留并在报告标注。
+- sing-box 不可用或真测通过太少时不覆盖旧订阅（fail closed）。
 - 免费节点不可信，不要走银行/重要账号流量。
 
 用法：
@@ -21,6 +24,9 @@ import argparse
 import base64
 import concurrent.futures
 import hashlib
+import os
+import subprocess
+import tempfile
 import ipaddress
 import json
 import re
@@ -383,7 +389,7 @@ def select_top(nodes, limit):
                        key=sort_key)
     proto_cap = max(10, int(limit * 0.55))
     region_cap = max(8, int(limit * 0.25))
-    hy2_quota = min(10, limit // 10)
+    hy2_quota = min(15, limit // 5)
 
     selected, chosen = [], set()
     proto_count, region_count, host_count = Counter(), Counter(), Counter()
@@ -475,12 +481,439 @@ def test_with_deadline(nodes, timeout, workers, deadline_s):
 
 
 
+# ---------------------------------------------------------------------------
+# v3: sing-box 真连通测试
+# v2 只测 TCP/TLS 握手：Cloudflare 边缘 IP/workers.dev 任意 SNI 都能完成
+# TLS 握手，密码/路径早已失效的节点也被判存活，导致 QX 导入 75 个 0 有效。
+# v3 把候选节点逐个转成 sing-box outbound，经本地 mixed 入站真发
+# generate_204 请求（协议鉴权+转发全链路），两次成功才算有效。
+# ---------------------------------------------------------------------------
+SS_METHODS = {
+    "aes-128-gcm", "aes-256-gcm", "chacha20-ietf-poly1305",
+    "xchacha20-ietf-poly1305", "2022-blake3-aes-128-gcm",
+    "2022-blake3-aes-256-gcm", "2022-blake3-chacha20-poly1305",
+}
+VMESS_CIPHERS = {"auto", "none", "zero", "aes-128-gcm", "chacha20-poly1305"}
+UUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+UTLS_FPS = {"chrome", "firefox", "safari", "ios", "android", "edge",
+            "360", "qq", "random", "randomized"}
+
+
+def qparams(uri):
+    return {k: v[0] for k, v in
+            urllib.parse.parse_qs(urllib.parse.urlparse(uri).query).items()}
+
+
+def vmess_cfg(uri):
+    body = uri.split("://", 1)[1].split("#", 1)[0]
+    raw = b64decode_loose(body)
+    if not raw:
+        return None
+    try:
+        return json.loads(raw.decode("utf-8", "ignore"))
+    except Exception:
+        return None
+
+
+def ss_credentials(uri):
+    """-> (method, password, plugin) 或 None。兼容 SIP002 与旧式整段 base64。"""
+    rest = uri.split("://", 1)[1]
+    query = ""
+    if "#" in rest:
+        rest = rest.split("#", 1)[0]
+    if "?" in rest:
+        rest, query = rest.split("?", 1)
+    plugin = (urllib.parse.parse_qs(query).get("plugin") or [""])[0]
+    if "@" in rest:
+        userinfo = rest.rsplit("@", 1)[0]
+        raw = b64decode_loose(urllib.parse.unquote(userinfo))
+        if raw and b":" in raw:
+            method, password = raw.decode("utf-8", "ignore").split(":", 1)
+        elif ":" in urllib.parse.unquote(userinfo):
+            method, password = urllib.parse.unquote(userinfo).split(":", 1)
+        else:
+            return None
+    else:
+        raw = b64decode_loose(rest)
+        if not raw:
+            return None
+        decoded = raw.decode("utf-8", "ignore")
+        if "@" not in decoded or ":" not in decoded.rsplit("@", 1)[0]:
+            return None
+        method, password = decoded.rsplit("@", 1)[0].split(":", 1)
+    return method.strip().lower(), password, plugin
+
+
+def validate_qx(node):
+    """QX 可解析性 + 基本参数合法性过滤（畸形节点直接丢，不进测速池）。"""
+    proto, uri = node["proto"], node["uri"]
+    try:
+        if proto == "ss":
+            cred = ss_credentials(uri)
+            return bool(cred and cred[0] in SS_METHODS and cred[1]
+                        and not cred[2])  # plugin 节点 QX 兼容差，丢
+        if proto == "vmess":
+            cfg = vmess_cfg(uri)
+            if not cfg or not UUID_RE.match(str(cfg.get("id", ""))):
+                return False
+            if str(cfg.get("scy", "auto")).lower() not in VMESS_CIPHERS:
+                return False
+            # QX 不支持 grpc/mkcp/quic 传输
+            return str(cfg.get("net", "tcp")).lower() in ("tcp", "ws", "http")
+        q = qparams(uri)
+        transport = (q.get("type") or "tcp").lower()
+        if proto == "vless":
+            user = urllib.parse.unquote(
+                urllib.parse.urlparse(uri).username or "")
+            if not UUID_RE.match(user):
+                return False
+            if transport not in ("tcp", "raw", "ws"):  # grpc/xhttp QX 不支持
+                return False
+            security = (q.get("security") or "none").lower()
+            if security not in ("none", "tls", "reality"):
+                return False
+            if security == "reality" and not q.get("pbk"):
+                return False
+            if (q.get("encryption") or "none").lower() != "none":
+                return False
+            flow = (q.get("flow") or "").lower()
+            return flow in ("", "xtls-rprx-vision", "xtls-rprx-vision-udp443")
+        if proto == "trojan":
+            password = urllib.parse.unquote(
+                urllib.parse.urlparse(uri).username or "")
+            return bool(password) and transport in ("tcp", "raw", "ws")
+        if proto == "hysteria2":
+            password = urllib.parse.unquote(
+                urllib.parse.urlparse(uri).username or "")
+            obfs = (q.get("obfs") or "").lower()
+            return bool(password) and obfs in ("", "salamander")
+    except Exception:
+        return False
+    return False
+
+
+def _truthy(v):
+    return str(v).lower() in ("1", "true", "yes")
+
+
+def tls_obj(sni, insecure=False, alpn="", fp="", reality_pbk="", reality_sid=""):
+    tls = {"enabled": True}
+    sni = valid_sni(sni) if sni else None
+    if sni:
+        tls["server_name"] = sni
+    if insecure:
+        tls["insecure"] = True
+    if alpn:
+        tls["alpn"] = [a.strip() for a in str(alpn).split(",") if a.strip()]
+    fp = (fp or "").lower()
+    if reality_pbk:
+        tls["utls"] = {"enabled": True,
+                       "fingerprint": fp if fp in UTLS_FPS else "chrome"}
+        tls["reality"] = {"enabled": True, "public_key": reality_pbk,
+                          "short_id": reality_sid or ""}
+    elif fp in UTLS_FPS:
+        tls["utls"] = {"enabled": True, "fingerprint": fp}
+    return tls
+
+
+def transport_obj(kind, path="", host=""):
+    kind = (kind or "tcp").lower()
+    if kind == "ws":
+        path = path or "/"
+        transport = {"type": "ws", "path": path}
+        if "?ed=" in path:
+            base, _, ed = path.partition("?ed=")
+            transport["path"] = base or "/"
+            try:
+                transport["max_early_data"] = int(ed.split("&")[0])
+                transport["early_data_header_name"] = "Sec-WebSocket-Protocol"
+            except ValueError:
+                pass
+        if host:
+            transport["headers"] = {"Host": host}
+        return transport
+    if kind == "http":
+        transport = {"type": "http", "path": path or "/"}
+        if host:
+            transport["host"] = [h.strip() for h in host.split(",") if h.strip()]
+        return transport
+    return None  # tcp/raw 无 transport
+
+
+def to_singbox_outbound(node):
+    """节点 URI -> sing-box outbound dict；不支持/畸形返回 None。"""
+    proto, uri = node["proto"], node["uri"]
+    base = {"type": "shadowsocks" if proto == "ss" else proto,
+            "tag": "out", "server": node["host"],
+            "server_port": node["port"]}
+    try:
+        if proto == "ss":
+            cred = ss_credentials(uri)
+            if not cred:
+                return None
+            base.update(method=cred[0], password=cred[1])
+            return base
+        if proto == "vmess":
+            cfg = vmess_cfg(uri)
+            if not cfg:
+                return None
+            base.update(uuid=str(cfg["id"]),
+                        security=str(cfg.get("scy", "auto")).lower(),
+                        alter_id=int(cfg.get("aid", 0) or 0))
+            net = str(cfg.get("net", "tcp")).lower()
+            host = str(cfg.get("host", "") or "")
+            # tcp+http 伪装头在 vmess 里 type=http、host 字段常是垃圾值
+            if net == "tcp" and str(cfg.get("type", "")).lower() == "http":
+                net = "http"
+                if "/" in host or len(host) > 253:
+                    host = ""
+            transport = transport_obj(net, str(cfg.get("path", "") or "/"),
+                                      host)
+            if transport:
+                base["transport"] = transport
+            if str(cfg.get("tls", "")).lower() == "tls":
+                base["tls"] = tls_obj(
+                    str(cfg.get("sni", "") or host or node["host"]),
+                    alpn=str(cfg.get("alpn", "") or ""),
+                    fp=str(cfg.get("fp", "") or ""))
+            return base
+        q = qparams(uri)
+        parsed = urllib.parse.urlparse(uri)
+        user = urllib.parse.unquote(parsed.username or "")
+        transport_kind = (q.get("type") or "tcp").lower()
+        security = (q.get("security") or "").lower()
+        insecure = _truthy(q.get("allowInsecure") or q.get("insecure")
+                           or q.get("skip-cert-verify") or "")
+        sni = q.get("sni") or q.get("peer") or q.get("host") or node["host"]
+        if proto == "vless":
+            base.update(uuid=user, packet_encoding="xudp")
+            if q.get("flow"):
+                base["flow"] = q["flow"]
+            if security in ("tls", "reality"):
+                base["tls"] = tls_obj(
+                    sni, insecure, q.get("alpn", ""), q.get("fp", ""),
+                    reality_pbk=q.get("pbk", "") if security == "reality" else "",
+                    reality_sid=q.get("sid", ""))
+        elif proto == "trojan":
+            base.update(password=user)
+            if security != "none":  # trojan 默认 TLS，ws 省略 security 也是 wss
+                base["tls"] = tls_obj(sni, insecure, q.get("alpn", ""),
+                                      q.get("fp", ""))
+        elif proto == "hysteria2":
+            base.update(password=user)
+            if q.get("obfs"):
+                base["obfs"] = {"type": "salamander",
+                                "password": q.get("obfs-password", "")}
+            for key, field in (("upmbps", "up_mbps"), ("downmbps", "down_mbps")):
+                if q.get(key):
+                    try:
+                        base[field] = int(float(q[key]))
+                    except ValueError:
+                        pass
+            base["tls"] = tls_obj(sni, insecure, q.get("alpn", "h3"))
+            return base
+        else:
+            return None
+        transport = transport_obj(transport_kind, q.get("path", "/"),
+                                  q.get("host", ""))
+        if transport:
+            base["transport"] = transport
+        return base
+    except Exception:
+        return None
+
+
+def _free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _http_via_proxy(port, url, timeout):
+    """经本地 mixed 入站发请求，返回 (status, elapsed_ms)。失败 (None, ms)。"""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler(
+        {"http": f"http://127.0.0.1:{port}", "https": f"http://127.0.0.1:{port}"}))
+    req = urllib.request.Request(url, headers={"User-Agent": "node-harvest/3"})
+    start = time.perf_counter()
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            resp.read(4096)
+            return resp.status, round((time.perf_counter() - start) * 1000)
+    except Exception:
+        return None, round((time.perf_counter() - start) * 1000)
+
+
+def real_test_one(node, singbox_bin, timeout):
+    """sing-box 真连通：generate_204 两次成功才算有效。写 node 字段。"""
+    node["real_ok"] = False
+    node["real_latency"] = None
+    outbound = to_singbox_outbound(node)
+    if not outbound:
+        node["real_err"] = "convert"
+        return
+    port = _free_port()
+    config = {
+        "log": {"disabled": True},
+        "inbounds": [{"type": "mixed", "tag": "in",
+                      "listen": "127.0.0.1", "listen_port": port}],
+        "outbounds": [outbound, {"type": "direct", "tag": "direct"}],
+        "route": {"final": "out"},
+    }
+    proc = None
+    cfg_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+                "w", suffix=".json", delete=False) as fh:
+            json.dump(config, fh)
+            cfg_path = fh.name
+        proc = subprocess.Popen(
+            [singbox_bin, "run", "-c", cfg_path],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # 等入站监听（配置错误时 sing-box 会直接退出）
+        deadline = time.time() + 3
+        while time.time() < deadline:
+            if proc.poll() is not None:
+                node["real_err"] = "singbox-exit"
+                return
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+                    break
+            except OSError:
+                time.sleep(0.05)
+        else:
+            node["real_err"] = "no-listen"
+            return
+        samples = []
+        # 三目标任二 204 即通过：单目标被节点地区拦截不误杀
+        for url in ("https://www.gstatic.com/generate_204",
+                    "https://cp.cloudflare.com/generate_204",
+                    "https://www.google.com/generate_204"):
+            if len(samples) >= 2:
+                break
+            status, ms = _http_via_proxy(port, url, timeout)
+            if status == 204:
+                samples.append(ms)
+        if len(samples) >= 2:
+            node["real_ok"] = True
+            node["real_latency"] = sorted(samples)[len(samples) // 2]
+            node["latency"] = node["real_latency"]
+        else:
+            node["real_err"] = f"204x{len(samples)}"
+    except Exception as exc:
+        node["real_err"] = type(exc).__name__
+    finally:
+        if proc is not None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=2)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+        if cfg_path:
+            try:
+                os.unlink(cfg_path)
+            except OSError:
+                pass
+
+
+def real_test(nodes, singbox_bin, workers, timeout, deadline_s):
+    """并发真测，守护线程 + 总时限（同 test_with_deadline 模式）。"""
+    q = queue.Queue()
+    for n in nodes:
+        q.put(n)
+    done = [0]
+    lock = threading.Lock()
+
+    def worker():
+        while True:
+            try:
+                node = q.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                real_test_one(node, singbox_bin, timeout)
+            except Exception:
+                node["real_ok"] = False
+            with lock:
+                done[0] += 1
+
+    threads = [threading.Thread(target=worker, daemon=True)
+               for _ in range(max(1, workers))]
+    for t in threads:
+        t.start()
+    end = time.time() + deadline_s
+    last_report = 0
+    while time.time() < end:
+        if done[0] >= len(nodes):
+            break
+        if time.time() - last_report >= 20:
+            passed = sum(1 for n in nodes if n.get("real_ok"))
+            log(f"  真测进度 {done[0]}/{len(nodes)}，已通过 {passed}")
+            last_report = time.time()
+        time.sleep(0.2)
+    if done[0] < len(nodes):
+        log(f"警告：真测超时，放弃 {len(nodes) - done[0]} 个未完成节点")
+    return done[0]
+
+
+def select_candidates(nodes, cap):
+    """真测候选优选：协议轮转保多样性 + 单主机/单 /24 限额，
+    防止 CF 边缘假节点（同 IP 段大量重复）挤占真测名额。"""
+    by_proto = defaultdict(list)
+    for n in sorted(nodes, key=score):
+        by_proto[n["proto"]].append(n)
+    order = ["ss", "vmess", "trojan", "vless", "hysteria2"]
+    selected, host_count, net_count = [], Counter(), Counter()
+    cf_like = [0]
+
+    def try_add(n):
+        if host_count[n["host"]] >= 2:
+            return False
+        try:
+            ip = ipaddress.ip_address(n["host"])
+            net = str(ipaddress.ip_network(f"{ip}/24", strict=False)) \
+                if ip.version == 4 else str(ip)
+        except ValueError:
+            net = n["host"]
+        if net_count[net] >= 4:
+            return False
+        if n["host"].endswith((".workers.dev", ".pages.dev")):
+            if cf_like[0] >= 40:
+                return False
+            cf_like[0] += 1
+        host_count[n["host"]] += 1
+        net_count[net] += 1
+        selected.append(n)
+        return True
+
+    idx = {p: 0 for p in order}
+    while len(selected) < cap:
+        progressed = False
+        for proto in order:
+            lst = by_proto.get(proto, [])
+            while idx[proto] < len(lst):
+                n = lst[idx[proto]]
+                idx[proto] += 1
+                if try_add(n):
+                    progressed = True
+                    break
+            if len(selected) >= cap:
+                break
+        if not progressed:
+            break
+    return selected
+
+
 def main():
     ap = argparse.ArgumentParser(description="免费节点收割：多源抓取+测速+优选")
     ap.add_argument("--out", default="subscription.txt", help="输出 base64 订阅文件")
     ap.add_argument("--plain-out", default="", help="可选：同时输出明文节点列表")
     ap.add_argument("--report", default="harvest-report.md", help="报告文件")
-    ap.add_argument("--limit", type=int, default=100, help="保留节点数")
+    ap.add_argument("--limit", type=int, default=80, help="保留节点数")
     ap.add_argument("--timeout", type=float, default=3.0, help="TCP 测速超时秒")
     ap.add_argument("--workers", type=int, default=100, help="测速并发")
     ap.add_argument("--max-per-source", type=int, default=400,
@@ -489,8 +922,16 @@ def main():
                     help="测速阶段总时限秒，超时用已完成结果优选")
     ap.add_argument("--max-pool", type=int, default=2500, help="测速池上限")
     ap.add_argument("--state", default="harvest-state.json")
-    ap.add_argument("--min-alive", type=int, default=30,
-                    help="存活节点少于此数则不覆盖输出（防把好订阅冲掉）")
+    ap.add_argument("--min-alive", type=int, default=20,
+                    help="真测通过少于此数则不覆盖输出（防把好订阅冲掉）")
+    ap.add_argument("--sing-box", default="sing-box",
+                    help="sing-box 二进制路径（真连通测试必需）")
+    ap.add_argument("--real-candidates", type=int, default=600,
+                    help="进入 sing-box 真测的候选数")
+    ap.add_argument("--real-workers", type=int, default=32,
+                    help="真测并发（每节点一个 sing-box 进程）")
+    ap.add_argument("--real-timeout", type=float, default=7.0,
+                    help="真测单请求超时秒")
     args = ap.parse_args()
 
     started = datetime.now(timezone.utc)
@@ -526,6 +967,10 @@ def main():
         source_stats.append((name, len(uris), kept, ""))
         log(f"  源 {name}: 抓到 {len(uris)}，解析 {parsed}，去重后新增 {kept}")
 
+    before = len(pool)
+    pool = [n for n in pool if validate_qx(n)]
+    log(f"QX 合法性过滤：{before} -> {len(pool)}"
+          f"（丢畸形 ss/vmess、grpc/xhttp 等 QX 不支持传输）")
     log(f"测速池共 {len(pool)} 个节点（协议分布 "
           f"{dict(Counter(n['proto'] for n in pool))}）")
     if len(pool) > args.max_pool:
@@ -567,26 +1012,31 @@ def main():
         log(f"测速完成 {time.time() - t0:.1f}s：TCP/TLS 存活 "
               f"{len(alive)}/{len(testable)}，hy2 未测 {len(hy2)}")
 
-    if not fake_net and alive:
-        # 第二阶段：前300名复测2次，取中位+抖动，失败多者淘汰
-        alive.sort(key=lambda n:n["latency"])
-        cand=alive[:300]
-        for n in cand: n["samples"]=[n["latency"]]
-        for _ in range(2):
-            for n in cand: n["latency"]=None
-            test_with_deadline(cand,2.0,min(args.workers,100),180)
-            for n in cand:
-                if n["latency"] is not None: n["samples"].append(n["latency"])
-        for n in cand:
-            sm=sorted(n["samples"])
-            n["latency"]=sm[len(sm)//2] if len(sm)>=2 else None
-            n["jitter"]=(sm[-1]-sm[0]) if len(sm)>=2 else 999
-        alive=[n for n in pool if n["latency"] is not None]
-        log(f"复测后存活 {len(alive)}（候选{len(cand)}，需3测中至少2通）")
-    if not fake_net and len(alive) < args.min_alive:
-        log(f"错误：存活 {len(alive)} < {args.min_alive}，疑似网络异常，"
+    # 2b) sing-box 真连通测试（v3 核心）：TCP 存活只是预筛，
+    # 候选逐个真发 generate_204，两次成功才算有效。
+    import shutil
+    singbox_bin = shutil.which(args.sing_box) or (
+        args.sing_box if os.path.isfile(args.sing_box) else None)
+    if not singbox_bin:
+        log(f"错误：找不到 sing-box（{args.sing_box}），真测无法进行，"
+              f"保留旧订阅不覆盖。", file=sys.stderr)
+        return 3
+    candidates = select_candidates(alive + hy2, args.real_candidates)
+    log(f"真测候选 {len(candidates)} 个"
+          f"（协议 {dict(Counter(n['proto'] for n in candidates))}），"
+          f"sing-box 并发 {args.real_workers}")
+    t0 = time.time()
+    real_test(candidates, singbox_bin, args.real_workers,
+              args.real_timeout, deadline_s=720)
+    passed = [n for n in candidates if n.get("real_ok")]
+    log(f"真测完成 {time.time() - t0:.0f}s：通过 {len(passed)}/"
+        f"{len(candidates)}（协议 {dict(Counter(n['proto'] for n in passed))}）")
+    if len(passed) < args.min_alive:
+        log(f"错误：真测通过 {len(passed)} < {args.min_alive}，"
               f"保留旧订阅不覆盖。", file=sys.stderr)
         return 2
+    alive = passed
+    pool = passed
 
     # 3) 优选
     selected = select_top(pool, args.limit)
@@ -617,10 +1067,9 @@ def main():
         "",
         f"- 时间：{started:%Y-%m-%d %H:%M} UTC",
         f"- 测速池：{len(pool)} 个（去重后）",
-        (f"- 测速：当前网络假连通（透明代理），未测速，按源质量权重优选"
-         if fake_net else
-         f"- TCP/TLS 存活：{len(alive)}/{len(testable)}")
-        + f"；hysteria2 未测（UDP）{len(hy2)} 个",
+        f"- TCP 预筛存活：{len(testable)} 个进池；"
+        f"sing-box 真测通过：{len(passed)}/{len(candidates)}"
+        f"（generate_204 两次成功，协议鉴权+转发全链路）",
         f"- 选出：{len(selected)} 个",
         f"- 协议：{dict(Counter(n['proto'] for n in selected))}",
         f"- 地区：{dict(Counter(n['region'] for n in selected))}",
@@ -638,10 +1087,9 @@ def main():
         "",
         "## 说明",
         "",
-        "- TCP 连通只过滤死节点，不保证协议握手成功、不保证国内可用；",
-        "  GitHub Actions 在海外测速，延迟排序与国内体感会有偏差，",
-        "  最终靠手机 QX url-test 自动选最快。",
-        "- hysteria2 为 UDP，TCP 测不了，最多保留 10 个未测节点。",
+        "- 入选节点全部经 sing-box 真连通测试（两次 generate_204 成功），",
+        "  不是 TCP/TLS 假存活；但 Actions 在海外测，不保证国内不被墙，",
+        "  延迟为海外真测延迟，最终靠手机 QX url-test 自动选最快。",
         "- 免费节点不可信，勿走银行/重要账号流量。",
         "",
         "## 入选节点（延迟/协议/地区/来源）",
