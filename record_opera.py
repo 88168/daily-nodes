@@ -8,6 +8,9 @@ from datetime import datetime, timezone, timedelta
 BJ = timezone(timedelta(hours=8))
 API = "https://mapi.ptbtv.com/api/v1/channel.php"
 UA = "node"
+# record.750319.xyz 在 Cloudflare 后，默认 Python-urllib UA 被 1010 拦 403，
+# 所有请求 Worker 必须带正常 UA（2026-12-16 实测：urllib UA 403 / 浏览器 UA 200）
+WORKER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 putian-record"
 CHANNELS = [
     {"id": 5, "stream": "pttv2", "name": "莆田二套"},
     {"id": 6, "stream": "xytv", "name": "仙游电视台"},
@@ -79,14 +82,14 @@ class Aliyun:
         self.lock = threading.Lock()
     def _token_from_worker(self):
         req = urllib.request.Request(WORKER_URL + "/token",
-            headers={"Authorization": "Bearer " + RECORD_TOKEN})
+            headers={"Authorization": "Bearer " + RECORD_TOKEN, "User-Agent": WORKER_UA})
         with urllib.request.urlopen(req, timeout=20) as r:
             j = json.loads(r.read().decode())
         return j.get("refresh_token")
     def _token_to_worker(self, rt):
         req = urllib.request.Request(WORKER_URL + "/token",
             data=json.dumps({"refresh_token": rt}).encode(),
-            headers={"Authorization": "Bearer " + RECORD_TOKEN, "Content-Type": "application/json"},
+            headers={"Authorization": "Bearer " + RECORD_TOKEN, "Content-Type": "application/json", "User-Agent": WORKER_UA},
             method="PUT")
         with urllib.request.urlopen(req, timeout=20) as r:
             r.read()
@@ -196,7 +199,7 @@ def _manifest_sync(assets, display):
     """把暂存清单写进 Worker KV，/list 不用调 GitHub API(未认证限流)。"""
     try:
         req = urllib.request.Request(WORKER_URL + "/manifest",
-            headers={"Authorization": "Bearer " + RECORD_TOKEN})
+            headers={"Authorization": "Bearer " + RECORD_TOKEN, "User-Agent": WORKER_UA})
         with urllib.request.urlopen(req, timeout=30) as r:
             old = {it.get("asset"): it.get("name") for it in json.loads(r.read().decode()).get("items", [])}
     except Exception:
@@ -206,7 +209,7 @@ def _manifest_sync(assets, display):
               "size": a["size"], "uploaded": a.get("created_at", "")} for a in assets]
     req = urllib.request.Request(WORKER_URL + "/manifest",
         data=json.dumps({"items": items}).encode(), method="PUT",
-        headers={"Authorization": "Bearer " + RECORD_TOKEN, "Content-Type": "application/json"})
+        headers={"Authorization": "Bearer " + RECORD_TOKEN, "Content-Type": "application/json", "User-Agent": WORKER_UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         r.read()
     log("[暂存] 清单已同步 Worker", len(items), "段")
