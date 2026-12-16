@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-harvest_nodes.py v4 — 免费节点收割（真测 + 国内可达性优先筛选）
+harvest_nodes.py v5 — 免费节点收割（真测 + JP/HK Reality 优先筛选）
 
 从多个维护中的公开聚合源抓取 ss/vmess/vless/trojan/hysteria2 节点，
 去重 -> TCP 并发测速（过滤死节点）-> 按延迟排序并做地区/协议多样性限额
@@ -23,6 +23,19 @@ harvest_nodes.py v4 — 免费节点收割（真测 + 国内可达性优先筛�
   trojan/vless+TLS 优先；明文 ss/vmess、hy2 UDP 大幅降权并限额）
   权重压过海外延迟（延迟贡献封顶）；扩亚洲/Reality 占比高的源；
   单源截断改为按预评分取优，不再按文件顺序取前 N。
+- v4 实测教训（2026-12-16）：真测 800 通过 354，选 80，国内 QX
+  8 有效（v3 为 2）。活的全是 VLESS Reality、JP 为主 + HK，国内
+  延迟 131-416ms，而它们名字里的海外真测延迟前缀是 622-1575ms——
+  海外延迟与国内可用性无关甚至反相关（离 Actions 越远、离大陆
+  越近）。ss/hy2/明文/非 Reality TLS 在国内基本全灭。
+- v5 按实测收敛：最终订阅只选 Reality，分层填充
+  JP/HK Reality -> SG/KR/TW Reality -> 其它地区 Reality；
+  Reality 通过数 >= min-alive（默认 20）时哪怕不足 80 也不拿
+  ss/hy2/明文/TLS 凑数（宁缺毋滥，少而活 > 多而死）；只有
+  Reality 不足 min-alive、订阅会近乎为空时，才用 ws-tls/tls
+  （其次明文/ss/hy2）补到 min-alive。真测候选同样分层，
+  JP/HK Reality 先占名额，不再被协议保底/单协议上限挤掉；
+  海外延迟权重进一步压低，只作同层内弱排序。
 - sing-box 不可用或真测通过太少时不覆盖旧订阅（fail closed）。
 - 免费节点不可信，不要走银行/重要账号流量。
 
@@ -407,22 +420,24 @@ def rename_with_latency(node):
 
 
 # ---------------------------------------------------------------------------
-# v4 国内可达性评分：地域与协议/传输权重压过海外延迟。
-# 理由：海外真测通过只证明协议通；国内被拦主要看 IP 地域与流量特征——
-# 明文 ss/vmess 无 TLS 伪装、特征易识别，hy2 走 UDP 易被限速/拦截，
-# Reality/ws+TLS/trojan/vless+TLS 外观接近正常 HTTPS，存活率更高；
-# 近大陆（HK/TW/JP/SG/KR）IP 段被墙概率与延迟都低于远地区。
-# 海外延迟只作同档内排序，贡献封顶，避免 Actions 附近的欧美节点
-# 靠低延迟挤掉近大陆节点（v3 的主要问题）。
+# v5 国内可达性评分：地域与协议/传输权重压过海外延迟。
+# v4 国内实测（8/80 有效）活的全是 JP/HK 的 VLESS Reality，
+# ss/hy2/明文/非 Reality TLS 基本全灭；活节点的海外真测延迟
+# 622-1575ms、国内只有 131-416ms，海外延迟与国内可用性反相关。
+# 因此 Reality 与 JP/HK 的权重再拉开，海外延迟只作同层内弱排序；
+# 最终选择与真测候选另有显式分层（selection_tier），不只靠评分。
 # ---------------------------------------------------------------------------
 NEAR_CN = {"HK", "TW", "JP", "SG", "KR", "MO"}
+# v5 分层：第一层 JP/HK（实测活的都在这），第二层 SG/KR/TW
+JP_HK = {"JP", "HK"}
+NEAR_ASIA2 = {"SG", "KR", "TW"}
 ASIA_OTHER = {"VN", "TH", "MY", "ID", "PH", "IN", "KH", "LA", "MM", "BN"}
-# 已知远地区（名字或 IP 地理判定）：降权但不误杀，留多样性
+# 已知远地区（名字或 IP 地理判定）：Reality 仍可作第三层填充
 FAR_REGIONS = {"US", "CA", "GB", "DE", "FR", "NL", "CH", "SE", "FI",
                "PL", "ES", "IT", "AU", "BR", "AE", "TR", "RU", "IR"}
 
 TRANSPORT_SCORE = {
-    "reality": -600,   # Reality：借真站 TLS 指纹，国内存活率最高档
+    "reality": -1200,  # Reality：v4 国内实测唯一活的类型，权重拉满
     "ws-tls": -500,    # ws+TLS：可走 CDN，IP 被墙时靠域名/CDN 续命
     "tls": -450,       # trojan / vless+TLS / vmess+TLS
     "plain": 250,      # vmess 无 TLS / vless 无加密
@@ -487,7 +502,9 @@ def effective_region(node):
 
 
 def region_score(region):
-    if region in NEAR_CN:
+    if region in JP_HK:
+        return -700   # v5：实测活的 JP/HK 单独一档
+    if region in NEAR_ASIA2 or region == "MO":
         return -500
     if region in ASIA_OTHER:
         return -250
@@ -496,15 +513,32 @@ def region_score(region):
     return 0  # OTHER/未知：不奖励也不重罚，靠传输档位决定
 
 
+def selection_tier(n):
+    """v5 分层（越小越优先），最终选择与真测候选共用：
+    0=JP/HK Reality，1=SG/KR/TW Reality，2=其它地区 Reality，
+    3=非 Reality（只在 Reality 不足 min-alive 近乎为空时补位）。"""
+    tclass = n.get("tclass") or transport_class(n)
+    if tclass != "reality":
+        return 3
+    region = effective_region(n)
+    if region in JP_HK:
+        return 0
+    if region in NEAR_ASIA2:
+        return 1
+    return 2
+
+
 def score(n):
-    """国内可达性评分，越小越优先。海外延迟贡献封顶 300 分。"""
+    """国内可达性评分，越小越优先。海外延迟只作同层内弱排序：
+    v4 活的 JP/HK Reality 海外延迟 622-1575ms、国内 131-416ms，
+    海外延迟高恰恰常意味着离大陆近，权重压到封顶 100 分。"""
     tclass = n.get("tclass") or transport_class(n)
     region = effective_region(n)
     sc = TRANSPORT_SCORE.get(tclass, 250) + region_score(region)
     if n.get("latency") is not None:
-        sc += min(n["latency"], 600) * 0.5
+        sc += min(n["latency"], 1000) * 0.1
     else:
-        sc += 150  # 未测（预筛阶段）中性值
+        sc += 50  # 未测（预筛阶段）中性值
     sc += SOURCE_RANK.get(n["source"], 9) * 6
     sc -= min(n.get("seen", 1) - 1, 4) * 20   # 多源同时出现=更稳
     sc -= min(n.get("history", 0), 5) * 15    # 上轮存活加分
@@ -519,13 +553,23 @@ def score(n):
     return sc
 
 
+def sorted_for_geo(nodes):
+    """geo 查询优先级：Reality 节点先查。v5 最终只选 Reality，
+    名字没写地区的 Reality 节点靠 geo 才能进 JP/HK 第一层；
+    v4 按评分排，geo 名额（1200 主机）可能被 ws-tls/tls 节点占掉，
+    JP/HK Reality 因地区未知被压到第三层。"""
+    for n in nodes:
+        n.setdefault("tclass", transport_class(n))
+    return sorted(nodes, key=lambda n: (n["tclass"] != "reality", score(n)))
+
+
 def enrich_geo(nodes, max_hosts=1200, deadline_s=75):
     """IP 字面量主机批量查地理（ip-api.com 免费批量接口，HTTP、每批<=100、
     15 次/分钟、无需 key）。域名不查：CDN anycast 地理误导。
     任何失败（接口挂/限流/超时）直接放弃剩余批次，保留名字判定，
     绝不拖垮主流程。返回成功判定数。"""
     ip_nodes = {}
-    for n in sorted(nodes, key=score):
+    for n in sorted_for_geo(nodes):
         try:
             ipaddress.ip_address(n["host"])
         except ValueError:
@@ -549,7 +593,7 @@ def enrich_geo(nodes, max_hosts=1200, deadline_s=75):
         req = urllib.request.Request(
             "http://ip-api.com/batch", data=body,
             headers={"Content-Type": "application/json",
-                     "User-Agent": "node-harvest/4"})
+                     "User-Agent": "node-harvest/5"})
         try:
             with urllib.request.urlopen(req, timeout=8) as resp:
                 results = json.loads(resp.read().decode("utf-8", "ignore"))
@@ -568,78 +612,78 @@ def enrich_geo(nodes, max_hosts=1200, deadline_s=75):
     return done
 
 
-def select_top(nodes, limit):
+# 非 Reality 补位顺序（仅 Reality 不足 min-alive 时用）：
+# ws-tls/tls 最接近正常 HTTPS，其次明文/ss，hy2(UDP) 最后。
+BACKFILL_ORDER = {"ws-tls": 0, "tls": 1, "plain": 2, "ss": 3, "hy2": 4}
+
+
+def should_fail_closed(passed_count, selected_count, limit, min_alive):
+    """fail-closed 判定（v3/v4 保留）：真测通过太少、或最终选出
+    太少时不覆盖旧订阅。limit 本身小于 min-alive 时以 limit 为准。"""
+    floor = min(limit, min_alive)
+    return passed_count < min_alive or selected_count < floor
+
+
+def select_top(nodes, limit, min_alive=20):
     """
-    v4 优选：按国内可达性评分贪心选取，带构成限额（选满 80 时）：
-    - ss <= 12、hy2 <= 6、明文类（ss+plain）<= 16：国内最易被拦的限额
-    - 已知远地区 <= 24、未知地区 OTHER <= 32：给近大陆/亚洲留位置
-    - 单协议 <= 55%、单地区 <= 30%（近大陆单地区可到 30%）、单主机 <= 2
-    - 每类保留少量保底（ss/hy2/vmess/trojan 各最多 4），
-      方便 QX 实测对照哪类活；保底也受限额约束。
-    好节点不够时逐级放宽限额补齐，绝不选不满。
+    v5 优选：只选 Reality，分层填充（见 selection_tier）：
+    JP/HK Reality -> SG/KR/TW Reality -> 其它地区 Reality。
+    - Reality 通过数 >= min-alive 时，哪怕不足 limit 也不拿
+      ss/hy2/明文/非 Reality TLS 凑数——v4 国内实测这些基本全灭，
+      凑满 80 只增加 QX 测速负担，不增加有效数。
+    - 只有 Reality < min-alive、订阅会近乎为空时，才按
+      ws-tls -> tls -> plain -> ss -> hy2 补到 min-alive 为止
+      （不补到 limit）；补完仍 < min-alive 由 main fail-closed。
+    - 单主机 <=2 保 IP 多样性（一个 IP/供应商被墙不全灭）；
+      v4 的单地区 30%、单协议 55% 上限取消——那会把 JP/HK
+      Reality 压到每地区 24 个，与"全选 JP/HK Reality"相悖。
+      层内先按主机限额选，整层选完仍不足才放宽主机限额回填
+      同层 Reality，仍排在非 Reality 补位之前。
+    输出顺序按 (层, 评分)，QX 里靠前的更可能活。
     """
     for n in nodes:
         n.setdefault("tclass", transport_class(n))
         n["region_eff"] = effective_region(n)
-    ranked = sorted(nodes, key=score)
-    caps = {
-        "proto": max(10, int(limit * 0.55)),
-        "ss": max(4, int(limit * 0.15)),
-        "hy2": max(3, int(limit * 0.08)),
-        "plain_all": max(6, int(limit * 0.20)),
-        "far": max(8, int(limit * 0.30)),
-        "other": max(10, int(limit * 0.40)),
-        "region": max(8, int(limit * 0.30)),
-        "host": 2,
-    }
+        n["tier"] = selection_tier(n)
+    ranked = sorted(nodes, key=lambda n: (n["tier"], score(n)))
     selected, chosen = [], set()
-    cnt = Counter()
+    host_count = Counter()
 
-    def buckets(n):
-        b = [("proto", n["proto"]), ("region", n["region_eff"]),
-             ("host", n["host"])]
-        if n["proto"] == "ss":
-            b.append(("ss", "ss"))
-        if n["proto"] == "hysteria2":
-            b.append(("hy2", "hy2"))
-        if n["tclass"] in ("ss", "plain", "hy2"):
-            b.append(("plain_all", "plain_all"))
-        if n["region_eff"] in FAR_REGIONS:
-            b.append(("far", "far"))
-        if n["region_eff"] == "OTHER":
-            b.append(("other", "other"))
-        return b
-
-    def try_add(n, cap_scale=1.0):
+    def try_add(n, host_cap=2):
         key = dedupe_key(n)
         if key in chosen:
             return False
-        if cap_scale > 0:
-            for kind, val in buckets(n):
-                if cnt[(kind, val)] >= caps[kind] * cap_scale:
-                    return False
+        if host_cap and host_count[n["host"]] >= host_cap:
+            return False
         chosen.add(key)
         selected.append(n)
-        for kind, val in buckets(n):
-            cnt[(kind, val)] += 1
+        host_count[n["host"]] += 1
         return True
 
-    # 多样性保底：每种协议最优的几个先入选（受限额约束）
-    for proto in ("trojan", "vmess", "ss", "hysteria2"):
-        floor = [n for n in ranked if n["proto"] == proto][:4]
-        for n in floor:
-            if len(selected) < limit:
-                try_add(n, cap_scale=1.0)
-    for cap_scale in (1.0, 1.6, 0):
+    # Reality 三层填充：先主机限额，再放宽主机限额（仍只 Reality）
+    for host_cap in (2, 0):
         for n in ranked:
             if len(selected) >= limit:
                 break
-            try_add(n, cap_scale=cap_scale)
+            if n["tier"] < 3:
+                try_add(n, host_cap=host_cap)
         if len(selected) >= limit:
             break
-    # 输出顺序按评分（QX 里靠前的更可能活）
-    selected.sort(key=score)
-    return selected
+    # 近乎为空才补位：只补到 min-alive，不补满 limit
+    floor = min(limit, min_alive)
+    if len(selected) < floor:
+        backfill = sorted(
+            (n for n in ranked if n["tier"] == 3),
+            key=lambda n: (BACKFILL_ORDER.get(n["tclass"], 9), score(n)))
+        for host_cap in (2, 0):
+            for n in backfill:
+                if len(selected) >= floor:
+                    break
+                try_add(n, host_cap=host_cap)
+            if len(selected) >= floor:
+                break
+    selected.sort(key=lambda n: (n["tier"], score(n)))
+    return selected[:limit]
 
 
 def test_with_deadline(nodes, timeout, workers, deadline_s):
@@ -1063,24 +1107,24 @@ def real_test(nodes, singbox_bin, workers, timeout, deadline_s):
 
 
 def select_candidates(nodes, cap):
-    """真测候选优选（v4）：按国内可达性评分贪心 + 构成限额，
-    真测名额优先给近大陆/Reality/TLS 节点，不再五协议平均轮转
-    （v3 轮转让 ss/hy2 占了大量真测名额）。限额：ss<=15%、
-    hy2<=8%、明文类<=20%、远地区<=35%、OTHER<=45%、CF 免费域名<=25、
-    单主机<=2、单 /24<=4。好候选不够时逐级放宽。"""
+    """真测候选优选（v5）：与最终选择同分层，JP/HK Reality 先占
+    真测名额。v4 的问题：ss/hy2/vmess/trojan 保底先占约 22% 名额、
+    单协议上限 60% 把 vless 压到 480/800、OTHER/远地区限额再切一刀，
+    JP/HK Reality 候选被挤出真测池，最终通过池里 JP/HK Reality
+    不够选满 80。v5 顺序：
+    1) JP/HK Reality 全部优先（单主机<=2、单/24<=4 保多样性）；
+    2) 少量 ws-tls/tls 保险名额（约 5%）：Reality 通过数万一
+       跌破 min-alive 时有补位候选可测，ss/hy2/明文不再保底；
+    3) SG/KR/TW Reality；4) 其它地区 Reality；
+    5) 仍有空位才填其余 ws-tls/tls，最后 plain/ss/hy2。
+    Reality 候选充足时真测池近乎全 Reality，通过池才够最终分层选。"""
     for n in nodes:
         n.setdefault("tclass", transport_class(n))
         n["region_eff"] = effective_region(n)
-    ranked = sorted(nodes, key=score)
-    caps = {"proto": max(30, int(cap * 0.60)),
-            "ss": max(20, int(cap * 0.15)),
-            "hy2": max(10, int(cap * 0.08)),
-            "plain_all": max(30, int(cap * 0.20)),
-            "far": max(40, int(cap * 0.35)),
-            "other": max(60, int(cap * 0.45)),
-            "cf": 25}
+        n["tier"] = selection_tier(n)
+    ranked = sorted(nodes, key=lambda n: (n["tier"], score(n)))
     selected, chosen = [], set()
-    cnt, host_count, net_count = Counter(), Counter(), Counter()
+    host_count, net_count = Counter(), Counter()
 
     def net_of(n):
         try:
@@ -1090,56 +1134,34 @@ def select_candidates(nodes, cap):
         except ValueError:
             return n["host"]
 
-    def try_add(n, cap_scale=1.0):
+    def try_add(n):
         key = dedupe_key(n)
         if key in chosen or host_count[n["host"]] >= 2:
             return False
         if net_count[net_of(n)] >= 4:
             return False
-        if cap_scale > 0:
-            checks = [("proto", n["proto"])]
-            if n["proto"] == "ss":
-                checks.append("ss")
-            if n["proto"] == "hysteria2":
-                checks.append("hy2")
-            if n["tclass"] in ("ss", "plain", "hy2"):
-                checks.append("plain_all")
-            if n["region_eff"] in FAR_REGIONS:
-                checks.append("far")
-            if n["region_eff"] == "OTHER":
-                checks.append("other")
-            if n["host"].endswith((".workers.dev", ".pages.dev")):
-                checks.append("cf")
-            for kind in checks:
-                cap_key = kind[0] if isinstance(kind, tuple) else kind
-                if cnt[kind] >= caps[cap_key] * cap_scale:
-                    return False
-            for kind in checks:
-                cnt[kind] += 1
         chosen.add(key)
         selected.append(n)
         host_count[n["host"]] += 1
         net_count[net_of(n)] += 1
         return True
 
-    # 多样性保底：ss/hy2/vmess/trojan 各留少量真测名额，
-    # 避免全押 vless/Reality（IP 被墙时无其它类可对照/兜底）
-    floors = {"ss": 0.05, "hysteria2": 0.04, "vmess": 0.05, "trojan": 0.08}
-    for proto, frac in floors.items():
-        want = max(2, int(cap * frac))
+    def fill(pred, quota=None):
         got = 0
         for n in ranked:
-            if got >= want or len(selected) >= cap:
+            if len(selected) >= cap or (quota is not None and got >= quota):
                 break
-            if n["proto"] == proto and try_add(n, cap_scale=1.0):
+            if pred(n) and try_add(n):
                 got += 1
-    for cap_scale in (1.0, 1.6, 0):
-        for n in ranked:
-            if len(selected) >= cap:
-                break
-            try_add(n, cap_scale=cap_scale)
-        if len(selected) >= cap:
-            break
+        return got
+
+    fill(lambda n: n["tier"] == 0)                       # JP/HK Reality
+    fill(lambda n: n["tclass"] in ("ws-tls", "tls"),     # 保险补位候选
+         quota=max(10, int(cap * 0.05)))
+    fill(lambda n: n["tier"] == 1)                       # SG/KR/TW Reality
+    fill(lambda n: n["tier"] == 2)                       # 其它 Reality
+    fill(lambda n: n["tclass"] in ("ws-tls", "tls"))     # 空位填 TLS 类
+    fill(lambda n: True)                                 # 最后 plain/ss/hy2
     return selected
 
 
@@ -1279,30 +1301,37 @@ def main():
               f"保留旧订阅不覆盖。", file=sys.stderr)
         return 3
     candidates = select_candidates(alive + hy2, args.real_candidates)
+    # v5 分层构成：0=JP/HK Reality 1=SG/KR/TW Reality
+    # 2=其它 Reality 3=非 Reality
+    tier_of = lambda ns: dict(sorted(Counter(n["tier"] for n in ns).items()))
     log(f"真测候选 {len(candidates)} 个"
           f"（协议 {dict(Counter(n['proto'] for n in candidates))}，"
           f"传输 {dict(Counter(n['tclass'] for n in candidates))}，"
-          f"近大陆 {sum(1 for n in candidates if n['region_eff'] in NEAR_CN)}），"
+          f"分层 {tier_of(candidates)}），"
           f"sing-box 并发 {args.real_workers}")
     t0 = time.time()
     real_test(candidates, singbox_bin, args.real_workers,
               args.real_timeout, deadline_s=720)
     passed = [n for n in candidates if n.get("real_ok")]
     log(f"真测完成 {time.time() - t0:.0f}s：通过 {len(passed)}/"
-        f"{len(candidates)}（协议 {dict(Counter(n['proto'] for n in passed))}）")
-    if len(passed) < args.min_alive:
-        log(f"错误：真测通过 {len(passed)} < {args.min_alive}，"
-              f"保留旧订阅不覆盖。", file=sys.stderr)
+        f"{len(candidates)}（协议 {dict(Counter(n['proto'] for n in passed))}，"
+        f"分层 {tier_of(passed)}）")
+
+    # 3) 优选（v5 分层；Reality 不足 min-alive 才补位到 min-alive）
+    selected = select_top(passed, args.limit, min_alive=args.min_alive)
+    if should_fail_closed(len(passed), len(selected),
+                          args.limit, args.min_alive):
+        log(f"错误：真测通过 {len(passed)} / 选出 {len(selected)}，"
+              f"低于 min-alive {args.min_alive}，保留旧订阅不覆盖。",
+            file=sys.stderr)
         return 2
     alive = passed
     pool = passed
-
-    # 3) 优选
-    selected = select_top(pool, args.limit)
     latencies = sorted(n["latency"] for n in selected if n["latency"] is not None)
     median = latencies[len(latencies) // 2] if latencies else None
     log(f"选出 {len(selected)} 个：协议 {dict(Counter(n['proto'] for n in selected))}，"
           f"传输 {dict(Counter(n['tclass'] for n in selected))}，"
+          f"分层 {tier_of(selected)}，"
           f"地区 {dict(Counter(n['region_eff'] for n in selected))}，"
           f"延迟 min/median/max = {latencies[0] if latencies else '-'}/"
           f"{median}/{latencies[-1] if latencies else '-'} ms")
@@ -1326,14 +1355,17 @@ def main():
         "# 节点收割报告",
         "",
         f"- 时间：{started:%Y-%m-%d %H:%M} UTC",
-        f"- 测速池：{len(pool)} 个（去重后）",
         f"- TCP 预筛存活：{len(testable)} 个进池；"
         f"sing-box 真测通过：{len(passed)}/{len(candidates)}"
-        f"（generate_204 两次成功，协议鉴权+转发全链路）",
-        f"- 选出：{len(selected)} 个",
+        f"（generate_204 三目标任二 204，协议鉴权+转发全链路）",
+        f"- 真测候选分层：{tier_of(candidates)}；通过分层：{tier_of(passed)}"
+        f"（0=JP/HK Reality，1=SG/KR/TW Reality，2=其它 Reality，"
+        f"3=非 Reality）",
+        f"- 选出：{len(selected)} 个，分层 {tier_of(selected)}",
         f"- 协议：{dict(Counter(n['proto'] for n in selected))}",
         f"- 传输：{dict(Counter(n['tclass'] for n in selected))}"
-        f"（reality/ws-tls/tls 为优先档，ss/plain/hy2 为限额档）",
+        f"（v5 只选 reality；出现其它传输说明 Reality 通过数"
+        f"低于 min-alive、触发了补位）",
         f"- 地区：{dict(Counter(n['region_eff'] for n in selected))}"
         f"（近大陆 HK/TW/JP/SG/KR/MO="
         f"{sum(1 for n in selected if n['region_eff'] in NEAR_CN)}，"
@@ -1355,12 +1387,15 @@ def main():
         "",
         "## 说明",
         "",
-        "- 入选节点全部经 sing-box 真连通测试（两次 generate_204 成功），",
+        "- 入选节点全部经 sing-box 真连通测试（三目标任二 204），",
         "  不是 TCP/TLS 假存活；但 Actions 在海外测，不保证国内不被墙，",
-        "  延迟为海外真测延迟，最终靠手机 QX url-test 自动选最快。",
-        "- v4 按国内可达性筛选：近大陆 + Reality/ws+TLS/TLS 优先，",
-        "  明文 ss/vmess 与 hy2(UDP) 限额。QX 实测后请对照上面构成，",
-        "  记下活的节点名（带 [延迟 地区 传输] 前缀），下一轮按实测收敛。",
+        "  名字里的延迟是海外真测延迟（JP/HK 节点海外延迟高、国内反而低），",
+        "  最终靠手机 QX url-test 自动选最快。",
+        "- v5 按 v4 国内实测收敛：活的全是 JP/HK VLESS Reality，",
+        "  故只选 Reality 并分层 JP/HK -> SG/KR/TW -> 其它地区；",
+        "  Reality 不足 80 也不拿 ss/hy2/明文/TLS 凑数。",
+        "  QX 实测后请对照上面分层构成，记下活的节点名",
+        "  （带 [延迟 地区 传输] 前缀），下一轮按实测收敛。",
         "- 免费节点不可信，勿走银行/重要账号流量。",
         "",
         "## 入选节点（延迟/协议/地区/来源）",
