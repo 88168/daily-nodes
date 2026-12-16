@@ -6,6 +6,8 @@ on:
         description: '录制窗口分钟数'
         required: true
         default: '240'
+permissions:
+  contents: write
 jobs:
   record:
     runs-on: ubuntu-latest
@@ -14,11 +16,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: 安装 aligo
         run: pip install -q aligo
-      - name: 录制莆仙戏并上传阿里云盘
+      - name: 录制莆仙戏并双存(GitHub暂存+阿里云盘备份)
         env:
           RECORD_TOKEN: ${{ secrets.RECORD_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 record_opera.py --minutes ${{ inputs.minutes }}
-      # 兜底：阿里云上传失败时段文件还留在 /tmp/rec，存成 artifact 保住录像(保留2天)，
+      # 兜底：双存都失败时段文件还留在 /tmp/rec，存成 artifact 保住录像(保留2天)，
       # 不然 runner 一销毁就全丢。全部上传成功时 /tmp/rec 为空，这步自动跳过。
       - name: 保存未上传成功的录像段
         if: always()
