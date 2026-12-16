@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-harvest_nodes.py — 免费节点收割流水线
+harvest_nodes.py v2 — 免费节点收割（复测+稳定评分）
 
 从多个维护中的公开聚合源抓取 ss/vmess/vless/trojan/hysteria2 节点，
 去重 -> TCP 并发测速（过滤死节点）-> 按延迟排序并做地区/协议多样性限额
@@ -27,11 +27,17 @@ import re
 import socket
 import ssl
 import sys
+import threading
+import queue
 import time
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+
+def log(*a, **kw):
+    print(*a, flush=True, **kw)
+
 
 # ---------------------------------------------------------------------------
 # 节点源：均为公开维护、自动更新的聚合订阅（2026-12-13 核查仍在更新）
@@ -132,7 +138,7 @@ def b64decode_loose(s):
         return None
 
 
-def fetch(url, timeout=25):
+def fetch(url, timeout=10):
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (node-harvest; +https://github.com/88168/daily-nodes)",
         "Accept": "text/plain,*/*",
@@ -301,7 +307,9 @@ def tcp_latency(node, timeout):
     TCP 连接耗时 ms；trojan/vless-tls 再做 TLS 握手探活（过滤假监听端口）。
     失败返回 None。
     """
+    timeout = min(float(timeout), 3.0)
     start = time.perf_counter()
+    deadline = start + timeout
     try:
         sock = socket.create_connection((node["host"], node["port"]),
                                         timeout=timeout)
@@ -313,7 +321,7 @@ def tcp_latency(node, timeout):
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
             ctx.check_hostname = False
             ctx.verify_mode = ssl.CERT_NONE
-            sock.settimeout(timeout)
+            sock.settimeout(max(0.1, deadline - time.perf_counter()))
             with ctx.wrap_socket(sock, server_hostname=sni):
                 pass
         else:
@@ -340,6 +348,20 @@ def rename_with_latency(node):
     return base + "#" + urllib.parse.quote(label)
 
 
+NEAR_CN={"HK","TW","JP","SG","KR"}
+def score(n):
+    if n["latency"] is None:
+        return 9999+SOURCE_RANK.get(n["source"],9)*10
+    sc=n["latency"]+n.get("jitter",0)*0.5
+    sc+=SOURCE_RANK.get(n["source"],9)*8
+    sc-=min(n.get("seen",1)-1,4)*20          # 多源同时出现=更稳
+    sc-=min(n.get("history",0),5)*15        # 上轮存活加分
+    if n["region"] in NEAR_CN: sc-=35       # 近大陆延迟低
+    if n["host"].endswith(".workers.dev"): sc+=45  # CF免费Worker易限流失效
+    if n["port"]==443: sc-=10
+    if n["proto"] in ("trojan","vless"): sc-=8
+    return sc
+
 def select_top(nodes, limit):
     """
     多样性选择：先按延迟排序贪心选取，带限额：
@@ -351,9 +373,7 @@ def select_top(nodes, limit):
     """
     def sort_key(n):
         # 有真实延迟按延迟；测速不可靠时 latency=None，按源质量权重排
-        if n["latency"] is not None:
-            return (0, n["latency"], SOURCE_RANK.get(n["source"], 9))
-        return (1, SOURCE_RANK.get(n["source"], 9), 0)
+        return (0, score(n)) if n["latency"] is not None else (1, score(n))
 
     tcp_nodes = sorted(
         [n for n in nodes if n["proto"] != "hysteria2"
@@ -414,6 +434,47 @@ def select_top(nodes, limit):
     return selected
 
 
+def test_with_deadline(nodes, timeout, workers, deadline_s):
+    """守护线程池测速：DNS/TLS 卡死也拖不住主进程。
+    超过 deadline_s 放弃未完成节点，用已完成结果优选。"""
+    q = queue.Queue()
+    for n in nodes:
+        q.put(n)
+    done = [0]
+    lock = threading.Lock()
+
+    def worker():
+        while True:
+            try:
+                node = q.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                node["latency"] = tcp_latency(node, timeout)
+            except Exception:
+                node["latency"] = None
+            with lock:
+                done[0] += 1
+
+    threads = [threading.Thread(target=worker, daemon=True)
+               for _ in range(max(1, workers))]
+    for t in threads:
+        t.start()
+    end = time.time() + deadline_s
+    last_report = 0
+    while time.time() < end:
+        if done[0] >= len(nodes):
+            break
+        if time.time() - last_report >= 15:
+            log(f"  测速进度 {done[0]}/{len(nodes)}")
+            last_report = time.time()
+        time.sleep(0.2)
+    if done[0] < len(nodes):
+        log(f"警告：测速超时，放弃 {len(nodes)-done[0]} 个未完成节点")
+    return done[0]
+
+
+
 def main():
     ap = argparse.ArgumentParser(description="免费节点收割：多源抓取+测速+优选")
     ap.add_argument("--out", default="subscription.txt", help="输出 base64 订阅文件")
@@ -421,25 +482,29 @@ def main():
     ap.add_argument("--report", default="harvest-report.md", help="报告文件")
     ap.add_argument("--limit", type=int, default=100, help="保留节点数")
     ap.add_argument("--timeout", type=float, default=3.0, help="TCP 测速超时秒")
-    ap.add_argument("--workers", type=int, default=200, help="测速并发")
-    ap.add_argument("--max-per-source", type=int, default=1500,
+    ap.add_argument("--workers", type=int, default=100, help="测速并发")
+    ap.add_argument("--max-per-source", type=int, default=400,
                     help="单源最多取多少个节点进测速池")
+    ap.add_argument("--deadline", type=float, default=420,
+                    help="测速阶段总时限秒，超时用已完成结果优选")
+    ap.add_argument("--max-pool", type=int, default=2500, help="测速池上限")
+    ap.add_argument("--state", default="harvest-state.json")
     ap.add_argument("--min-alive", type=int, default=30,
                     help="存活节点少于此数则不覆盖输出（防把好订阅冲掉）")
     args = ap.parse_args()
 
     started = datetime.now(timezone.utc)
-    print(f"[{started:%Y-%m-%d %H:%M:%S} UTC] 开始收割，目标 {args.limit} 个")
+    log(f"[{started:%Y-%m-%d %H:%M:%S} UTC] 开始收割，目标 {args.limit} 个")
 
     # 1) 抓取 + 解析
-    pool, seen = [], set()
+    pool, seen = [], {}
     source_stats = []
     for name, url in SOURCES:
         try:
             text = fetch(url)
             uris = extract_uris(text)[:args.max_per_source]
         except Exception as exc:  # 单源失败不影响全局
-            print(f"  源 {name}: 抓取失败 {exc}")
+            log(f"  源 {name}: 抓取失败 {exc}")
             source_stats.append((name, 0, 0, str(exc)[:80]))
             continue
         parsed = kept = 0
@@ -450,21 +515,35 @@ def main():
             parsed += 1
             key = dedupe_key(node)
             if key in seen:
+                seen[key]["seen"]=seen[key].get("seen",1)+1
                 continue
-            seen.add(key)
+            node["seen"]=1
+            seen[key]=node
             node["region"] = detect_region(node["name"])
             node["source"] = name
             pool.append(node)
             kept += 1
         source_stats.append((name, len(uris), kept, ""))
-        print(f"  源 {name}: 抓到 {len(uris)}，解析 {parsed}，去重后新增 {kept}")
+        log(f"  源 {name}: 抓到 {len(uris)}，解析 {parsed}，去重后新增 {kept}")
 
-    print(f"测速池共 {len(pool)} 个节点（协议分布 "
+    log(f"测速池共 {len(pool)} 个节点（协议分布 "
           f"{dict(Counter(n['proto'] for n in pool))}）")
+    if len(pool) > args.max_pool:
+        pool.sort(key=lambda n: SOURCE_RANK.get(n["source"], 9))
+        pool = pool[:args.max_pool]
+        log(f"测速池截断到 {args.max_pool}（按源质量优先）")
     if not pool:
-        print("错误：一个节点都没抓到，不写输出。", file=sys.stderr)
+        log("错误：一个节点都没抓到，不写输出。", file=sys.stderr)
         return 1
 
+    # 历史存活记录
+    hist={}
+    try:
+        hist=json.load(open(args.state))
+    except Exception:
+        hist={}
+    for n in pool:
+        n["history"]=hist.get(f"{n['host']}:{n['port']}",0)
     # 2) TCP 测速（hy2 是 UDP，跳过，latency=None）
     # 先做假连通探测：沙箱/透明代理环境任意 TCP 都秒接受，测速全假，
     # 此时跳过测速、按源质量权重排序（上游已实测），报告里明说。
@@ -475,26 +554,37 @@ def main():
         node["untested_ok"] = fake_net
     hy2 = [n for n in pool if n["proto"] == "hysteria2"]
     if fake_net:
-        print("警告：当前网络对任意 TCP 都接受连接（透明代理/沙箱），"
+        log("警告：当前网络对任意 TCP 都接受连接（透明代理/沙箱），"
               "本地测速不可靠，跳过测速，按源质量权重优选。"
               "GitHub Actions 上为真实网络，会正常测速。")
         alive = testable
     else:
         t0 = time.time()
-        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
-            futures = {ex.submit(tcp_latency, n, args.timeout): n
-                       for n in testable}
-            for fut in concurrent.futures.as_completed(futures):
-                try:
-                    futures[fut]["latency"] = fut.result()
-                except Exception:
-                    futures[fut]["latency"] = None
+        done = test_with_deadline(testable, args.timeout,
+                                  min(args.workers, 100), args.deadline)
+        log(f"测速完成 {done}/{len(testable)}（时限 {args.deadline:.0f}s）")
         alive = [n for n in pool if n["latency"] is not None]
-        print(f"测速完成 {time.time() - t0:.1f}s：TCP/TLS 存活 "
+        log(f"测速完成 {time.time() - t0:.1f}s：TCP/TLS 存活 "
               f"{len(alive)}/{len(testable)}，hy2 未测 {len(hy2)}")
 
+    if not fake_net and alive:
+        # 第二阶段：前300名复测2次，取中位+抖动，失败多者淘汰
+        alive.sort(key=lambda n:n["latency"])
+        cand=alive[:300]
+        for n in cand: n["samples"]=[n["latency"]]
+        for _ in range(2):
+            for n in cand: n["latency"]=None
+            test_with_deadline(cand,2.0,min(args.workers,100),180)
+            for n in cand:
+                if n["latency"] is not None: n["samples"].append(n["latency"])
+        for n in cand:
+            sm=sorted(n["samples"])
+            n["latency"]=sm[len(sm)//2] if len(sm)>=2 else None
+            n["jitter"]=(sm[-1]-sm[0]) if len(sm)>=2 else 999
+        alive=[n for n in pool if n["latency"] is not None]
+        log(f"复测后存活 {len(alive)}（候选{len(cand)}，需3测中至少2通）")
     if not fake_net and len(alive) < args.min_alive:
-        print(f"错误：存活 {len(alive)} < {args.min_alive}，疑似网络异常，"
+        log(f"错误：存活 {len(alive)} < {args.min_alive}，疑似网络异常，"
               f"保留旧订阅不覆盖。", file=sys.stderr)
         return 2
 
@@ -502,7 +592,7 @@ def main():
     selected = select_top(pool, args.limit)
     latencies = sorted(n["latency"] for n in selected if n["latency"] is not None)
     median = latencies[len(latencies) // 2] if latencies else None
-    print(f"选出 {len(selected)} 个：协议 {dict(Counter(n['proto'] for n in selected))}，"
+    log(f"选出 {len(selected)} 个：协议 {dict(Counter(n['proto'] for n in selected))}，"
           f"地区 {dict(Counter(n['region'] for n in selected))}，"
           f"延迟 min/median/max = {latencies[0] if latencies else '-'}/"
           f"{median}/{latencies[-1] if latencies else '-'} ms")
@@ -515,7 +605,11 @@ def main():
     if args.plain_out:
         with open(args.plain_out, "w", encoding="utf-8") as fh:
             fh.write(plain)
-    print(f"已写 {args.out}（{len(selected)} 个节点，base64 {len(encoded)} 字符）")
+    try:
+        newhist={f"{n['host']}:{n['port']}":min(n.get("history",0)+1,9) for n in selected}
+        json.dump(newhist,open(args.state,"w"))
+    except Exception: pass
+    log(f"已写 {args.out}（{len(selected)} 个节点，base64 {len(encoded)} 字符）")
 
     # 5) 报告
     lines = [
@@ -559,7 +653,7 @@ def main():
                      f"{n['host']}:{n['port']} ← {n['source']}")
     with open(args.report, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
-    print(f"已写报告 {args.report}")
+    log(f"已写报告 {args.report}")
     return 0
 
 
