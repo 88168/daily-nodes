@@ -1,27 +1,27 @@
 # 节点收割报告
 
-- 时间：2026-12-16 02:22 UTC
-- 测速池：4309 个（去重后）
-- TCP/TLS 存活：2856/3963；hysteria2 未测（UDP）346 个
-- 选出：100 个
-- 协议：{'ss': 17, 'vmess': 29, 'trojan': 8, 'vless': 36, 'hysteria2': 10}
-- 地区：{'IR': 2, 'OTHER': 58, 'US': 26, 'CA': 8, 'SE': 1, 'FR': 1, 'SG': 1, 'TR': 1, 'DE': 1, 'JP': 1}
-- 延迟 ms：min 6 / median 6 / max 17
+- 时间：2026-12-16 02:47 UTC
+- 测速池：1703 个（去重后）
+- TCP/TLS 存活：1274/1651；hysteria2 未测（UDP）52 个
+- 选出：80 个
+- 协议：{'ss': 8, 'vmess': 8, 'trojan': 44, 'vless': 12, 'hysteria2': 8}
+- 地区：{'OTHER': 33, 'US': 19, 'SG': 3, 'RU': 1, 'FR': 20, 'GB': 3, 'JP': 1}
+- 延迟 ms：min 2 / median 20 / max 58
 
 ## 各源抓取
 
 | 源 | 抓到 | 去重新增 | 备注 |
 |---|---|---|---|
 | morpheusadam-lite | 300 | 300 |  |
-| morpheusadam-best | 1500 | 1200 |  |
-| pattn-verified | 808 | 805 |  |
-| barry-far | 1500 | 621 |  |
-| ghafas-all-plain | 1491 | 1227 |  |
-| pawdroid | 20 | 19 |  |
-| pawdroid-en | 20 | 18 |  |
-| openproxylist | 147 | 57 |  |
+| morpheusadam-best | 400 | 100 |  |
+| pattn-verified | 400 | 400 |  |
+| barry-far | 400 | 301 |  |
+| ghafas-all-plain | 400 | 358 |  |
+| pawdroid | 20 | 20 |  |
+| pawdroid-en | 20 | 19 |  |
+| openproxylist | 147 | 114 |  |
 | patterniha | 114 | 44 |  |
-| tgparse-mixed | 1500 | 18 |  |
+| tgparse-mixed | 400 | 47 |  |
 
 ## 说明
 
@@ -33,99 +33,78 @@
 
 ## 入选节点（延迟/协议/地区/来源）
 
-- 6ms ss IR 185.146.173.52:8880 ← morpheusadam-best
-- 6ms ss OTHER 104.21.96.1:443 ← morpheusadam-best
-- 6ms ss OTHER 188.114.98.220:8080 ← morpheusadam-best
-- 6ms ss OTHER 69.84.182.32:443 ← morpheusadam-best
-- 6ms ss OTHER 104.16.194.245:443 ← morpheusadam-best
+- 2ms ss OTHER 169.197.142.68:19999 ← pattn-verified
+- 2ms ss OTHER 137.184.89.151:19999 ← pattn-verified
 - 6ms ss US 172.66.44.55:443 ← barry-far
-- 6ms ss US 104.18.32.115:2083 ← barry-far
-- 7ms ss IR 104.19.209.229:2052 ← morpheusadam-best
-- 6ms vmess US 172.66.203.67:443 ← pattn-verified
-- 6ms vmess US 188.114.99.137:443 ← pattn-verified
-- 6ms vmess US 188.114.99.137:443 ← pattn-verified
-- 6ms vmess US 188.114.99.137:443 ← pattn-verified
-- 6ms vmess US 172.67.190.164:443 ← pattn-verified
-- 6ms vmess CA 188.114.96.2:443 ← ghafas-all-plain
-- 6ms vmess OTHER 203.30.188.188:443 ← ghafas-all-plain
-- 15ms trojan US 104.16.174.121:443 ← ghafas-all-plain
-- 16ms trojan OTHER 104.18.8.83:443 ← morpheusadam-best
-- 16ms trojan CA 188.114.96.3:443 ← ghafas-all-plain
-- 16ms trojan US 172.67.149.60:443 ← ghafas-all-plain
-- 17ms trojan OTHER 23.227.38.11:443 ← morpheusadam-best
-- 17ms trojan OTHER 172.64.157.230:443 ← morpheusadam-best
-- 17ms trojan OTHER 45.130.125.75:443 ← morpheusadam-best
-- 17ms trojan CA 188.114.97.6:443 ← ghafas-all-plain
-- 6ms vless US 104.26.13.31:8080 ← pawdroid
-- 6ms vless US 135.84.75.75:8880 ← morpheusadam-best
-- 6ms vless OTHER 104.18.27.50:8080 ← morpheusadam-best
-- 6ms vless OTHER 172.67.73.253:8880 ← morpheusadam-best
-- 6ms vless OTHER 172.64.35.129:80 ← morpheusadam-best
-- 6ms vless OTHER 104.18.20.69:2095 ← morpheusadam-best
-- 6ms vless OTHER 104.18.200.200:2086 ← morpheusadam-best
-- 6ms vless OTHER 45.149.12.217:8880 ← morpheusadam-best
-- 6ms vless US 104.24.87.230:80 ← ghafas-all-plain
-- 6ms vless SE 185.146.173.58:8080 ← ghafas-all-plain
-- 6ms vless US 104.24.247.189:80 ← ghafas-all-plain
-- 6ms vless FR 185.16.110.62:443 ← ghafas-all-plain
-- 6ms vless CA 188.114.97.6:8080 ← ghafas-all-plain
-- 6ms vmess CA 188.114.96.19:80 ← ghafas-all-plain
-- 6ms vmess CA 188.114.96.145:80 ← ghafas-all-plain
-- 6ms vmess OTHER 195.85.23.225:443 ← ghafas-all-plain
-- 6ms vmess US 104.21.3.99:443 ← ghafas-all-plain
-- 6ms vmess OTHER 203.23.106.26:2053 ← ghafas-all-plain
-- 6ms vmess US 172.67.190.164:443 ← ghafas-all-plain
-- 6ms vmess US 172.67.156.121:443 ← ghafas-all-plain
-- 6ms vmess US 172.66.0.1:443 ← ghafas-all-plain
-- 6ms vmess US 104.19.47.27:2086 ← ghafas-all-plain
-- 6ms vmess OTHER 154.92.9.6:80 ← ghafas-all-plain
-- 6ms vmess US 104.24.0.1:8443 ← ghafas-all-plain
-- 6ms vmess US 172.67.156.121:443 ← ghafas-all-plain
-- 6ms vmess US www.windowssearchtools.com:443 ← ghafas-all-plain
-- 6ms vmess OTHER 203.23.104.45:443 ← ghafas-all-plain
-- 6ms vmess OTHER 190.93.246.195:443 ← ghafas-all-plain
-- 6ms vmess US 172.64.145.93:443 ← ghafas-all-plain
-- 6ms vmess US 172.67.187.145:80 ← ghafas-all-plain
-- 6ms vmess CA 162.159.140.19:2086 ← ghafas-all-plain
-- 6ms vmess OTHER 203.23.104.242:2053 ← ghafas-all-plain
-- 6ms vmess US 104.17.147.222:80 ← ghafas-all-plain
-- 6ms vmess US 104.18.0.1:80 ← ghafas-all-plain
-- 6ms vmess CA 188.114.97.6:80 ← ghafas-all-plain
-- 6ms vless SG 104.18.109.147:2052 ← openproxylist
-- 6ms vless TR 104.26.13.31:8080 ← openproxylist
-- 6ms vless DE 172.64.150.43:2052 ← openproxylist
-- 7ms vless OTHER 104.16.148.244:8080 ← pattn-verified
-- 7ms vless OTHER 104.16.107.139:8880 ← pawdroid-en
-- 7ms ss OTHER 172.67.190.12:443 ← morpheusadam-best
-- 7ms ss OTHER 104.21.41.184:2053 ← morpheusadam-best
-- 7ms ss OTHER 172.67.190.12:8080 ← morpheusadam-best
-- 7ms ss OTHER 104.21.79.82:8080 ← morpheusadam-best
-- 7ms ss OTHER 104.21.41.184:443 ← morpheusadam-best
-- 7ms ss OTHER 104.21.13.210:443 ← morpheusadam-best
-- 7ms ss OTHER 104.17.74.206:443 ← morpheusadam-best
-- 7ms ss OTHER 104.18.13.149:443 ← morpheusadam-best
-- 7ms ss OTHER 104.18.16.56:2096 ← morpheusadam-best
-- 7ms vless OTHER 104.20.5.134:8080 ← morpheusadam-best
-- 7ms vless OTHER 173.245.58.100:2095 ← morpheusadam-best
-- 7ms vless OTHER 104.16.127.23:8080 ← morpheusadam-best
-- 7ms vless OTHER 104.20.19.168:8080 ← morpheusadam-best
-- 7ms vless OTHER 45.131.4.188:80 ← morpheusadam-best
-- 7ms vless OTHER 104.21.7.50:2052 ← morpheusadam-best
-- 7ms vless OTHER 45.131.5.37:80 ← morpheusadam-best
-- 7ms vless OTHER 212.183.88.193:443 ← morpheusadam-best
-- 7ms vless OTHER 104.21.16.1:80 ← morpheusadam-best
-- 7ms vless OTHER 104.21.44.185:8880 ← morpheusadam-best
-- 7ms vless OTHER 104.18.56.155:8080 ← morpheusadam-best
-- 7ms vless OTHER 104.17.147.210:2052 ← morpheusadam-best
-- 7ms vless OTHER 141.193.213.21:80 ← morpheusadam-best
-- 7ms vless OTHER 172.67.178.144:8880 ← morpheusadam-best
-- 7ms vless OTHER 104.26.13.101:8880 ← morpheusadam-best
-- 7ms vless OTHER 104.21.28.188:2052 ← morpheusadam-best
-- 7ms vless OTHER 104.16.172.173:80 ← morpheusadam-best
-- 7ms vless OTHER 190.93.247.155:8880 ← ghafas-all-plain
-- 未测 hysteria2 OTHER 161.33.40.150:8443 ← pattn-verified
-- 未测 hysteria2 OTHER dc1.evilnet.lat:443 ← pattn-verified
-- 未测 hysteria2 OTHER 66.90.116.144:443 ← pattn-verified
+- 2ms ss US 172.66.46.225:8443 ← barry-far
+- 13ms ss OTHER 23.150.152.38:19999 ← pattn-verified
+- 32ms ss OTHER 188.208.51.18:19999 ← pattn-verified
+- 21ms ss OTHER 38.143.66.146:19999 ← pattn-verified
+- 21ms ss OTHER 95.215.201.18:19999 ← pattn-verified
+- 2ms vmess US 169.197.142.68:1270 ← pattn-verified
+- 3ms vmess US 169.197.142.68:1270 ← pattn-verified
+- 5ms vmess US 172.67.190.164:443 ← pattn-verified
+- 9ms vmess US 23.150.152.65:1270 ← pattn-verified
+- 20ms vmess US 172.66.203.67:443 ← pattn-verified
+- 11ms vmess US 23.150.152.65:1270 ← pattn-verified
+- 17ms vmess US 172.67.190.164:443 ← pattn-verified
+- 17ms vmess US 188.114.99.137:443 ← pattn-verified
+- 42ms trojan SG mfa.gov.ua:443 ← morpheusadam-lite
+- 54ms trojan SG www.wto.org:8443 ← morpheusadam-lite
+- 41ms trojan SG ip.sb:8443 ← morpheusadam-lite
+- 16ms trojan RU 45.67.215.153:443 ← morpheusadam-lite
+- 17ms trojan FR 104.26.4.57:443 ← morpheusadam-lite
+- 17ms trojan FR 104.19.229.21:443 ← morpheusadam-lite
+- 16ms trojan FR 104.18.152.207:443 ← morpheusadam-lite
+- 18ms trojan GB 217.163.76.254:443 ← morpheusadam-lite
+- 5ms vless OTHER 104.16.148.244:8080 ← pattn-verified
+- 55ms vless OTHER 188.114.98.0:443 ← pattn-verified
+- 30ms vless OTHER 188.114.98.0:443 ← pattn-verified
+- 15ms vless OTHER 173.249.207.201:443 ← pattn-verified
+- 58ms vless OTHER 188.114.98.0:443 ← pattn-verified
+- 16ms trojan FR 104.16.7.70:443 ← morpheusadam-lite
+- 20ms trojan US 8.6.112.206:443 ← morpheusadam-lite
+- 18ms trojan OTHER 81.28.12.12:443 ← morpheusadam-lite
+- 21ms trojan FR 104.18.152.103:443 ← morpheusadam-lite
+- 21ms trojan FR 104.16.174.12:443 ← morpheusadam-lite
+- 17ms trojan FR 104.21.17.125:443 ← morpheusadam-lite
+- 19ms trojan FR 104.18.152.152:443 ← morpheusadam-lite
+- 15ms trojan OTHER 90.98.37.80:443 ← morpheusadam-lite
+- 19ms trojan FR 104.17.147.22:443 ← morpheusadam-lite
+- 19ms trojan FR 104.20.6.134:443 ← morpheusadam-lite
+- 20ms trojan US 185.18.250.117:443 ← morpheusadam-lite
+- 21ms trojan FR 104.16.174.34:443 ← morpheusadam-lite
+- 19ms trojan FR 104.18.152.210:443 ← morpheusadam-lite
+- 21ms trojan FR 199.181.197.99:443 ← morpheusadam-lite
+- 22ms trojan FR 216.24.57.7:443 ← morpheusadam-lite
+- 23ms trojan FR 104.16.174.36:443 ← morpheusadam-lite
+- 20ms trojan FR 104.16.174.14:443 ← morpheusadam-lite
+- 21ms trojan FR 104.16.174.22:443 ← morpheusadam-lite
+- 26ms trojan FR 104.16.174.44:443 ← morpheusadam-lite
+- 19ms trojan US 45.67.215.95:443 ← morpheusadam-lite
+- 24ms trojan FR 104.16.174.46:443 ← morpheusadam-lite
+- 24ms trojan US 104.17.228.60:443 ← morpheusadam-lite
+- 26ms trojan OTHER www.box.com:443 ← morpheusadam-lite
+- 23ms trojan FR 104.17.111.1:443 ← morpheusadam-lite
+- 26ms trojan OTHER 212.183.88.172:443 ← morpheusadam-lite
+- 28ms trojan OTHER 212.183.88.156:443 ← morpheusadam-lite
+- 30ms trojan GB 217.163.76.227:443 ← morpheusadam-lite
+- 28ms trojan GB 217.163.76.89:443 ← morpheusadam-lite
+- 25ms trojan OTHER kfjdi.pages.dev:443 ← morpheusadam-lite
+- 23ms trojan OTHER 194.76.18.122:443 ← morpheusadam-lite
+- 28ms trojan OTHER 185.158.133.107:443 ← morpheusadam-lite
+- 26ms trojan OTHER pardazeshvpn-tg7.pages.dev:443 ← morpheusadam-lite
+- 29ms trojan OTHER 212.183.88.194:443 ← morpheusadam-lite
+- 22ms trojan OTHER 172.67.118.45:2053 ← morpheusadam-lite
+- 24ms trojan US 185.238.228.6:443 ← morpheusadam-lite
+- 32ms trojan US news.microsoft.com:443 ← morpheusadam-lite
+- 3ms vless US 104.26.13.31:8080 ← pawdroid
+- 3ms vless OTHER 104.16.107.139:8880 ← pawdroid-en
+- 15ms vless OTHER 104.16.0.1:443 ← pawdroid-en
+- 13ms vless OTHER 104.16.133.220:443 ← pawdroid-en
+- 41ms vless OTHER 38.145.220.193:443 ← pattn-verified
+- 29ms vless OTHER 38.76.150.25:443 ← pattn-verified
+- 8ms vless US 8.35.211.125:2087 ← pawdroid
 - 未测 hysteria2 JP 8.209.253.145:16888 ← barry-far
 - 未测 hysteria2 US 54.213.89.22:443 ← barry-far
 - 未测 hysteria2 OTHER 171.22.183.158:42848 ← barry-far
@@ -133,3 +112,4 @@
 - 未测 hysteria2 OTHER 201.24.112.77:500 ← barry-far
 - 未测 hysteria2 OTHER 31.76.80.69:443 ← barry-far
 - 未测 hysteria2 OTHER 128.140.7.223:30000 ← barry-far
+- 未测 hysteria2 OTHER 216.73.157.142:443 ← barry-far
