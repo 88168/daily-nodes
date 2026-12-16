@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 安装 aligo
-        run: pip install -q aligo
+        run: pip install -q "aligo==6.2.8"
       - name: 录制莆仙戏并双存(GitHub暂存+阿里云盘备份)
         env:
           RECORD_TOKEN: ${{ secrets.RECORD_TOKEN }}
