@@ -1,6 +1,8 @@
 name: Harvest Nodes
 
-# 每 6 小时收割一次免费节点，测速优选后更新 subscription.txt
+# 每 3 小时收割一次免费节点，sing-box 真连通测试后更新 subscription.txt
+# v3：候选节点逐个真发 generate_204（协议鉴权+转发全链路），
+# 不再用 TCP/TLS 假存活（v2 导致 QX 导入 75 个 0 有效）。
 # 注意：daily-nodes 的 GitHub 定时曾大面积丢班；若 schedule 不触发，
 # 可用现有 Cloudflare Worker 外部触发器（同 merge-iptv-trigger 模式）
 # 定时 POST workflow_dispatch，或手动 Run workflow。
@@ -19,7 +21,7 @@ concurrency:
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,7 +31,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Harvest and test nodes
+      - name: Install sing-box (pinned)
+        run: |
+          SINGBOX_VERSION="1.14.9"
+          curl -fsSL -o sing-box.tar.gz \
+            "https://github.com/SagerNet/sing-box/releases/download/v${SINGBOX_VERSION}/sing-box-${SINGBOX_VERSION}-linux-amd64.tar.gz"
+          echo "24cadd90f6907ea0c5786a7dd61a3bfc1aa6b6fd0c4455fcf8737b57f6018f33  sing-box.tar.gz" | sha256sum -c -
+          tar xzf sing-box.tar.gz
+          cp "sing-box-${SINGBOX_VERSION}-linux-amd64/sing-box" ./sing-box
+          ./sing-box version
+
+      - name: Smoke test
+        run: python3 -m py_compile harvest_nodes.py
+
+      - name: Harvest and real-test nodes
         run: |
           python3 -u harvest_nodes.py \
             --out subscription.txt \
@@ -38,7 +53,11 @@ jobs:
             --timeout 3 \
             --workers 100 \
             --max-per-source 400 \
-            --deadline 420
+            --deadline 300 \
+            --sing-box ./sing-box \
+            --real-candidates 800 \
+            --real-workers 32 \
+            --real-timeout 7
 
       - name: Commit if changed
         run: |
