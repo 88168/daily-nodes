@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 莆仙戏自动录制：盯莆田二套+仙游台当前节目名，含莆仙戏关键词才录，30分钟切段传阿里云盘。
+# 莆仙戏自动录制：盯莆田二套+仙游台，含莆仙戏关键词才录，30分钟切段双存(R2播放留3天+阿里云盘备份)。
 # 环境变量：RECORD_TOKEN（Worker 口令）、WORKER_URL（默认 putian-record Worker）
 # 参数：--minutes 窗口分钟数（默认 240）
 import argparse, json, os, queue, re, sys, threading, time, urllib.request
@@ -155,6 +155,64 @@ class Aliyun:
                         time.sleep(30 * attempt)
             raise last
 
+# ---------- R2 双存(播放源,经 Worker 分片上传,留3天) ----------
+import urllib.parse, urllib.error
+R2_PART = 64 * 1048576
+def _worker_req(path, data=None, method="POST", ctype=None, timeout=300):
+    headers = {"Authorization": "Bearer " + RECORD_TOKEN}
+    if ctype: headers["Content-Type"] = ctype
+    req = urllib.request.Request(WORKER_URL + path, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError("Worker %s HTTP %s %s" % (path, e.code, e.read().decode('utf-8','ignore')[:300]))
+def upload_r2(path, name):
+    size = os.path.getsize(path)
+    if size == 0:
+        log("[R2] 跳过0字节段", name); return
+    q = urllib.parse.quote(name)
+    if size <= R2_PART:
+        with open(path, "rb") as f: data = f.read()
+        j = _worker_req("/upload/" + q, data=data, ctype="video/mp2t")
+        log("[R2] 直传完成", name, j.get("size"))
+        return
+    j = _worker_req("/r2-multipart/create/" + q, data=b"")
+    uid = j["uploadId"]; parts = []
+    try:
+        with open(path, "rb") as f:
+            n = 0
+            while True:
+                data = f.read(R2_PART)
+                if not data: break
+                n += 1
+                for attempt in range(1, 4):
+                    try:
+                        pj = _worker_req("/r2-multipart/part/%s?uploadId=%s&part=%d" % (q, uid, n),
+                                         data=data, ctype="video/mp2t")
+                        break
+                    except Exception as e:
+                        log("[R2] 分片%d第%d次失败" % (n, attempt), e)
+                        if attempt == 3: raise
+                        time.sleep(10 * attempt)
+                parts.append({"partNumber": pj["partNumber"], "etag": pj["etag"]})
+                log("[R2] 分片", n, "/", (size + R2_PART - 1) // R2_PART, name)
+        j = _worker_req("/r2-multipart/complete/%s?uploadId=%s" % (q, uid),
+                        data=json.dumps({"uploadId": uid, "parts": parts}).encode(),
+                        ctype="application/json")
+        log("[R2] 分片上传完成", name, j.get("size"), "清理旧文件", j.get("cleaned"))
+    except Exception:
+        try: _worker_req("/r2-multipart/abort/%s?uploadId=%s" % (q, uid),
+                         data=json.dumps({"uploadId": uid}).encode(), ctype="application/json", timeout=30)
+        except Exception: pass
+        raise
+def cleanup_r2():
+    try:
+        j = _worker_req("/cleanup", data=b"", timeout=60)
+        log("[R2] 清理3天前文件", j.get("deleted"))
+    except Exception as e:
+        log("[R2] 清理失败(不影响录制)", e)
+
 ALI = Aliyun()
 state = {ch["stream"]: {"program": "", "url": "", "recording": False} for ch in CHANNELS}
 stop_at = 0
@@ -170,14 +228,22 @@ def _upload_worker():
             UPLOAD_Q.task_done()
             return
         path, name = item
+        r2_ok = ali_ok = False
         try:
-            ALI.upload(path, name)
-            os.remove(path)
+            upload_r2(path, name); r2_ok = True
         except Exception as e:
-            # 保留本地文件，工作流的 artifact 兜底步骤会把它存下来，不随 runner 销毁
-            log("[上传] 最终失败保留本地(等artifact兜底)", name, e)
-        finally:
-            UPLOAD_Q.task_done()
+            log("[R2] 上传失败(继续传阿里云盘备份)", name, e)
+        try:
+            ALI.upload(path, name); ali_ok = True
+        except Exception as e:
+            log("[阿里云] 备份失败(R2播放不受影响)" if r2_ok else "[阿里云] 备份失败", name, e)
+        if r2_ok or ali_ok:
+            os.remove(path)
+            log("[双存]", name, "R2=%s 阿里云=%s" % (r2_ok, ali_ok))
+        else:
+            # 两边都失败才保留本地，工作流 artifact 兜底存下来，不随 runner 销毁
+            log("[双存] 两边都失败保留本地(等artifact兜底)", name)
+        UPLOAD_Q.task_done()
 
 threading.Thread(target=_upload_worker, daemon=True).start()
 
@@ -259,6 +325,7 @@ def main():
     os.makedirs("/tmp/rec", exist_ok=True)
     stop_at = time.time() + args.minutes * 60
     log("录制窗口", args.minutes, "分钟，盯节目名:", KEYWORDS)
+    cleanup_r2()
     threads = [threading.Thread(target=record_channel, args=(ch,), daemon=True) for ch in CHANNELS]
     for t in threads: t.start()
     while time.time() < stop_at:
