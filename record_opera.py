@@ -104,11 +104,13 @@ class Aliyun:
         except Exception as e:
             log("[阿里云] 令牌写回失败:", e)
     def connect(self):
-        from aligo import Aligo, Auth
+        # aligo 6.x: Aligo(refresh_token=...)，旧版 Aligo(auth=Auth(...)) 已不接受 auth 参数。
+        # re_login=False：令牌失效直接报错，绝不在 Actions 里弹二维码挂起等扫码。
+        from aligo import Aligo
         rt = self._token_from_worker()
         if not rt:
             raise RuntimeError("Worker 里没有 refresh_token")
-        self.ali = Aligo(auth=Auth(refresh_token=rt))
+        self.ali = Aligo(refresh_token=rt, re_login=False)
         self._sync_back()
         for it in self.ali.get_file_list():
             if it.type == "folder" and it.name == FOLDER_NAME:
@@ -117,6 +119,12 @@ class Aliyun:
             f = self.ali.create_folder(FOLDER_NAME)
             self.folder_id = f.file_id
         log("[阿里云] 已连接，录制文件夹 id 已就绪")
+    def list_names(self):
+        """阿里录制文件夹现有文件名集合（补传去重用）。"""
+        with self.lock:
+            if self.ali is None:
+                self.connect()
+            return {it.name for it in self.ali.get_file_list(parent_file_id=self.folder_id)}
     def preflight(self):
         """上传前校验令牌/账号/文件夹，403 时能分清是令牌、账号还是分片上传环节。"""
         user = self.ali.get_user()
@@ -264,6 +272,51 @@ def cleanup_github():
     except Exception as e:
         log("[暂存] 清理失败(不影响录制)", e)
 
+def backfill_aliyun():
+    """启动补传：GitHub暂存里阿里云盘还没有的段，下载后补传备份。
+    按显示名去重；失败只记日志，不影响录制与暂存播放。"""
+    if not GH_TOKEN:
+        log("[补传] 无 GITHUB_TOKEN，跳过"); return
+    try:
+        assets = _gh_assets(_gh_release())
+        if not assets:
+            log("[补传] 暂存为空"); return
+        display = {}
+        try:
+            req = urllib.request.Request(WORKER_URL + "/manifest",
+                headers={"Authorization": "Bearer " + RECORD_TOKEN, "User-Agent": WORKER_UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                display = {it.get("asset"): it.get("name")
+                           for it in json.loads(r.read().decode()).get("items", [])}
+        except Exception as e:
+            log("[补传] 清单读取失败，用附件名", e)
+        existing = ALI.list_names()
+        todo = [a for a in assets if display.get(a["name"], a["name"]) not in existing]
+        log("[补传] 暂存", len(assets), "段，阿里已有", len(existing), "个文件，待补", len(todo), "段")
+        for a in sorted(todo, key=lambda x: x.get("created_at", "")):
+            name = display.get(a["name"], a["name"])
+            tmp = os.path.join("/tmp/rec", "backfill-" + a["name"])
+            try:
+                log("[补传] 下载暂存段", name, a["size"] // 1048576, "MB")
+                req = urllib.request.Request(a["browser_download_url"],
+                                             headers={"User-Agent": "putian-record"})
+                with urllib.request.urlopen(req, timeout=1800) as r, open(tmp, "wb") as f:
+                    while True:
+                        buf = r.read(1 << 20)
+                        if not buf: break
+                        f.write(buf)
+                if os.path.getsize(tmp) != a["size"]:
+                    raise RuntimeError("下载大小不一致 %d != %d" % (os.path.getsize(tmp), a["size"]))
+                ALI.upload(tmp, name)
+                log("[补传] 完成", name)
+            except Exception as e:
+                log("[补传] 失败(下轮再补)", name, e)
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+    except Exception as e:
+        log("[补传] 整体失败(不影响录制)", e)
+
 ALI = Aliyun()
 state = {ch["stream"]: {"program": "", "url": "", "recording": False} for ch in CHANNELS}
 stop_at = 0
@@ -376,7 +429,11 @@ def main():
     os.makedirs("/tmp/rec", exist_ok=True)
     stop_at = time.time() + args.minutes * 60
     log("录制窗口", args.minutes, "分钟，盯节目名:", KEYWORDS)
-    cleanup_github()
+    # 先补传阿里备份、再清理暂存旧段（清理在补传后，避免删掉未备份段）；后台跑不挡录制
+    def _backfill_then_cleanup():
+        backfill_aliyun()
+        cleanup_github()
+    threading.Thread(target=_backfill_then_cleanup, daemon=True).start()
     threads = [threading.Thread(target=record_channel, args=(ch,), daemon=True) for ch in CHANNELS]
     for t in threads: t.start()
     while time.time() < stop_at:
