@@ -36,6 +36,7 @@
   <channel id="中国农林卫视"><display-name lang="zh">中国农林卫视</display-name></channel>
   <channel id="兵团卫视"><display-name lang="zh">兵团卫视</display-name></channel>
   <channel id="宁夏卫视"><display-name lang="zh">宁夏卫视</display-name></channel>
+  <channel id="重庆卫视"><display-name lang="zh">重庆卫视</display-name></channel>
   <channel id="三沙卫视"><display-name lang="zh">三沙卫视</display-name></channel>
   <channel id="黑龙江卫视"><display-name lang="zh">黑龙江卫视</display-name></channel>
   <channel id="CHC影迷电影"><display-name lang="zh">CHC影迷电影</display-name></channel>
@@ -383,8 +384,8 @@
   <programme channel="CCTV4中文国际" start="20261216060000 +0800" stop="20261216063000 +0800"><title lang="zh">海峡两岸-2026-349</title></programme>
   <programme channel="CCTV4中文国际" start="20261216063000 +0800" stop="20261216070000 +0800"><title lang="zh">今日亚洲</title></programme>
   <programme channel="CCTV4中文国际" start="20261216070000 +0800" stop="20261216073000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261216073000 +0800" stop="20261216080000 +0800"><title lang="zh">今日关注</title></programme>
-  <programme channel="CCTV4中文国际" start="20261216080000 +0800" stop="20261216090000 +0800"><title lang="zh">今日环球</title></programme>
+  <programme channel="CCTV4中文国际" start="20261216073000 +0800" stop="20261216080100 +0800"><title lang="zh">今日关注</title></programme>
+  <programme channel="CCTV4中文国际" start="20261216080100 +0800" stop="20261216090000 +0800"><title lang="zh">今日环球</title></programme>
   <programme channel="CCTV4中文国际" start="20261216090000 +0800" stop="20261216093100 +0800"><title lang="zh">中国新闻</title></programme>
   <programme channel="CCTV4中文国际" start="20261216093100 +0800" stop="20261216100000 +0800"><title lang="zh">今日亚洲</title></programme>
   <programme channel="CCTV4中文国际" start="20261216100000 +0800" stop="20261216103000 +0800"><title lang="zh">中国新闻</title></programme>
@@ -484,8 +485,8 @@
   <programme channel="CCTV5体育" start="20261216023600 +0800" stop="20261216040000 +0800"><title lang="zh">实况录像-2026/2027赛季中国男子篮球职业联赛 第11轮 北京首钢—长白山恩都里</title></programme>
   <programme channel="CCTV5体育" start="20261216040000 +0800" stop="20261216053000 +0800"><title lang="zh">实况录像-2026年世界田联钻石联赛 罗马站</title></programme>
   <programme channel="CCTV5体育" start="20261216053000 +0800" stop="20261216060000 +0800"><title lang="zh">实况录像-精品赛事记录-2026年射箭世界杯墨西哥站 中国队金牌2</title></programme>
-  <programme channel="CCTV5体育" start="20261216060000 +0800" stop="20261216063000 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第8轮集锦（4K）</title></programme>
-  <programme channel="CCTV5体育" start="20261216063000 +0800" stop="20261216070000 +0800"><title lang="zh">健身动起来</title></programme>
+  <programme channel="CCTV5体育" start="20261216060000 +0800" stop="20261216063100 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第8轮集锦（4K）</title></programme>
+  <programme channel="CCTV5体育" start="20261216063100 +0800" stop="20261216070000 +0800"><title lang="zh">健身动起来</title></programme>
   <programme channel="CCTV5体育" start="20261216070000 +0800" stop="20261216080300 +0800"><title lang="zh">体坛晨报</title></programme>
   <programme channel="CCTV5体育" start="20261216080300 +0800" stop="20261216090000 +0800"><title lang="zh">实况录像-2026/2027赛季短道速滑世界巡回赛 中国上海站 1</title></programme>
   <programme channel="CCTV5体育" start="20261216090000 +0800" stop="20261216113000 +0800"><title lang="zh">2026/2027赛季美国职业篮球联赛-常规赛(马刺-骑士)</title></programme>
@@ -608,23 +609,26 @@
   <programme channel="CCTV6电影" start="20261215221800 +0800" stop="20261215222300 +0800"><title lang="zh">中国福利彩票阳光开奖2026-12-15</title></programme>
   <programme channel="CCTV6电影" start="20261215222300 +0800" stop="20261215230000 +0800"><title lang="zh">少林寺（银都）（上）</title></programme>
   <programme channel="CCTV6电影" start="20261215230000 +0800" stop="20261215230100 +0800"><title lang="zh">中国体育彩票阳光开奖2026-12-15</title></programme>
-  <programme channel="CCTV6电影" start="20261215230100 +0800" stop="20261216014600 +0800"><title lang="zh">少林寺（银都）（下）</title></programme>
-  <programme channel="CCTV6电影" start="20261216014600 +0800" stop="20261216031700 +0800"><title lang="zh">整编岁月</title></programme>
-  <programme channel="CCTV6电影" start="20261216031700 +0800" stop="20261216080500 +0800"><title lang="zh">无间行动</title></programme>
-  <programme channel="CCTV6电影" start="20261216080500 +0800" stop="20261216094300 +0800"><title lang="zh">郓城攻坚战</title></programme>
-  <programme channel="CCTV6电影" start="20261216094300 +0800" stop="20261216111600 +0800"><title lang="zh">雷霆追击</title></programme>
-  <programme channel="CCTV6电影" start="20261216111600 +0800" stop="20261216125900 +0800"><title lang="zh">终极硬汉</title></programme>
-  <programme channel="CCTV6电影" start="20261216125900 +0800" stop="20261216130500 +0800"><title lang="zh">音乐电影欣赏</title></programme>
-  <programme channel="CCTV6电影" start="20261216130500 +0800" stop="20261216145000 +0800"><title lang="zh">狼皮袄</title></programme>
-  <programme channel="CCTV6电影" start="20261216145000 +0800" stop="20261216163400 +0800"><title lang="zh">狂蟒之灾 2:搜寻血兰</title></programme>
-  <programme channel="CCTV6电影" start="20261216163400 +0800" stop="20261216182200 +0800"><title lang="zh">枪响之后</title></programme>
-  <programme channel="CCTV6电影" start="20261216182200 +0800" stop="20261216201400 +0800"><title lang="zh">中国蓝盔</title></programme>
-  <programme channel="CCTV6电影" start="20261216201400 +0800" stop="20261216220000 +0800"><title lang="zh">黄金搭档：千金杀手</title></programme>
+  <programme channel="CCTV6电影" start="20261215230100 +0800" stop="20261216001200 +0800"><title lang="zh">少林寺（银都）（下）</title></programme>
+  <programme channel="CCTV6电影" start="20261216001200 +0800" stop="20261216015600 +0800"><title lang="zh">我是医生</title></programme>
+  <programme channel="CCTV6电影" start="20261216015600 +0800" stop="20261216032600 +0800"><title lang="zh">整编岁月</title></programme>
+  <programme channel="CCTV6电影" start="20261216032600 +0800" stop="20261216050700 +0800"><title lang="zh">无间行动</title></programme>
+  <programme channel="CCTV6电影" start="20261216050700 +0800" stop="20261216071300 +0800"><title lang="zh">抓娃娃</title></programme>
+  <programme channel="CCTV6电影" start="20261216071300 +0800" stop="20261216084800 +0800"><title lang="zh">郓城攻坚战</title></programme>
+  <programme channel="CCTV6电影" start="20261216084800 +0800" stop="20261216102000 +0800"><title lang="zh">雷霆追击</title></programme>
+  <programme channel="CCTV6电影" start="20261216102000 +0800" stop="20261216120400 +0800"><title lang="zh">终极硬汉</title></programme>
+  <programme channel="CCTV6电影" start="20261216120400 +0800" stop="20261216121000 +0800"><title lang="zh">音乐电影欣赏</title></programme>
+  <programme channel="CCTV6电影" start="20261216121000 +0800" stop="20261216135100 +0800"><title lang="zh">狼皮袄</title></programme>
+  <programme channel="CCTV6电影" start="20261216135100 +0800" stop="20261216142100 +0800"><title lang="zh">我和我的祖国：前夜</title></programme>
+  <programme channel="CCTV6电影" start="20261216142100 +0800" stop="20261216163500 +0800"><title lang="zh">跳舞吧！爸爸</title></programme>
+  <programme channel="CCTV6电影" start="20261216163500 +0800" stop="20261216182100 +0800"><title lang="zh">枪响之后</title></programme>
+  <programme channel="CCTV6电影" start="20261216182100 +0800" stop="20261216201100 +0800"><title lang="zh">中国蓝盔</title></programme>
+  <programme channel="CCTV6电影" start="20261216201100 +0800" stop="20261216220000 +0800"><title lang="zh">黄金搭档：千金杀手</title></programme>
   <programme channel="CCTV6电影" start="20261216220000 +0800" stop="20261216221800 +0800"><title lang="zh">中国电影报道2026-350</title></programme>
-  <programme channel="CCTV6电影" start="20261216221800 +0800" stop="20261216222300 +0800"><title lang="zh">中国福利彩票阳光开奖2026-12-16</title></programme>
-  <programme channel="CCTV6电影" start="20261216222300 +0800" stop="20261216230000 +0800"><title lang="zh">地狱男爵：血皇后崛起（上）</title></programme>
+  <programme channel="CCTV6电影" start="20261216221800 +0800" stop="20261216222400 +0800"><title lang="zh">中国福利彩票阳光开奖2026-12-16</title></programme>
+  <programme channel="CCTV6电影" start="20261216222400 +0800" stop="20261216230000 +0800"><title lang="zh">绿山高谷（上）</title></programme>
   <programme channel="CCTV6电影" start="20261216230000 +0800" stop="20261216230100 +0800"><title lang="zh">中国体育彩票阳光开奖2026-12-16</title></programme>
-  <programme channel="CCTV6电影" start="20261216230100 +0800" stop="20261217002000 +0800"><title lang="zh">地狱男爵：血皇后崛起（下）</title></programme>
+  <programme channel="CCTV6电影" start="20261216230100 +0800" stop="20261217002000 +0800"><title lang="zh">绿山高谷（下）</title></programme>
   <programme channel="CCTV6电影" start="20261217002000 +0800" stop="20261217020300 +0800"><title lang="zh">刻在石磨上的勋章</title></programme>
   <programme channel="CCTV6电影" start="20261217020300 +0800" stop="20261217033100 +0800"><title lang="zh">浴火书魂</title></programme>
   <programme channel="CCTV6电影" start="20261217033100 +0800" stop="20261217063900 +0800"><title lang="zh">内联升传奇</title></programme>
@@ -1234,8 +1238,8 @@
   <programme channel="CCTV13新闻" start="20261216090000 +0800" stop="20261216100000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261216100000 +0800" stop="20261216110000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261216110000 +0800" stop="20261216120000 +0800"><title lang="zh">新闻直播间</title></programme>
-  <programme channel="CCTV13新闻" start="20261216120000 +0800" stop="20261216123300 +0800"><title lang="zh">新闻30分</title></programme>
-  <programme channel="CCTV13新闻" start="20261216123300 +0800" stop="20261216130000 +0800"><title lang="zh">法治在线</title></programme>
+  <programme channel="CCTV13新闻" start="20261216120000 +0800" stop="20261216123500 +0800"><title lang="zh">新闻30分</title></programme>
+  <programme channel="CCTV13新闻" start="20261216123500 +0800" stop="20261216130000 +0800"><title lang="zh">法治在线</title></programme>
   <programme channel="CCTV13新闻" start="20261216130000 +0800" stop="20261216140000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261216140000 +0800" stop="20261216150000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261216150000 +0800" stop="20261216160000 +0800"><title lang="zh">新闻直播间</title></programme>
@@ -3641,6 +3645,126 @@
   <programme channel="宁夏卫视" start="20261217222500 +0800" stop="20261217225500 +0800"><title lang="zh">丝路微短剧</title></programme>
   <programme channel="宁夏卫视" start="20261217225500 +0800" stop="20261217234100 +0800"><title lang="zh">幸福像花儿一样(18)</title></programme>
   <programme channel="宁夏卫视" start="20261217234100 +0800" stop="20261218002700 +0800"><title lang="zh">幸福像花儿一样(19)</title></programme>
+  <programme channel="重庆卫视" start="20261214233400 +0800" stop="20261215001900 +0800"><title lang="zh">锻刀之绝地重生(7)</title></programme>
+  <programme channel="重庆卫视" start="20261215001900 +0800" stop="20261215012500 +0800"><title lang="zh">中国故事</title></programme>
+  <programme channel="重庆卫视" start="20261215012500 +0800" stop="20261215023200 +0800"><title lang="zh">加油!好少年</title></programme>
+  <programme channel="重庆卫视" start="20261215023200 +0800" stop="20261215033200 +0800"><title lang="zh">谢谢你来了精华版</title></programme>
+  <programme channel="重庆卫视" start="20261215033200 +0800" stop="20261215043100 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261215043100 +0800" stop="20261215052100 +0800"><title lang="zh">中国故事</title></programme>
+  <programme channel="重庆卫视" start="20261215052100 +0800" stop="20261215055300 +0800"><title lang="zh">新燕子李三(39)</title></programme>
+  <programme channel="重庆卫视" start="20261215055300 +0800" stop="20261215064400 +0800"><title lang="zh">新燕子李三(40)</title></programme>
+  <programme channel="重庆卫视" start="20261215064400 +0800" stop="20261215070000 +0800"><title lang="zh">财经壹资讯</title></programme>
+  <programme channel="重庆卫视" start="20261215070000 +0800" stop="20261215070100 +0800"><title lang="zh">中华人民共和国国歌</title></programme>
+  <programme channel="重庆卫视" start="20261215070100 +0800" stop="20261215071100 +0800"><title lang="zh">重庆第1眼</title></programme>
+  <programme channel="重庆卫视" start="20261215071100 +0800" stop="20261215074000 +0800"><title lang="zh">中国故事</title></programme>
+  <programme channel="重庆卫视" start="20261215074000 +0800" stop="20261215075200 +0800"><title lang="zh">早间栏目</title></programme>
+  <programme channel="重庆卫视" start="20261215075200 +0800" stop="20261215075700 +0800"><title lang="zh">早间气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261215075700 +0800" stop="20261215082700 +0800"><title lang="zh">加油!好少年</title></programme>
+  <programme channel="重庆卫视" start="20261215082700 +0800" stop="20261215091500 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215091500 +0800" stop="20261215100300 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215100300 +0800" stop="20261215110200 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215110200 +0800" stop="20261215120000 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215120000 +0800" stop="20261215121700 +0800"><title lang="zh">第1眼新闻</title></programme>
+  <programme channel="重庆卫视" start="20261215121700 +0800" stop="20261215122000 +0800"><title lang="zh">午间气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261215122000 +0800" stop="20261215125000 +0800"><title lang="zh">午间专题</title></programme>
+  <programme channel="重庆卫视" start="20261215125000 +0800" stop="20261215134000 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215134000 +0800" stop="20261215142400 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215142400 +0800" stop="20261215151200 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215151200 +0800" stop="20261215160400 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215160400 +0800" stop="20261215165400 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215165400 +0800" stop="20261215174800 +0800"><title lang="zh">英雄剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261215174800 +0800" stop="20261215180600 +0800"><title lang="zh">第1眼新闻</title></programme>
+  <programme channel="重庆卫视" start="20261215180600 +0800" stop="20261215182500 +0800"><title lang="zh">财经壹资讯</title></programme>
+  <programme channel="重庆卫视" start="20261215182500 +0800" stop="20261215183000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="重庆卫视" start="20261215183000 +0800" stop="20261215185100 +0800"><title lang="zh">重庆新闻联播</title></programme>
+  <programme channel="重庆卫视" start="20261215185100 +0800" stop="20261215190000 +0800"><title lang="zh">今日关注</title></programme>
+  <programme channel="重庆卫视" start="20261215190000 +0800" stop="20261215193200 +0800"><title lang="zh">转播中央台新闻联播</title></programme>
+  <programme channel="重庆卫视" start="20261215193200 +0800" stop="20261215203200 +0800"><title lang="zh">传奇剧场:醒来</title></programme>
+  <programme channel="重庆卫视" start="20261215203200 +0800" stop="20261215212000 +0800"><title lang="zh">传奇剧场:醒来</title></programme>
+  <programme channel="重庆卫视" start="20261215212000 +0800" stop="20261215214100 +0800"><title lang="zh">发言人来了</title></programme>
+  <programme channel="重庆卫视" start="20261215214100 +0800" stop="20261215224200 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261215224200 +0800" stop="20261215232400 +0800"><title lang="zh">锻刀之绝地重生</title></programme>
+  <programme channel="重庆卫视" start="20261215232400 +0800" stop="20261215233400 +0800"><title lang="zh">风景区气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261215233400 +0800" stop="20261216000300 +0800"><title lang="zh">锻刀之绝地重生</title></programme>
+  <programme channel="重庆卫视" start="20261216000300 +0800" stop="20261216011400 +0800"><title lang="zh">中国故事</title></programme>
+  <programme channel="重庆卫视" start="20261216011400 +0800" stop="20261216022100 +0800"><title lang="zh">加油!好少年</title></programme>
+  <programme channel="重庆卫视" start="20261216022100 +0800" stop="20261216032300 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261216032300 +0800" stop="20261216042000 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261216042000 +0800" stop="20261216052100 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261216052100 +0800" stop="20261216055300 +0800"><title lang="zh">新燕子李三(43)</title></programme>
+  <programme channel="重庆卫视" start="20261216055300 +0800" stop="20261216064400 +0800"><title lang="zh">新燕子李三(44)</title></programme>
+  <programme channel="重庆卫视" start="20261216064400 +0800" stop="20261216070000 +0800"><title lang="zh">财经壹资讯</title></programme>
+  <programme channel="重庆卫视" start="20261216070000 +0800" stop="20261216070100 +0800"><title lang="zh">中华人民共和国国歌</title></programme>
+  <programme channel="重庆卫视" start="20261216070100 +0800" stop="20261216071000 +0800"><title lang="zh">重庆第1眼</title></programme>
+  <programme channel="重庆卫视" start="20261216071000 +0800" stop="20261216074000 +0800"><title lang="zh">中国故事</title></programme>
+  <programme channel="重庆卫视" start="20261216074000 +0800" stop="20261216075300 +0800"><title lang="zh">早间栏目</title></programme>
+  <programme channel="重庆卫视" start="20261216075300 +0800" stop="20261216075800 +0800"><title lang="zh">早间气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261216075800 +0800" stop="20261216082800 +0800"><title lang="zh">加油!好少年</title></programme>
+  <programme channel="重庆卫视" start="20261216082800 +0800" stop="20261216091500 +0800"><title lang="zh">飞虎队(35)</title></programme>
+  <programme channel="重庆卫视" start="20261216091500 +0800" stop="20261216100200 +0800"><title lang="zh">飞虎队(36)</title></programme>
+  <programme channel="重庆卫视" start="20261216100200 +0800" stop="20261216105800 +0800"><title lang="zh">飞虎队(37)</title></programme>
+  <programme channel="重庆卫视" start="20261216105800 +0800" stop="20261216120000 +0800"><title lang="zh">飞虎队(38)</title></programme>
+  <programme channel="重庆卫视" start="20261216120000 +0800" stop="20261216121700 +0800"><title lang="zh">第1眼新闻</title></programme>
+  <programme channel="重庆卫视" start="20261216121700 +0800" stop="20261216122000 +0800"><title lang="zh">午间气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261216122000 +0800" stop="20261216125000 +0800"><title lang="zh">午间专题</title></programme>
+  <programme channel="重庆卫视" start="20261216125000 +0800" stop="20261216134000 +0800"><title lang="zh">飞虎队(39)</title></programme>
+  <programme channel="重庆卫视" start="20261216134000 +0800" stop="20261216142400 +0800"><title lang="zh">飞虎队(40)</title></programme>
+  <programme channel="重庆卫视" start="20261216142400 +0800" stop="20261216151300 +0800"><title lang="zh">飞虎队(41)</title></programme>
+  <programme channel="重庆卫视" start="20261216151300 +0800" stop="20261216160500 +0800"><title lang="zh">飞虎队(42)</title></programme>
+  <programme channel="重庆卫视" start="20261216160500 +0800" stop="20261216165600 +0800"><title lang="zh">飞虎队(43)</title></programme>
+  <programme channel="重庆卫视" start="20261216165600 +0800" stop="20261216175000 +0800"><title lang="zh">飞虎队(44)</title></programme>
+  <programme channel="重庆卫视" start="20261216175000 +0800" stop="20261216180800 +0800"><title lang="zh">第1眼新闻</title></programme>
+  <programme channel="重庆卫视" start="20261216180800 +0800" stop="20261216182700 +0800"><title lang="zh">Lets meet渝见</title></programme>
+  <programme channel="重庆卫视" start="20261216182700 +0800" stop="20261216183000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="重庆卫视" start="20261216183000 +0800" stop="20261216190000 +0800"><title lang="zh">重庆新闻联播,今日关注</title></programme>
+  <programme channel="重庆卫视" start="20261216190000 +0800" stop="20261216193200 +0800"><title lang="zh">转播中央台新闻联播</title></programme>
+  <programme channel="重庆卫视" start="20261216193200 +0800" stop="20261216203200 +0800"><title lang="zh">醒来(8)</title></programme>
+  <programme channel="重庆卫视" start="20261216203200 +0800" stop="20261216212000 +0800"><title lang="zh">醒来(9)</title></programme>
+  <programme channel="重庆卫视" start="20261216212000 +0800" stop="20261216213000 +0800"><title lang="zh">重庆第1眼</title></programme>
+  <programme channel="重庆卫视" start="20261216213000 +0800" stop="20261216214100 +0800"><title lang="zh">国宝时刻(1)</title></programme>
+  <programme channel="重庆卫视" start="20261216214100 +0800" stop="20261216224300 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261216224300 +0800" stop="20261216232600 +0800"><title lang="zh">锻刀之绝地重生(10)</title></programme>
+  <programme channel="重庆卫视" start="20261216232600 +0800" stop="20261216232800 +0800"><title lang="zh">风景区气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261216232800 +0800" stop="20261216233800 +0800"><title lang="zh">国宝时刻(1)</title></programme>
+  <programme channel="重庆卫视" start="20261216233800 +0800" stop="20261217004200 +0800"><title lang="zh">锻刀之绝地重生(11)</title></programme>
+  <programme channel="重庆卫视" start="20261217004200 +0800" stop="20261217014700 +0800"><title lang="zh">中国故事</title></programme>
+  <programme channel="重庆卫视" start="20261217014700 +0800" stop="20261217025300 +0800"><title lang="zh">加油!好少年</title></programme>
+  <programme channel="重庆卫视" start="20261217025300 +0800" stop="20261217035800 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261217035800 +0800" stop="20261217052100 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261217052100 +0800" stop="20261217064400 +0800"><title lang="zh">剧场:新燕子李三</title></programme>
+  <programme channel="重庆卫视" start="20261217064400 +0800" stop="20261217070000 +0800"><title lang="zh">Lets meet渝见</title></programme>
+  <programme channel="重庆卫视" start="20261217070000 +0800" stop="20261217070100 +0800"><title lang="zh">中华人民共和国国歌</title></programme>
+  <programme channel="重庆卫视" start="20261217070100 +0800" stop="20261217071000 +0800"><title lang="zh">重庆第1眼</title></programme>
+  <programme channel="重庆卫视" start="20261217071000 +0800" stop="20261217073900 +0800"><title lang="zh">中国故事</title></programme>
+  <programme channel="重庆卫视" start="20261217073900 +0800" stop="20261217075100 +0800"><title lang="zh">早间栏目</title></programme>
+  <programme channel="重庆卫视" start="20261217075100 +0800" stop="20261217075600 +0800"><title lang="zh">早间气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261217075600 +0800" stop="20261217082600 +0800"><title lang="zh">加油!好少年</title></programme>
+  <programme channel="重庆卫视" start="20261217082600 +0800" stop="20261217091300 +0800"><title lang="zh">上午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217091300 +0800" stop="20261217100700 +0800"><title lang="zh">上午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217100700 +0800" stop="20261217110400 +0800"><title lang="zh">上午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217110400 +0800" stop="20261217120000 +0800"><title lang="zh">上午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217120000 +0800" stop="20261217121700 +0800"><title lang="zh">第1眼新闻</title></programme>
+  <programme channel="重庆卫视" start="20261217121700 +0800" stop="20261217121900 +0800"><title lang="zh">午间气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261217121900 +0800" stop="20261217124900 +0800"><title lang="zh">午间专题</title></programme>
+  <programme channel="重庆卫视" start="20261217124900 +0800" stop="20261217134000 +0800"><title lang="zh">下午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217134000 +0800" stop="20261217142300 +0800"><title lang="zh">下午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217142300 +0800" stop="20261217151300 +0800"><title lang="zh">下午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217151300 +0800" stop="20261217160400 +0800"><title lang="zh">下午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217160400 +0800" stop="20261217174800 +0800"><title lang="zh">下午剧场:飞虎队</title></programme>
+  <programme channel="重庆卫视" start="20261217174800 +0800" stop="20261217180600 +0800"><title lang="zh">第1眼新闻</title></programme>
+  <programme channel="重庆卫视" start="20261217180600 +0800" stop="20261217182500 +0800"><title lang="zh">财经壹资讯</title></programme>
+  <programme channel="重庆卫视" start="20261217182500 +0800" stop="20261217183000 +0800"><title lang="zh">天气预报</title></programme>
+  <programme channel="重庆卫视" start="20261217183000 +0800" stop="20261217190000 +0800"><title lang="zh">重庆新闻联播,今日关注</title></programme>
+  <programme channel="重庆卫视" start="20261217190000 +0800" stop="20261217193300 +0800"><title lang="zh">转播中央台新闻联播</title></programme>
+  <programme channel="重庆卫视" start="20261217193300 +0800" stop="20261217203200 +0800"><title lang="zh">经典剧场:醒来</title></programme>
+  <programme channel="重庆卫视" start="20261217203200 +0800" stop="20261217212000 +0800"><title lang="zh">经典剧场:醒来</title></programme>
+  <programme channel="重庆卫视" start="20261217212000 +0800" stop="20261217213000 +0800"><title lang="zh">重庆第1眼</title></programme>
+  <programme channel="重庆卫视" start="20261217213000 +0800" stop="20261217214600 +0800"><title lang="zh">纪录片</title></programme>
+  <programme channel="重庆卫视" start="20261217214600 +0800" stop="20261217223400 +0800"><title lang="zh">谢谢你来了</title></programme>
+  <programme channel="重庆卫视" start="20261217223400 +0800" stop="20261217230400 +0800"><title lang="zh">纪录片</title></programme>
+  <programme channel="重庆卫视" start="20261217230400 +0800" stop="20261217234600 +0800"><title lang="zh">剧场:锻刀之绝地重生</title></programme>
+  <programme channel="重庆卫视" start="20261217234600 +0800" stop="20261217235400 +0800"><title lang="zh">风景区气象服务</title></programme>
+  <programme channel="重庆卫视" start="20261217235400 +0800" stop="20261218004400 +0800"><title lang="zh">剧场:锻刀之绝地重生</title></programme>
   <programme channel="三沙卫视" start="20261215000000 +0800" stop="20261215004000 +0800"><title lang="zh">风尚潮</title></programme>
   <programme channel="三沙卫视" start="20261215004000 +0800" stop="20261215012000 +0800"><title lang="zh">动画片</title></programme>
   <programme channel="三沙卫视" start="20261215012000 +0800" stop="20261215020000 +0800"><title lang="zh">走向蔚蓝-海洋纪录片展播</title></programme>
