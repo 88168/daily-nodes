@@ -706,8 +706,8 @@
   <programme channel="CCTV7国防军事" start="20261216193300 +0800" stop="20261216200300 +0800"><title lang="zh">军事报道</title></programme>
   <programme channel="CCTV7国防军事" start="20261216200300 +0800" stop="20261216200900 +0800"><title lang="zh">国防微视频-军歌嘹亮-精武之歌（强军精武红四连）</title></programme>
   <programme channel="CCTV7国防军事" start="20261216200900 +0800" stop="20261216204300 +0800"><title lang="zh">防务新观察-2026-350</title></programme>
-  <programme channel="CCTV7国防军事" start="20261216204300 +0800" stop="20261216211600 +0800"><title lang="zh">军事纪实-2026-250</title></programme>
-  <programme channel="CCTV7国防军事" start="20261216211600 +0800" stop="20261216215200 +0800"><title lang="zh">军迷行天下-2026-50</title></programme>
+  <programme channel="CCTV7国防军事" start="20261216204300 +0800" stop="20261216212000 +0800"><title lang="zh">军事纪实-2026-250</title></programme>
+  <programme channel="CCTV7国防军事" start="20261216212000 +0800" stop="20261216215200 +0800"><title lang="zh">军迷行天下-2026-50</title></programme>
   <programme channel="CCTV7国防军事" start="20261216215200 +0800" stop="20261216224300 +0800"><title lang="zh">五星剧场-沉默的荣耀3/39</title></programme>
   <programme channel="CCTV7国防军事" start="20261216224300 +0800" stop="20261216233500 +0800"><title lang="zh">五星剧场-沉默的荣耀4/39</title></programme>
   <programme channel="CCTV7国防军事" start="20261216233500 +0800" stop="20261217000900 +0800"><title lang="zh">军事纪实-2026-250</title></programme>
@@ -1988,7 +1988,39 @@
   <programme channel="江苏卫视" start="20261216221300 +0800" stop="20261216230000 +0800"><title lang="zh">大道之行：我们的“十五五”第6集</title></programme>
   <programme channel="江苏卫视" start="20261216230000 +0800" stop="20261216231600 +0800"><title lang="zh">晚间新闻</title></programme>
   <programme channel="江苏卫视" start="20261216231600 +0800" stop="20261217000000 +0800"><title lang="zh">面具</title></programme>
-  <programme channel="江苏卫视" start="20261217000000 +0800" stop="20261217235900 +0800"><title lang="zh"></title></programme>
+  <programme channel="江苏卫视" start="20261217000000 +0800" stop="20261217001100 +0800"><title lang="zh">面具</title></programme>
+  <programme channel="江苏卫视" start="20261217001100 +0800" stop="20261217010600 +0800"><title lang="zh">面具</title></programme>
+  <programme channel="江苏卫视" start="20261217010600 +0800" stop="20261217015700 +0800"><title lang="zh">面具</title></programme>
+  <programme channel="江苏卫视" start="20261217015700 +0800" stop="20261217024700 +0800"><title lang="zh">面具</title></programme>
+  <programme channel="江苏卫视" start="20261217024700 +0800" stop="20261217031200 +0800"><title lang="zh">国宝时刻</title></programme>
+  <programme channel="江苏卫视" start="20261217031200 +0800" stop="20261217033800 +0800"><title lang="zh">国宝时刻</title></programme>
+  <programme channel="江苏卫视" start="20261217033800 +0800" stop="20261217041900 +0800"><title lang="zh">中华书院</title></programme>
+  <programme channel="江苏卫视" start="20261217041900 +0800" stop="20261217051100 +0800"><title lang="zh">我在岛屿读书</title></programme>
+  <programme channel="江苏卫视" start="20261217051100 +0800" stop="20261217060200 +0800"><title lang="zh">我在岛屿读书</title></programme>
+  <programme channel="江苏卫视" start="20261217060200 +0800" stop="20261217063000 +0800"><title lang="zh">约见名医</title></programme>
+  <programme channel="江苏卫视" start="20261217063000 +0800" stop="20261217070000 +0800"><title lang="zh">江南文脉</title></programme>
+  <programme channel="江苏卫视" start="20261217070000 +0800" stop="20261217070300 +0800"><title lang="zh">中华人民共和国国歌</title></programme>
+  <programme channel="江苏卫视" start="20261217070300 +0800" stop="20261217072300 +0800"><title lang="zh">江苏新时空</title></programme>
+  <programme channel="江苏卫视" start="20261217072300 +0800" stop="20261217073000 +0800"><title lang="zh">国宝时刻第二季 第1集</title></programme>
+  <programme channel="江苏卫视" start="20261217073000 +0800" stop="20261217082100 +0800"><title lang="zh">我爱古诗词</title></programme>
+  <programme channel="江苏卫视" start="20261217082100 +0800" stop="20261217090900 +0800"><title lang="zh">战旗如画</title></programme>
+  <programme channel="江苏卫视" start="20261217090900 +0800" stop="20261217095700 +0800"><title lang="zh">战旗如画</title></programme>
+  <programme channel="江苏卫视" start="20261217095700 +0800" stop="20261217120000 +0800"><title lang="zh">银荔大剧秀</title></programme>
+  <programme channel="江苏卫视" start="20261217120000 +0800" stop="20261217123100 +0800"><title lang="zh">正午江苏</title></programme>
+  <programme channel="江苏卫视" start="20261217123100 +0800" stop="20261217142400 +0800"><title lang="zh">非诚勿扰</title></programme>
+  <programme channel="江苏卫视" start="20261217142400 +0800" stop="20261217164200 +0800"><title lang="zh">新相亲大会</title></programme>
+  <programme channel="江苏卫视" start="20261217164200 +0800" stop="20261217174400 +0800"><title lang="zh">温暖的客栈</title></programme>
+  <programme channel="江苏卫视" start="20261217174400 +0800" stop="20261217180000 +0800"><title lang="zh">润物无声 第4集</title></programme>
+  <programme channel="江苏卫视" start="20261217180000 +0800" stop="20261217183000 +0800"><title lang="zh">新闻眼</title></programme>
+  <programme channel="江苏卫视" start="20261217183000 +0800" stop="20261217190000 +0800"><title lang="zh">江苏新时空</title></programme>
+  <programme channel="江苏卫视" start="20261217190000 +0800" stop="20261217193300 +0800"><title lang="zh">新闻联播</title></programme>
+  <programme channel="江苏卫视" start="20261217193300 +0800" stop="20261217202300 +0800"><title lang="zh">此刻的生活 第5集</title></programme>
+  <programme channel="江苏卫视" start="20261217202300 +0800" stop="20261217211000 +0800"><title lang="zh">此刻的生活 第6集</title></programme>
+  <programme channel="江苏卫视" start="20261217211000 +0800" stop="20261217211800 +0800"><title lang="zh">国宝时刻第二季 第2集</title></programme>
+  <programme channel="江苏卫视" start="20261217211800 +0800" stop="20261217215900 +0800"><title lang="zh">你所不知道的水韵江苏4</title></programme>
+  <programme channel="江苏卫视" start="20261217215900 +0800" stop="20261217230000 +0800"><title lang="zh">音乐缘计划3歌手集结</title></programme>
+  <programme channel="江苏卫视" start="20261217230000 +0800" stop="20261217231600 +0800"><title lang="zh">晚间新闻</title></programme>
+  <programme channel="江苏卫视" start="20261217231600 +0800" stop="20261218000000 +0800"><title lang="zh">面具</title></programme>
   <programme channel="北京卫视" start="20261214232300 +0800" stop="20261215000300 +0800"><title lang="zh">伟大的长征</title></programme>
   <programme channel="北京卫视" start="20261215000300 +0800" stop="20261215003600 +0800"><title lang="zh">续命-心跳背后(3)</title></programme>
   <programme channel="北京卫视" start="20261215003600 +0800" stop="20261215013800 +0800"><title lang="zh">养生堂</title></programme>
