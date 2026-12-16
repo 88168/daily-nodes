@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-harvest_nodes.py v3 — 免费节点收割（sing-box 真连通测试）
+harvest_nodes.py v4 — 免费节点收割（真测 + 国内可达性优先筛选）
 
 从多个维护中的公开聚合源抓取 ss/vmess/vless/trojan/hysteria2 节点，
 去重 -> TCP 并发测速（过滤死节点）-> 按延迟排序并做地区/协议多样性限额
@@ -13,6 +13,16 @@ harvest_nodes.py v3 — 免费节点收割（sing-box 真连通测试）
   两次 204 才入选；hysteria2 同样真测，不再未测保留。
 - 真测在 GitHub Actions 海外进行，通过只证明协议真通，不保证国内不被墙
   （IP/SNI 可能被墙）。最终以手机 QX url-test 实测为准。
+- v3 实测教训（2026-12-16）：海外真测 800 通过 434，选 80
+  （ss 38/vmess 8/trojan 2/vless 18/hy2 14），国内 QX 只有 2 有效。
+  v3 评分以海外延迟为主、近大陆仅 -35 分、协议只给 trojan/vless -8，
+  ss 保底 8 个+上限 55%、hy2 配额 15 个、OTHER 地区不限额，
+  选出的多是远地区明文 ss 与 UDP hy2，国内最容易被拦。
+- v4 改为国内可达性优先：地域（近大陆 >> 亚洲其它 > 未知 > 远地区，
+  名字判定 + IP 地理批量查询兜底）与协议/传输（Reality、ws+TLS、
+  trojan/vless+TLS 优先；明文 ss/vmess、hy2 UDP 大幅降权并限额）
+  权重压过海外延迟（延迟贡献封顶）；扩亚洲/Reality 占比高的源；
+  单源截断改为按预评分取优，不再按文件顺序取前 N。
 - sing-box 不可用或真测通过太少时不覆盖旧订阅（fail closed）。
 - 免费节点不可信，不要走银行/重要账号流量。
 
@@ -78,6 +88,31 @@ SOURCES = [
     # Surfboardv2ray TGParse 混合
     ("tgparse-mixed",
      "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/mixed"),
+    # ---- v4 新增（2026-12-16 逐个实拉验证 HTTP 200 且为节点列表）----
+    # lemonnova：每日实测、亚洲优先（HK/SG/TW），量小但质量高
+    ("lemonnova-nodes",
+     "https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/sub/nodes.txt"),
+    # free18：Reality 占比高（实拉 205 个中 Reality 96、TLS 标记 128）
+    ("free18",
+     "https://raw.githubusercontent.com/free18/v2ray/main/v.txt"),
+    # Barabama：量大（实拉 3333 个，亚洲命名 545、Reality 698），
+    # 靠预评分截断取优，不按文件顺序取
+    ("barabama",
+     "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodev2ray.txt"),
+    # ermaozi：12 小时更新（实拉 423 个，亚洲命名 75）
+    ("ermaozi",
+     "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt"),
+    # peasoft NoMoreWalls（实拉 365 个，亚洲命名 72）
+    ("peasoft",
+     "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt"),
+    # node-sub-zixf（实拉 844 个，Reality 129、亚洲命名 57）
+    ("node-sub-zixf",
+     "https://raw.githubusercontent.com/chenzhihan1751-cyber/node-sub-zixf/main/sub/v2ray.txt"),
+    # free-nodes/v2rayfree：量小、Reality 占比高（实拉 61 个中 27）
+    ("free-nodes",
+     "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
+    # 注：mahdibland Eternity（ss 148/200、偏美国）与 ALIILAPRO
+    # （vmess 泛滥、亚洲命名 1/348）实拉后判定不适合国内筛选，未加。
 ]
 
 PROTOCOLS = ("vless", "vmess", "trojan", "ss", "hysteria2", "hy2")
@@ -245,15 +280,22 @@ def dedupe_key(node):
 # 源质量权重（越小越优先）：上游已实测打分的源排前面。
 # 本地测速不可靠（透明代理环境）时按此排序兜底。
 SOURCE_RANK = {
-    "pattn-verified": 0,       # 上游已 TCP/TLS 验证、按延迟排序
-    "morpheusadam-lite": 1,    # 上游每日 TLS 实测打分精选
-    "pawdroid": 2,             # 人工测速、偏国内可用
-    "pawdroid-en": 2,
-    "morpheusadam-best": 3,
-    "barry-far": 4,
-    "ghafas-all-plain": 5,
-    "tgparse-mixed": 6,
-    "patterniha": 7,
+    "lemonnova-nodes": 0,      # 每日实测、亚洲优先（量小）
+    "pawdroid": 1,             # 人工测速、偏国内可用
+    "pawdroid-en": 1,
+    "free18": 1,               # Reality 占比高
+    "pattn-verified": 2,       # 上游已 TCP/TLS 验证、按延迟排序
+    "morpheusadam-lite": 2,    # 上游每日 TLS 实测打分精选
+    "barabama": 3,             # 量大、亚洲/Reality 多，靠预评分截断
+    "ermaozi": 3,
+    "peasoft": 3,
+    "node-sub-zixf": 4,
+    "free-nodes": 4,
+    "morpheusadam-best": 5,
+    "barry-far": 6,
+    "ghafas-all-plain": 7,
+    "tgparse-mixed": 7,
+    "patterniha": 8,
     "openproxylist": 8,
 }
 
@@ -342,101 +384,261 @@ def tcp_latency(node, timeout):
 
 
 def rename_with_latency(node):
-    """节点名加延迟前缀，保留原名供 QX 地区正则分组。vmess 名在 JSON 内，不动。"""
+    """节点名加 [延迟 地区 传输] 前缀，保留原名供 QX 地区正则分组；
+    用户 QX 实测后能直接报活的是哪类。vmess 改 JSON 内 ps。"""
     uri = node["uri"]
+    region = node.get("region_eff") or node.get("region") or "OTHER"
+    tclass = node.get("tclass") or transport_class(node)
+    lat = f"{node['latency']}ms " if node["latency"] is not None else ""
+    prefix = f"[{lat}{region} {tclass}] "
     if node["proto"] == "vmess":
+        cfg = vmess_cfg(uri)
+        if cfg is not None:
+            cfg["ps"] = (prefix + str(cfg.get("ps", ""))).strip()
+            body = base64.b64encode(
+                json.dumps(cfg, ensure_ascii=False).encode()).decode()
+            return "vmess://" + body
         return uri
     base = uri.split("#", 1)[0]
-    prefix = f"[{node['latency']}ms] " if node["latency"] is not None else ""
     label = f"{prefix}{node['name']}".strip()
     if not node["name"]:
-        label = f"{prefix}{node['region']} {node['proto']}".strip()
+        label = f"{prefix}{region} {node['proto']}".strip()
     return base + "#" + urllib.parse.quote(label)
 
 
-NEAR_CN={"HK","TW","JP","SG","KR"}
+# ---------------------------------------------------------------------------
+# v4 国内可达性评分：地域与协议/传输权重压过海外延迟。
+# 理由：海外真测通过只证明协议通；国内被拦主要看 IP 地域与流量特征——
+# 明文 ss/vmess 无 TLS 伪装、特征易识别，hy2 走 UDP 易被限速/拦截，
+# Reality/ws+TLS/trojan/vless+TLS 外观接近正常 HTTPS，存活率更高；
+# 近大陆（HK/TW/JP/SG/KR）IP 段被墙概率与延迟都低于远地区。
+# 海外延迟只作同档内排序，贡献封顶，避免 Actions 附近的欧美节点
+# 靠低延迟挤掉近大陆节点（v3 的主要问题）。
+# ---------------------------------------------------------------------------
+NEAR_CN = {"HK", "TW", "JP", "SG", "KR", "MO"}
+ASIA_OTHER = {"VN", "TH", "MY", "ID", "PH", "IN", "KH", "LA", "MM", "BN"}
+# 已知远地区（名字或 IP 地理判定）：降权但不误杀，留多样性
+FAR_REGIONS = {"US", "CA", "GB", "DE", "FR", "NL", "CH", "SE", "FI",
+               "PL", "ES", "IT", "AU", "BR", "AE", "TR", "RU", "IR"}
+
+TRANSPORT_SCORE = {
+    "reality": -600,   # Reality：借真站 TLS 指纹，国内存活率最高档
+    "ws-tls": -500,    # ws+TLS：可走 CDN，IP 被墙时靠域名/CDN 续命
+    "tls": -450,       # trojan / vless+TLS / vmess+TLS
+    "plain": 250,      # vmess 无 TLS / vless 无加密
+    "ss": 350,         # ss 无 TLS 伪装，特征明显
+    "hy2": 500,        # UDP：国内易限速/拦截
+}
+CF_HTTPS_PORTS = {443, 8443, 2053, 2083, 2087, 2096}
+
+
+def transport_class(node):
+    """协议/传输分类：reality / ws-tls / tls / plain / ss / hy2。"""
+    proto, uri = node["proto"], node["uri"]
+    try:
+        if proto == "hysteria2":
+            return "hy2"
+        if proto == "ss":
+            return "ss"
+        if proto == "vmess":
+            cfg = vmess_cfg(uri) or {}
+            tls = str(cfg.get("tls", "")).lower() == "tls"
+            ws = str(cfg.get("net", "tcp")).lower() == "ws"
+            if tls:
+                return "ws-tls" if ws else "tls"
+            return "plain"
+        q = qparams(uri)
+        security = (q.get("security") or "").lower()
+        ws = (q.get("type") or "tcp").lower() == "ws"
+        if proto == "vless" and security == "reality":
+            return "reality"
+        if proto == "trojan":
+            # trojan 默认 TLS（security 缺省或 tls）；显式 none 才是明文
+            if security == "none":
+                return "plain"
+            return "ws-tls" if ws else "tls"
+        if proto == "vless":
+            if security == "tls":
+                return "ws-tls" if ws else "tls"
+            return "plain"
+    except Exception:
+        pass
+    return "plain"
+
+
+def region_from_host(host):
+    """域名本身的地域线索：ccTLD 与独立标签（hk./jp1. 等）。判定不了 None。"""
+    host = (host or "").lower()
+    for tld, code in ((".hk", "HK"), (".tw", "TW"), (".jp", "JP"),
+                      (".sg", "SG"), (".kr", "KR")):
+        if host.endswith(tld):
+            return code
+    m = re.search(r"(?:^|[.-])(hk|tw|jp|sg|kr)(?:\d*)(?:[.-]|$)", host)
+    if m:
+        return m.group(1).upper()
+    return None
+
+
+def effective_region(node):
+    """地区判定优先级：IP 地理 > 节点名 > 域名线索 > OTHER（未知不误杀）。"""
+    return (node.get("geo") or node.get("region_eff")
+            or (node["region"] if node.get("region") not in (None, "OTHER")
+                else region_from_host(node["host"]) or "OTHER"))
+
+
+def region_score(region):
+    if region in NEAR_CN:
+        return -500
+    if region in ASIA_OTHER:
+        return -250
+    if region in FAR_REGIONS:
+        return 300
+    return 0  # OTHER/未知：不奖励也不重罚，靠传输档位决定
+
+
 def score(n):
-    if n["latency"] is None:
-        return 9999+SOURCE_RANK.get(n["source"],9)*10
-    sc=n["latency"]+n.get("jitter",0)*0.5
-    sc+=SOURCE_RANK.get(n["source"],9)*8
-    sc-=min(n.get("seen",1)-1,4)*20          # 多源同时出现=更稳
-    sc-=min(n.get("history",0),5)*15        # 上轮存活加分
-    if n["region"] in NEAR_CN: sc-=35       # 近大陆延迟低
-    if n["host"].endswith(".workers.dev"): sc+=45  # CF免费Worker易限流失效
-    if n["port"]==443: sc-=10
-    if n["proto"] in ("trojan","vless"): sc-=8
+    """国内可达性评分，越小越优先。海外延迟贡献封顶 300 分。"""
+    tclass = n.get("tclass") or transport_class(n)
+    region = effective_region(n)
+    sc = TRANSPORT_SCORE.get(tclass, 250) + region_score(region)
+    if n.get("latency") is not None:
+        sc += min(n["latency"], 600) * 0.5
+    else:
+        sc += 150  # 未测（预筛阶段）中性值
+    sc += SOURCE_RANK.get(n["source"], 9) * 6
+    sc -= min(n.get("seen", 1) - 1, 4) * 20   # 多源同时出现=更稳
+    sc -= min(n.get("history", 0), 5) * 15    # 上轮存活加分
+    if n["host"].endswith((".workers.dev", ".pages.dev")):
+        sc += 120  # CF 免费 Worker 域名易被墙/限流（ws-tls 档位仍可入选）
+    if n["port"] == 443:
+        sc -= 80
+    elif n["port"] in CF_HTTPS_PORTS:
+        sc -= 40
+    elif n["port"] > 10000:
+        sc += 40   # 高位随机端口更像代理、更易被拦
     return sc
+
+
+def enrich_geo(nodes, max_hosts=1200, deadline_s=75):
+    """IP 字面量主机批量查地理（ip-api.com 免费批量接口，HTTP、每批<=100、
+    15 次/分钟、无需 key）。域名不查：CDN anycast 地理误导。
+    任何失败（接口挂/限流/超时）直接放弃剩余批次，保留名字判定，
+    绝不拖垮主流程。返回成功判定数。"""
+    ip_nodes = {}
+    for n in sorted(nodes, key=score):
+        try:
+            ipaddress.ip_address(n["host"])
+        except ValueError:
+            continue
+        ip_nodes.setdefault(n["host"], []).append(n)
+        if len(ip_nodes) >= max_hosts:
+            break
+    hosts = list(ip_nodes)
+    if not hosts:
+        return 0
+    done = 0
+    end = time.time() + deadline_s
+    for i in range(0, len(hosts), 100):
+        if time.time() > end:
+            log("  geo 查询超时，剩余批次放弃（保留名字判定）")
+            break
+        batch = hosts[i:i + 100]
+        body = json.dumps([{"query": h,
+                            "fields": "status,countryCode,query"}
+                           for h in batch]).encode()
+        req = urllib.request.Request(
+            "http://ip-api.com/batch", data=body,
+            headers={"Content-Type": "application/json",
+                     "User-Agent": "node-harvest/4"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                results = json.loads(resp.read().decode("utf-8", "ignore"))
+        except Exception as exc:
+            log(f"  geo 查询失败（{type(exc).__name__}），放弃 geo，"
+                f"保留名字判定")
+            break
+        for item in results if isinstance(results, list) else []:
+            if item.get("status") == "success" and item.get("countryCode"):
+                for n in ip_nodes.get(item.get("query"), []):
+                    n["geo"] = item["countryCode"]
+                    done += 1
+        if i + 100 < len(hosts):
+            time.sleep(4.2)  # 免费批量接口 15 次/分钟
+    log(f"  geo 判定完成：{done} 个节点拿到 IP 地理国家")
+    return done
+
 
 def select_top(nodes, limit):
     """
-    多样性选择：先按延迟排序贪心选取，带限额：
-    - 单协议 <= 55%（vless 泛滥时保住 trojan/ss/hy2）
-    - 单地区 <= 30%（OTHER 不限额，名字没写地区的太多）
-    - 单主机 <= 2 个（同服务器多端口不刷屏）
-    第一轮带限额选不满时，第二轮放宽限额补齐。
-    hysteria2 无 TCP 延迟，单独配额最多 10 个排在后面。
+    v4 优选：按国内可达性评分贪心选取，带构成限额（选满 80 时）：
+    - ss <= 12、hy2 <= 6、明文类（ss+plain）<= 16：国内最易被拦的限额
+    - 已知远地区 <= 24、未知地区 OTHER <= 32：给近大陆/亚洲留位置
+    - 单协议 <= 55%、单地区 <= 30%（近大陆单地区可到 30%）、单主机 <= 2
+    - 每类保留少量保底（ss/hy2/vmess/trojan 各最多 4），
+      方便 QX 实测对照哪类活；保底也受限额约束。
+    好节点不够时逐级放宽限额补齐，绝不选不满。
     """
-    def sort_key(n):
-        # 有真实延迟按延迟；测速不可靠时 latency=None，按源质量权重排
-        return (0, score(n)) if n["latency"] is not None else (1, score(n))
-
-    tcp_nodes = sorted(
-        [n for n in nodes if n["proto"] != "hysteria2"
-         and (n["latency"] is not None or n.get("untested_ok"))],
-        key=sort_key)
-    hy2_nodes = sorted([n for n in nodes if n["proto"] == "hysteria2"],
-                       key=sort_key)
-    proto_cap = max(10, int(limit * 0.55))
-    region_cap = max(8, int(limit * 0.25))
-    hy2_quota = min(15, limit // 5)
-
+    for n in nodes:
+        n.setdefault("tclass", transport_class(n))
+        n["region_eff"] = effective_region(n)
+    ranked = sorted(nodes, key=score)
+    caps = {
+        "proto": max(10, int(limit * 0.55)),
+        "ss": max(4, int(limit * 0.15)),
+        "hy2": max(3, int(limit * 0.08)),
+        "plain_all": max(6, int(limit * 0.20)),
+        "far": max(8, int(limit * 0.30)),
+        "other": max(10, int(limit * 0.40)),
+        "region": max(8, int(limit * 0.30)),
+        "host": 2,
+    }
     selected, chosen = [], set()
-    proto_count, region_count, host_count = Counter(), Counter(), Counter()
+    cnt = Counter()
 
-    def try_add(node, cap_scale=1.0):
-        key = dedupe_key(node)
+    def buckets(n):
+        b = [("proto", n["proto"]), ("region", n["region_eff"]),
+             ("host", n["host"])]
+        if n["proto"] == "ss":
+            b.append(("ss", "ss"))
+        if n["proto"] == "hysteria2":
+            b.append(("hy2", "hy2"))
+        if n["tclass"] in ("ss", "plain", "hy2"):
+            b.append(("plain_all", "plain_all"))
+        if n["region_eff"] in FAR_REGIONS:
+            b.append(("far", "far"))
+        if n["region_eff"] == "OTHER":
+            b.append(("other", "other"))
+        return b
+
+    def try_add(n, cap_scale=1.0):
+        key = dedupe_key(n)
         if key in chosen:
             return False
         if cap_scale > 0:
-            if proto_count[node["proto"]] >= proto_cap * cap_scale:
-                return False
-            if (node["region"] != "OTHER"
-                    and region_count[node["region"]] >= region_cap * cap_scale):
-                return False
-            if host_count[node["host"]] >= 3:
-                return False
+            for kind, val in buckets(n):
+                if cnt[(kind, val)] >= caps[kind] * cap_scale:
+                    return False
         chosen.add(key)
-        selected.append(node)
-        proto_count[node["proto"]] += 1
-        region_count[node["region"]] += 1
-        host_count[node["host"]] += 1
+        selected.append(n)
+        for kind, val in buckets(n):
+            cnt[(kind, val)] += 1
         return True
 
-    tcp_target = limit - min(hy2_quota, len(hy2_nodes))
-    # 协议保底：每种 TCP 协议先留最多 8 个最优，保证 QX 兼容协议不缺席
-    for proto in ("ss", "vmess", "trojan", "vless"):
-        floor = [n for n in tcp_nodes if n["proto"] == proto][:8]
-        for node in floor:
-            if len(selected) < tcp_target:
-                try_add(node, cap_scale=1.0)
-    # 逐级放宽限额：1.0 -> 1.6 -> 不限，直到选满
+    # 多样性保底：每种协议最优的几个先入选（受限额约束）
+    for proto in ("trojan", "vmess", "ss", "hysteria2"):
+        floor = [n for n in ranked if n["proto"] == proto][:4]
+        for n in floor:
+            if len(selected) < limit:
+                try_add(n, cap_scale=1.0)
     for cap_scale in (1.0, 1.6, 0):
-        for node in tcp_nodes:
-            if len(selected) >= tcp_target:
-                break
-            try_add(node, cap_scale=cap_scale)
-        if len(selected) >= tcp_target:
-            break
-    for node in hy2_nodes[:hy2_quota]:
-        if len(selected) >= limit:
-            break
-        try_add(node, cap_scale=0)
-    if len(selected) < limit:  # 还不满，用剩余 TCP 节点补
-        for node in tcp_nodes:
+        for n in ranked:
             if len(selected) >= limit:
                 break
-            try_add(node, cap_scale=0)
+            try_add(n, cap_scale=cap_scale)
+        if len(selected) >= limit:
+            break
+    # 输出顺序按评分（QX 里靠前的更可能活）
+    selected.sort(key=score)
     return selected
 
 
@@ -861,49 +1063,82 @@ def real_test(nodes, singbox_bin, workers, timeout, deadline_s):
 
 
 def select_candidates(nodes, cap):
-    """真测候选优选：协议轮转保多样性 + 单主机/单 /24 限额，
-    防止 CF 边缘假节点（同 IP 段大量重复）挤占真测名额。"""
-    by_proto = defaultdict(list)
-    for n in sorted(nodes, key=score):
-        by_proto[n["proto"]].append(n)
-    order = ["ss", "vmess", "trojan", "vless", "hysteria2"]
-    selected, host_count, net_count = [], Counter(), Counter()
-    cf_like = [0]
+    """真测候选优选（v4）：按国内可达性评分贪心 + 构成限额，
+    真测名额优先给近大陆/Reality/TLS 节点，不再五协议平均轮转
+    （v3 轮转让 ss/hy2 占了大量真测名额）。限额：ss<=15%、
+    hy2<=8%、明文类<=20%、远地区<=35%、OTHER<=45%、CF 免费域名<=25、
+    单主机<=2、单 /24<=4。好候选不够时逐级放宽。"""
+    for n in nodes:
+        n.setdefault("tclass", transport_class(n))
+        n["region_eff"] = effective_region(n)
+    ranked = sorted(nodes, key=score)
+    caps = {"proto": max(30, int(cap * 0.60)),
+            "ss": max(20, int(cap * 0.15)),
+            "hy2": max(10, int(cap * 0.08)),
+            "plain_all": max(30, int(cap * 0.20)),
+            "far": max(40, int(cap * 0.35)),
+            "other": max(60, int(cap * 0.45)),
+            "cf": 25}
+    selected, chosen = [], set()
+    cnt, host_count, net_count = Counter(), Counter(), Counter()
 
-    def try_add(n):
-        if host_count[n["host"]] >= 2:
-            return False
+    def net_of(n):
         try:
             ip = ipaddress.ip_address(n["host"])
-            net = str(ipaddress.ip_network(f"{ip}/24", strict=False)) \
+            return str(ipaddress.ip_network(f"{ip}/24", strict=False)) \
                 if ip.version == 4 else str(ip)
         except ValueError:
-            net = n["host"]
-        if net_count[net] >= 4:
+            return n["host"]
+
+    def try_add(n, cap_scale=1.0):
+        key = dedupe_key(n)
+        if key in chosen or host_count[n["host"]] >= 2:
             return False
-        if n["host"].endswith((".workers.dev", ".pages.dev")):
-            if cf_like[0] >= 40:
-                return False
-            cf_like[0] += 1
-        host_count[n["host"]] += 1
-        net_count[net] += 1
+        if net_count[net_of(n)] >= 4:
+            return False
+        if cap_scale > 0:
+            checks = [("proto", n["proto"])]
+            if n["proto"] == "ss":
+                checks.append("ss")
+            if n["proto"] == "hysteria2":
+                checks.append("hy2")
+            if n["tclass"] in ("ss", "plain", "hy2"):
+                checks.append("plain_all")
+            if n["region_eff"] in FAR_REGIONS:
+                checks.append("far")
+            if n["region_eff"] == "OTHER":
+                checks.append("other")
+            if n["host"].endswith((".workers.dev", ".pages.dev")):
+                checks.append("cf")
+            for kind in checks:
+                cap_key = kind[0] if isinstance(kind, tuple) else kind
+                if cnt[kind] >= caps[cap_key] * cap_scale:
+                    return False
+            for kind in checks:
+                cnt[kind] += 1
+        chosen.add(key)
         selected.append(n)
+        host_count[n["host"]] += 1
+        net_count[net_of(n)] += 1
         return True
 
-    idx = {p: 0 for p in order}
-    while len(selected) < cap:
-        progressed = False
-        for proto in order:
-            lst = by_proto.get(proto, [])
-            while idx[proto] < len(lst):
-                n = lst[idx[proto]]
-                idx[proto] += 1
-                if try_add(n):
-                    progressed = True
-                    break
+    # 多样性保底：ss/hy2/vmess/trojan 各留少量真测名额，
+    # 避免全押 vless/Reality（IP 被墙时无其它类可对照/兜底）
+    floors = {"ss": 0.05, "hysteria2": 0.04, "vmess": 0.05, "trojan": 0.08}
+    for proto, frac in floors.items():
+        want = max(2, int(cap * frac))
+        got = 0
+        for n in ranked:
+            if got >= want or len(selected) >= cap:
+                break
+            if n["proto"] == proto and try_add(n, cap_scale=1.0):
+                got += 1
+    for cap_scale in (1.0, 1.6, 0):
+        for n in ranked:
             if len(selected) >= cap:
                 break
-        if not progressed:
+            try_add(n, cap_scale=cap_scale)
+        if len(selected) >= cap:
             break
     return selected
 
@@ -920,7 +1155,9 @@ def main():
                     help="单源最多取多少个节点进测速池")
     ap.add_argument("--deadline", type=float, default=420,
                     help="测速阶段总时限秒，超时用已完成结果优选")
-    ap.add_argument("--max-pool", type=int, default=2500, help="测速池上限")
+    ap.add_argument("--max-pool", type=int, default=4000, help="测速池上限")
+    ap.add_argument("--no-geo", action="store_true",
+                    help="跳过 IP 地理批量查询（只用节点名/域名判定地区）")
     ap.add_argument("--state", default="harvest-state.json")
     ap.add_argument("--min-alive", type=int, default=20,
                     help="真测通过少于此数则不覆盖输出（防把好订阅冲掉）")
@@ -943,12 +1180,13 @@ def main():
     for name, url in SOURCES:
         try:
             text = fetch(url)
-            uris = extract_uris(text)[:args.max_per_source]
+            uris = extract_uris(text)[:20000]
         except Exception as exc:  # 单源失败不影响全局
             log(f"  源 {name}: 抓取失败 {exc}")
             source_stats.append((name, 0, 0, str(exc)[:80]))
             continue
         parsed = kept = 0
+        fresh, fresh_keys = [], set()
         for uri in uris:
             node = parse_node(uri)
             if not node:
@@ -956,12 +1194,26 @@ def main():
             parsed += 1
             key = dedupe_key(node)
             if key in seen:
-                seen[key]["seen"]=seen[key].get("seen",1)+1
+                seen[key]["seen"] = seen[key].get("seen", 1) + 1
                 continue
-            node["seen"]=1
-            seen[key]=node
+            if key in fresh_keys:
+                continue
+            fresh_keys.add(key)
+            node["seen"] = 1
+            node["latency"] = None
+            node["history"] = 0
             node["region"] = detect_region(node["name"])
             node["source"] = name
+            node["tclass"] = transport_class(node)
+            node["region_eff"] = effective_region(node)
+            fresh.append((key, node))
+        # v4：单源截断按国内可达性预评分取优（v3 按文件顺序取前 N，
+        # 大源靠前的远地区明文节点会挤掉后面的近大陆/Reality 节点）
+        fresh.sort(key=lambda kv: score(kv[1]))
+        for key, node in fresh[:args.max_per_source]:
+            if key in seen:
+                continue
+            seen[key] = node
             pool.append(node)
             kept += 1
         source_stats.append((name, len(uris), kept, ""))
@@ -974,9 +1226,9 @@ def main():
     log(f"测速池共 {len(pool)} 个节点（协议分布 "
           f"{dict(Counter(n['proto'] for n in pool))}）")
     if len(pool) > args.max_pool:
-        pool.sort(key=lambda n: SOURCE_RANK.get(n["source"], 9))
+        pool.sort(key=score)
         pool = pool[:args.max_pool]
-        log(f"测速池截断到 {args.max_pool}（按源质量优先）")
+        log(f"测速池截断到 {args.max_pool}（按国内可达性预评分优先）")
     if not pool:
         log("错误：一个节点都没抓到，不写输出。", file=sys.stderr)
         return 1
@@ -989,6 +1241,11 @@ def main():
         hist={}
     for n in pool:
         n["history"]=hist.get(f"{n['host']}:{n['port']}",0)
+    # IP 地理判定（失败自动兜底为名字判定，不拖垮流程）
+    if not args.no_geo:
+        enrich_geo(pool)
+        for n in pool:
+            n["region_eff"] = effective_region(n)
     # 2) TCP 测速（hy2 是 UDP，跳过，latency=None）
     # 先做假连通探测：沙箱/透明代理环境任意 TCP 都秒接受，测速全假，
     # 此时跳过测速、按源质量权重排序（上游已实测），报告里明说。
@@ -1023,7 +1280,9 @@ def main():
         return 3
     candidates = select_candidates(alive + hy2, args.real_candidates)
     log(f"真测候选 {len(candidates)} 个"
-          f"（协议 {dict(Counter(n['proto'] for n in candidates))}），"
+          f"（协议 {dict(Counter(n['proto'] for n in candidates))}，"
+          f"传输 {dict(Counter(n['tclass'] for n in candidates))}，"
+          f"近大陆 {sum(1 for n in candidates if n['region_eff'] in NEAR_CN)}），"
           f"sing-box 并发 {args.real_workers}")
     t0 = time.time()
     real_test(candidates, singbox_bin, args.real_workers,
@@ -1043,7 +1302,8 @@ def main():
     latencies = sorted(n["latency"] for n in selected if n["latency"] is not None)
     median = latencies[len(latencies) // 2] if latencies else None
     log(f"选出 {len(selected)} 个：协议 {dict(Counter(n['proto'] for n in selected))}，"
-          f"地区 {dict(Counter(n['region'] for n in selected))}，"
+          f"传输 {dict(Counter(n['tclass'] for n in selected))}，"
+          f"地区 {dict(Counter(n['region_eff'] for n in selected))}，"
           f"延迟 min/median/max = {latencies[0] if latencies else '-'}/"
           f"{median}/{latencies[-1] if latencies else '-'} ms")
 
@@ -1072,7 +1332,15 @@ def main():
         f"（generate_204 两次成功，协议鉴权+转发全链路）",
         f"- 选出：{len(selected)} 个",
         f"- 协议：{dict(Counter(n['proto'] for n in selected))}",
-        f"- 地区：{dict(Counter(n['region'] for n in selected))}",
+        f"- 传输：{dict(Counter(n['tclass'] for n in selected))}"
+        f"（reality/ws-tls/tls 为优先档，ss/plain/hy2 为限额档）",
+        f"- 地区：{dict(Counter(n['region_eff'] for n in selected))}"
+        f"（近大陆 HK/TW/JP/SG/KR/MO="
+        f"{sum(1 for n in selected if n['region_eff'] in NEAR_CN)}，"
+        f"亚洲其它={sum(1 for n in selected if n['region_eff'] in ASIA_OTHER)}，"
+        f"未知 OTHER={sum(1 for n in selected if n['region_eff'] == 'OTHER')}，"
+        f"远地区={sum(1 for n in selected if n['region_eff'] in FAR_REGIONS)}）",
+        f"- 协议×地区：{dict(Counter((n['proto'], n['region_eff']) for n in selected))}",
         f"- 延迟 ms：min {latencies[0] if latencies else '-'} / "
         f"median {median} / max {latencies[-1] if latencies else '-'}",
         "",
@@ -1090,6 +1358,9 @@ def main():
         "- 入选节点全部经 sing-box 真连通测试（两次 generate_204 成功），",
         "  不是 TCP/TLS 假存活；但 Actions 在海外测，不保证国内不被墙，",
         "  延迟为海外真测延迟，最终靠手机 QX url-test 自动选最快。",
+        "- v4 按国内可达性筛选：近大陆 + Reality/ws+TLS/TLS 优先，",
+        "  明文 ss/vmess 与 hy2(UDP) 限额。QX 实测后请对照上面构成，",
+        "  记下活的节点名（带 [延迟 地区 传输] 前缀），下一轮按实测收敛。",
         "- 免费节点不可信，勿走银行/重要账号流量。",
         "",
         "## 入选节点（延迟/协议/地区/来源）",
@@ -1097,7 +1368,7 @@ def main():
     ]
     for n in selected:
         lat = f"{n['latency']}ms" if n["latency"] is not None else "未测"
-        lines.append(f"- {lat} {n['proto']} {n['region']} "
+        lines.append(f"- {lat} {n['proto']}/{n['tclass']} {n['region_eff']} "
                      f"{n['host']}:{n['port']} ← {n['source']}")
     with open(args.report, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
