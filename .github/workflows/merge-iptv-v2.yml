@@ -64,6 +64,10 @@ jobs:
         timeout-minutes: 6
         run: python3 fetch_hsj_all.py . || echo "华视界预取失败，保留旧文件"
 
+      - name: 预解析 chen168咪咕变体清单（Worker 稳定源只读 migu-prefetch.txt，不再现跟主清单）
+        timeout-minutes: 6
+        run: python3 fetch_migu_prefetch.py . || echo "咪咕预解析失败，保留旧文件"
+
       - name: 合并 live.txt + 莆田/福建台 + 华视界 + 凤凰台
         run: python3 merge_iptv.py live.txt merged.txt
 
@@ -71,7 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add merged.txt chen168-migu.m3u chen168-migu-h264.m3u chen168-epg.xml huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt hsj-prefetch.txt
+          git add merged.txt chen168-migu.m3u chen168-migu-h264.m3u chen168-epg.xml huashijie-china.m3u huashijie-china.json cctv-migu.txt migu-weishi.txt migu-yingshi.txt stable-prefetch.txt movie-prefetch.txt hsj-prefetch.txt migu-prefetch.txt
           if git diff --cached --quiet; then
             echo "无变化，不提交"
             exit 0
