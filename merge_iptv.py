@@ -788,18 +788,21 @@ def main():
     _stable_rows = [(n, putian_stable_url(n)) for n, _u in putian + fujian_live
                     if putian_stable_url(n)]
     _rest_stable, _rest_other = split_rest_groups(rest)
+    # 2026-12-17 晚用户改序：换签名版在前（直连快），稳定版放后面。
+    # 福建签名版 → chen168签名版 → 凤凰台 → 华视界 → 央视/卫视/影视咪咕签名组
+    # → 福建稳定版 → chen168稳定版 → 港澳台等稳定组 → 其余。
     lines = []
-    lines += _group_lines(PUTIAN_GROUP_STABLE, _stable_rows)
-    lines += _group_lines(CHEN168_MIGU_STABLE_GROUP,
-                          chen168_migu_stable_rows(chen168_migu))
-    lines += _group_lines(HSJ_GROUP, hsj)
-    lines += _rest_stable
     lines += _group_lines(PUTIAN_GROUP_SIGNED, putian + fujian_live)
+    lines += _group_lines(CHEN168_MIGU_GROUP, chen168_migu)
+    lines += _group_lines(PHOENIX_GROUP, phoenix)
+    lines += _group_lines(HSJ_GROUP, hsj)
     lines += _group_lines(MIGU_GROUP, migu)
     lines += _group_lines(MIGU_WEISHI_GROUP, migu_weishi)
     lines += _group_lines(MIGU_YINGSHI_GROUP, migu_yingshi)
-    lines += _group_lines(CHEN168_MIGU_GROUP, chen168_migu)
-    lines += _group_lines(PHOENIX_GROUP, phoenix)
+    lines += _group_lines(PUTIAN_GROUP_STABLE, _stable_rows)
+    lines += _group_lines(CHEN168_MIGU_STABLE_GROUP,
+                          chen168_migu_stable_rows(chen168_migu))
+    lines += _rest_stable
     lines.extend(_rest_other)
     merged = "\n".join(lines) + "\n"
     print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加咪咕-卫视 %d 路（%s）；新加咪咕-影视 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址"
