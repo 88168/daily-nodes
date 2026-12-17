@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-合并 IPTV 播放列表：静态 live.txt + 动态莆田台（官方直连）+ 华视界中国组 + 凤凰台
+合并 IPTV 播放列表：静态 live.txt + 动态莆田台（稳定版/换签名版分开）+ 华视界中国组 + 凤凰台
 - 莆田台从官方接口 mapi.ptbtv.com/api/v1/channel.php 实时取签名 HLS 地址
   （约 2 小时 45 分过期，须定时刷新；必须用 UA='node'，浏览器 UA 会被网宿拦截）
+  2026-12-17 用户要求分开分类：merged.txt 开头两组——
+  “iptv福建台-稳定版”用 Worker 固定入口 putian.750319.xyz/live/<slug>.m3u8
+  （Worker 按 stable-prefetch.txt 302 到新鲜签名，地址本身不过期）；
+  “iptv福建台-换签名版”用官方直连签名地址（每次合并换新、约 2 小时 45 分过期，
+  不经 Worker 跳转）。福建新闻/旅游/海峡卫视同理两组各一份（有 slug 的才进稳定版）。
+  chen168咪咕分组最前面复制的莆田 3 台改用稳定版（此前复制的是直连签名，
+  Worker 改写只认福建台分组、chen168咪咕组不改写，所以那份一直是签名版）。
 - 华视界中国组（51 台，CCTV1–17 + 33 个卫视）从 huashijie-china.m3u 读入
   （huashijie.py --dump 生成，地址是 live_resolve.php 解析地址，稳定不过期；
   文件不存在时跳过该分组，不影响合并）
@@ -36,10 +43,14 @@
   用 live.txt 而不用 webview.txt，是为了让 webview 播放器独立：
   webview.txt 留给 webview 播放器专用，合并后的 merged.txt 给普通播放器用。
 - 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
-  开头是“💝🇨🇳 iptv福建台”分组（3 路官方直连 + 福建 PHP 能播的台，排最前面），接着是
-  “央视-咪咕”分组（17 路），再接着是“咪咕-卫视”分组（13 路）、“咪咕-影视”分组（1 路），
-  再接着是“央视卫视-华视界”分组（51 路），再接着是“凤凰台”分组（3 路），
-  后面是 live.txt 的其余频道。
+  2026-12-17 用户要求所有稳定源在前：先排稳定入口组——
+  “💝🇨🇳 iptv福建台-稳定版”（莆田 3 台 + 福建能播的台）、
+  “央视卫视-华视界”（51 路 hsj 稳定入口）、live.txt 里整组都是
+  putian.750319.xyz/live/ 稳定入口的分组（如“iptv港澳台”）；
+  再排换签名/直连组——“💝🇨🇳 iptv福建台-换签名版”、“央视-咪咕”（17 路）、
+  “咪咕-卫视”（13 路）、“咪咕-影视”（1 路）、“chen168咪咕”
+  （主体是咪咕签名，组内最前面莆田 3 台仍是稳定入口）、“凤凰台”（3 路签名），
+  最后是 live.txt 的其余频道（网络频道/福建移动/历年春晚等直连组）。
   v7.18.1（2026-12-07）：v7.18 版漏了咪咕-卫视/影视两组（香色里这两个分类变空，
   CHC影迷电影直接没了），且把福建台组名错写成“福建台”；本版补回两组并改回组名。
   湖南/浙江在咪咕-卫视分组里换 H.264 直连（v7.11，HEVC 4K 香色只有声音）。
@@ -72,10 +83,24 @@ TIMEOUT = 15
 MAX_RETRIES = 3
 URL_RE = re.compile(r"^https://live\d\.ptbtv\.com/([a-z0-9]+)/playlist\.m3u8\?_upt=([0-9a-f]{8})(\d{10})$", re.I)
 LIVE_RAW = "https://raw.githubusercontent.com/88168/IPTV/main/live.txt"
-PUTIAN_GROUP = "💝🇨🇳 iptv福建台"  # v7.18.1：v7.18 错写成“福建台”，改回 v7.7 名（与 Worker 一致）
+PUTIAN_GROUP = "💝🇨🇳 iptv福建台"  # 旧组名（Worker /live.txt 仍用；merged.txt 已拆下面两组）
+PUTIAN_GROUP_STABLE = "💝🇨🇳 iptv福建台-稳定版"   # Worker 固定入口，不过期
+PUTIAN_GROUP_SIGNED = "💝🇨🇳 iptv福建台-换签名版"  # 官方直连签名，约 2 小时 45 分过期
 HSJ_FILE = "huashijie-china.m3u"
 HSJ_GROUP = "央视卫视-华视界"
 WORKER_BASE = "https://putian.750319.xyz"
+# 莆田/福建台名 → Worker 稳定入口 slug（与 Worker STABLE_BY_NAME 一致；
+# stable-prefetch.txt 每 30 分钟刷新签名，Worker 302 跳转）
+PUTIAN_STABLE_SLUG = {
+    "莆田一套": "pttv1", "莆田二套": "pttv2", "仙游电视台": "xytv",
+    "海峡卫视": "haixia", "福建新闻": "fjxw", "福建旅游": "fjly",
+}
+
+
+def putian_stable_url(name):
+    """有 slug 返回 Worker 稳定入口地址，没有返回 None。"""
+    slug = PUTIAN_STABLE_SLUG.get(name)
+    return "%s/live/%s.m3u8" % (WORKER_BASE, slug) if slug else None
 # v7.18：华视界 51 台的频道名 → slug（与 Worker HSJ_SLUG_BY_NAME、
 # fetch_hsj_all.py 的 HSJ_SLUG 一字相同；陕西卫视用 shanxi3，与
 # 咪咕 'migu-shanxi3' 同款，避免与山西卫视 shanxi 撞名）。
@@ -594,6 +619,45 @@ def write_chen168_epg(channels):
     print("[OK] 已写入 %s（%d 台 %d 条节目）" % (CHEN168_EPG, len(names), total), flush=True)
 
 
+def _group_lines(name, rows):
+    """一个分组的输出行：组头 + 空行 + 频道行 + 空行。rows 空返回 []。"""
+    if not rows:
+        return []
+    return ["%s,#genre#" % name, ""] + ["%s,%s" % (n, u) for n, u in rows] + [""]
+
+
+def split_rest_groups(rest):
+    """把 live.txt 其余内容按分组拆开，分成 (稳定组行, 其余行)。
+    整组频道地址都是 Worker 稳定入口 putian.750319.xyz/live/ 的分组
+    （如 iptv港澳台）算稳定组，排到前面；其余（网络频道/福建移动/
+    历年春晚等直连组，以及第一个分组头之前的散行）保持原顺序在后。"""
+    blocks = []          # [(组头行或 None, [行...])]
+    cur_head, cur = None, []
+    for line in rest:
+        if ",#genre#" in line:
+            blocks.append((cur_head, cur))
+            cur_head, cur = line, []
+        else:
+            cur.append(line)
+    blocks.append((cur_head, cur))
+    stable_lines, other_lines = [], []
+    for head, body in blocks:
+        if head is None:
+            other_lines.extend(body)
+            continue
+        urls = [l.split(",", 1)[1].strip() for l in body
+                if "," in l and ",#genre#" not in l and l.strip()]
+        if urls and all(u.startswith(WORKER_BASE + "/live/") for u in urls):
+            stable_lines.append(head)
+            stable_lines.extend(body)
+            if not body or body[-1].strip():
+                stable_lines.append("")
+        else:
+            other_lines.append(head)
+            other_lines.extend(body)
+    return stable_lines, other_lines
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else "live.txt"
     out = sys.argv[2] if len(sys.argv) > 2 else "merged.txt"
@@ -674,9 +738,13 @@ def main():
         if _n not in {n for n, _ in chen168_migu}:
             chen168_migu.append((_n, _PHOENIX_STABLE.get(_n, _u)))
     # 莆田台同时复制进 chen168咪咕 分组并放最前面（原莆田分组保留）
+    # 2026-12-17：这份复制改用稳定版入口。此前复制直连签名，Worker 下发
+    # /merged.txt 时改写只认福建台分组、chen168咪咕组不改写，用户看到的
+    # 莆田源就是签名版（约 2 小时 45 分过期）。凤凰复制 2026-12-12 已同理改稳定。
     _putian_names = {n for n, _ in putian}
-    chen168_migu = list(putian) + [(n, u) for n, u in chen168_migu
-                                   if n not in _putian_names]
+    _putian_stable = [(n, putian_stable_url(n) or u) for n, u in putian]
+    chen168_migu = list(_putian_stable) + [(n, u) for n, u in chen168_migu
+                                           if n not in _putian_names]
     # 福建 3 台实时（fjxl.php，海峡/旅游/新闻，失败就跳过）
     fujian_live = fresh_fujian_live()
     # 福建本地台：静态列表里的福建台（OTT 内网源 + 第三方 IP 的东南卫视）
@@ -689,54 +757,28 @@ def main():
             # 不能播的 OTT 备用地址直接丢掉，不再另设“福建移动备用”分组。
             continue
         rest.append(line)
-    # 福建能播的（fjxl.php 实时检测）放在福建台下面，不另设分组；
+    # 福建能播的（fjxl.php 实时检测）与莆田台一起进下面两组；
     # 不能播的 OTT 备用地址直接丢掉，不再保留“福建移动备用”分组。
-    fujian = ["%s,%s" % (n, u) for n, u in fujian_live]
-    # 拼接：福建台（含福建能播台） → 央视-咪咕 → 咪咕-卫视 → 咪咕-影视 → 华视界 → 凤凰台 → 原 live.txt 其余内容
-    lines = ["%s,#genre#" % PUTIAN_GROUP, ""]
-    for name, url in putian:
-        lines.append("%s,%s" % (name, url))
-    # 福建能播的（fjxl.php 实时检测）放在福建台下面，不另设分组
-    for l in fujian:
-        lines.append(l)
-    lines.append("")
-    if migu:
-        lines.append("%s,#genre#" % MIGU_GROUP)
-        lines.append("")
-        for name, url in migu:
-            lines.append("%s,%s" % (name, url))
-        lines.append("")
-    if migu_weishi:
-        lines.append("%s,#genre#" % MIGU_WEISHI_GROUP)
-        lines.append("")
-        for name, url in migu_weishi:
-            lines.append("%s,%s" % (name, url))
-        lines.append("")
-    if migu_yingshi:
-        lines.append("%s,#genre#" % MIGU_YINGSHI_GROUP)
-        lines.append("")
-        for name, url in migu_yingshi:
-            lines.append("%s,%s" % (name, url))
-        lines.append("")
-    if chen168_migu:
-        lines.append("%s,#genre#" % CHEN168_MIGU_GROUP)
-        lines.append("")
-        for name, url in chen168_migu:
-            lines.append("%s,%s" % (name, url))
-        lines.append("")
-    if hsj:
-        lines.append("%s,#genre#" % HSJ_GROUP)
-        lines.append("")
-        for name, url in hsj:
-            lines.append("%s,%s" % (name, url))
-        lines.append("")
-    if phoenix:
-        lines.append("%s,#genre#" % PHOENIX_GROUP)
-        lines.append("")
-        for name, url in phoenix:
-            lines.append("%s,%s" % (name, url))
-        lines.append("")
-    lines.extend(rest)
+    # 拼接（2026-12-17 用户要求所有稳定源在前）：
+    # 稳定入口组：福建台-稳定版 → 华视界 → live.txt 整组稳定入口组（如港澳台）；
+    # 换签名/直连组：福建台-换签名版 → 央视-咪咕 → 咪咕-卫视 → 咪咕-影视 →
+    # chen168咪咕（主体签名，组内莆田 3 台稳定入口在最前）→ 凤凰台 → 其余直连组。
+    # 稳定版组只收有 Worker slug 的台（莆田 3 台 + 海峡/福建新闻/福建旅游）；
+    # 没 slug 的福建台（如东南卫视能播时）只进换签名版组。
+    _stable_rows = [(n, putian_stable_url(n)) for n, _u in putian + fujian_live
+                    if putian_stable_url(n)]
+    _rest_stable, _rest_other = split_rest_groups(rest)
+    lines = []
+    lines += _group_lines(PUTIAN_GROUP_STABLE, _stable_rows)
+    lines += _group_lines(HSJ_GROUP, hsj)
+    lines += _rest_stable
+    lines += _group_lines(PUTIAN_GROUP_SIGNED, putian + fujian_live)
+    lines += _group_lines(MIGU_GROUP, migu)
+    lines += _group_lines(MIGU_WEISHI_GROUP, migu_weishi)
+    lines += _group_lines(MIGU_YINGSHI_GROUP, migu_yingshi)
+    lines += _group_lines(CHEN168_MIGU_GROUP, chen168_migu)
+    lines += _group_lines(PHOENIX_GROUP, phoenix)
+    lines.extend(_rest_other)
     merged = "\n".join(lines) + "\n"
     print("[OK] 静态源：%d 行；去掉旧莆田/凤凰条目 %d 条；新加福建台 %d 路（%s）；新加咪咕 %d 路（%s）；新加咪咕-卫视 %d 路（%s）；新加咪咕-影视 %d 路（%s）；新加凤凰 %d 路（%s）；福建能播 %d 路并入福建台（%s）；丢掉不能播的福建 OTT 备用地址"
           % (len(text.splitlines()), removed, len(putian), "、".join(n for n, _ in putian),
