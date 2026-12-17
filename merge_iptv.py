@@ -45,6 +45,9 @@
 - 输出 merged.txt（TXT 格式，与 live.txt 相同，电视直接用这一个地址）：
   2026-12-17 用户要求所有稳定源在前：先排稳定入口组——
   “💝🇨🇳 iptv福建台-稳定版”（莆田 3 台 + 福建能播的台）、
+  “💝🇨🇳 chen168咪咕-稳定版”（台表与 chen168咪咕组一致，咪咕台走 Worker
+  /migu/<台名>.m3u8?direct=1 清单代理+分片直连，Worker 现读 chen168-migu.txt
+  新鲜批，地址本身不过期；莆田/凤凰保留已有稳定入口，CHC动作/家庭保留直连）、
   “央视卫视-华视界”（51 路 hsj 稳定入口）、live.txt 里整组都是
   putian.750319.xyz/live/ 稳定入口的分组（如“iptv港澳台”）；
   再排换签名/直连组——“💝🇨🇳 iptv福建台-换签名版”、“央视-咪咕”（17 路）、
@@ -146,6 +149,22 @@ MIGU_YINGSHI_GROUP = "💝🇨🇳 iptv咪咕-影视"
 CHEN168_MIGU_FILE = "chen168-migu.txt"
 CHEN168_MIGU_H265_FILE = "chen168-migu-h265.txt"  # 电视版 H.265 高清，香色版用上面的 H.264  # 2026-12-09：手机 JSBox 大陆 IP 直连咪咕官方取源
 CHEN168_MIGU_GROUP = "💝🇨🇳 chen168咪咕"
+CHEN168_MIGU_STABLE_GROUP = "💝🇨🇳 chen168咪咕-稳定版"
+
+
+def chen168_migu_stable_rows(rows):
+    """chen168咪咕-稳定版台表：与 chen168咪咕组完全一致，只换地址。
+    咪咕台（miguvideo 签名直链）改 Worker 稳定入口 /migu/<台名>.m3u8?direct=1
+    （清单代理+分片 https 直连，香色 v17 同款；不带 direct=1 时分片经 Worker
+    代理转发，香色实测卡）。莆田/凤凰已是稳定入口、CHC动作/家庭是直连，
+    原样保留。注意：取源批过期时 Worker 现读不到新鲜批会 502 明示，
+    地址不过期但内容靠手机取源续批。"""
+    out = []
+    for n, u in rows:
+        if "miguvideo.com" in u:
+            u = "%s/migu/%s.m3u8?direct=1" % (WORKER_BASE, urllib.parse.quote(n))
+        out.append((n, u))
+    return out
 # v7.11：咪咕-卫视里湖南/浙江是 HEVC 4K（3840x2160，2026-12-06 ffprobe
 # 两次确认），香色播不出视频只有声音；原上游没有 H.264 版，必须换源。
 # 换网络频道组同款 H.264 直连：湖南 720p、浙江 1080p（2026-12-06 实测：
@@ -760,7 +779,8 @@ def main():
     # 福建能播的（fjxl.php 实时检测）与莆田台一起进下面两组；
     # 不能播的 OTT 备用地址直接丢掉，不再保留“福建移动备用”分组。
     # 拼接（2026-12-17 用户要求所有稳定源在前）：
-    # 稳定入口组：福建台-稳定版 → 华视界 → live.txt 整组稳定入口组（如港澳台）；
+    # 稳定入口组：福建台-稳定版 → chen168咪咕-稳定版 → 华视界 →
+    # live.txt 整组稳定入口组（如港澳台）；
     # 换签名/直连组：福建台-换签名版 → 央视-咪咕 → 咪咕-卫视 → 咪咕-影视 →
     # chen168咪咕（主体签名，组内莆田 3 台稳定入口在最前）→ 凤凰台 → 其余直连组。
     # 稳定版组只收有 Worker slug 的台（莆田 3 台 + 海峡/福建新闻/福建旅游）；
@@ -770,6 +790,8 @@ def main():
     _rest_stable, _rest_other = split_rest_groups(rest)
     lines = []
     lines += _group_lines(PUTIAN_GROUP_STABLE, _stable_rows)
+    lines += _group_lines(CHEN168_MIGU_STABLE_GROUP,
+                          chen168_migu_stable_rows(chen168_migu))
     lines += _group_lines(HSJ_GROUP, hsj)
     lines += _rest_stable
     lines += _group_lines(PUTIAN_GROUP_SIGNED, putian + fujian_live)
