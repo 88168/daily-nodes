@@ -3,8 +3,63 @@
 莆田一套,https://putian.750319.xyz/live/pttv1.m3u8
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
+福建新闻,https://putian.750319.xyz/live/fjxw.m3u8
+福建旅游,https://putian.750319.xyz/live/fjly.m3u8
 
-💝🇨🇳 iptv华视界-央视卫视,#genre#
+💝🇨🇳 chen168咪咕-稳定版,#genre#
+
+莆田一套,https://putian.750319.xyz/live/pttv1.m3u8
+莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
+仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
+CCTV1综合,https://putian.750319.xyz/migu/CCTV1%E7%BB%BC%E5%90%88.m3u8?direct=1
+CCTV2财经,https://putian.750319.xyz/migu/CCTV2%E8%B4%A2%E7%BB%8F.m3u8?direct=1
+CCTV3综艺,https://putian.750319.xyz/migu/CCTV3%E7%BB%BC%E8%89%BA.m3u8?direct=1
+CCTV4中文国际,https://putian.750319.xyz/migu/CCTV4%E4%B8%AD%E6%96%87%E5%9B%BD%E9%99%85.m3u8?direct=1
+CCTV5体育,https://putian.750319.xyz/migu/CCTV5%E4%BD%93%E8%82%B2.m3u8?direct=1
+CCTV5+体育赛事,https://putian.750319.xyz/migu/CCTV5%2B%E4%BD%93%E8%82%B2%E8%B5%9B%E4%BA%8B.m3u8?direct=1
+CCTV6电影,https://putian.750319.xyz/migu/CCTV6%E7%94%B5%E5%BD%B1.m3u8?direct=1
+CCTV7国防军事,https://putian.750319.xyz/migu/CCTV7%E5%9B%BD%E9%98%B2%E5%86%9B%E4%BA%8B.m3u8?direct=1
+CCTV8电视剧,https://putian.750319.xyz/migu/CCTV8%E7%94%B5%E8%A7%86%E5%89%A7.m3u8?direct=1
+CCTV9纪录,https://putian.750319.xyz/migu/CCTV9%E7%BA%AA%E5%BD%95.m3u8?direct=1
+CCTV10科教,https://putian.750319.xyz/migu/CCTV10%E7%A7%91%E6%95%99.m3u8?direct=1
+CCTV11戏曲,https://putian.750319.xyz/migu/CCTV11%E6%88%8F%E6%9B%B2.m3u8?direct=1
+CCTV12社会与法,https://putian.750319.xyz/migu/CCTV12%E7%A4%BE%E4%BC%9A%E4%B8%8E%E6%B3%95.m3u8?direct=1
+CCTV13新闻,https://putian.750319.xyz/migu/CCTV13%E6%96%B0%E9%97%BB.m3u8?direct=1
+CCTV14少儿,https://putian.750319.xyz/migu/CCTV14%E5%B0%91%E5%84%BF.m3u8?direct=1
+CCTV15音乐,https://putian.750319.xyz/migu/CCTV15%E9%9F%B3%E4%B9%90.m3u8?direct=1
+CCTV17农业农村,https://putian.750319.xyz/migu/CCTV17%E5%86%9C%E4%B8%9A%E5%86%9C%E6%9D%91.m3u8?direct=1
+老故事,https://putian.750319.xyz/migu/%E8%80%81%E6%95%85%E4%BA%8B.m3u8?direct=1
+发现之旅,https://putian.750319.xyz/migu/%E5%8F%91%E7%8E%B0%E4%B9%8B%E6%97%85.m3u8?direct=1
+东方卫视,https://putian.750319.xyz/migu/%E4%B8%9C%E6%96%B9%E5%8D%AB%E8%A7%86.m3u8?direct=1
+江苏卫视,https://putian.750319.xyz/migu/%E6%B1%9F%E8%8B%8F%E5%8D%AB%E8%A7%86.m3u8?direct=1
+广东卫视,https://putian.750319.xyz/migu/%E5%B9%BF%E4%B8%9C%E5%8D%AB%E8%A7%86.m3u8?direct=1
+北京卫视,https://putian.750319.xyz/migu/%E5%8C%97%E4%BA%AC%E5%8D%AB%E8%A7%86.m3u8?direct=1
+辽宁卫视,https://putian.750319.xyz/migu/%E8%BE%BD%E5%AE%81%E5%8D%AB%E8%A7%86.m3u8?direct=1
+河北卫视,https://putian.750319.xyz/migu/%E6%B2%B3%E5%8C%97%E5%8D%AB%E8%A7%86.m3u8?direct=1
+江西卫视,https://putian.750319.xyz/migu/%E6%B1%9F%E8%A5%BF%E5%8D%AB%E8%A7%86.m3u8?direct=1
+河南卫视,https://putian.750319.xyz/migu/%E6%B2%B3%E5%8D%97%E5%8D%AB%E8%A7%86.m3u8?direct=1
+陕西卫视,https://putian.750319.xyz/migu/%E9%99%95%E8%A5%BF%E5%8D%AB%E8%A7%86.m3u8?direct=1
+大湾区卫视,https://putian.750319.xyz/migu/%E5%A4%A7%E6%B9%BE%E5%8C%BA%E5%8D%AB%E8%A7%86.m3u8?direct=1
+湖北卫视,https://putian.750319.xyz/migu/%E6%B9%96%E5%8C%97%E5%8D%AB%E8%A7%86.m3u8?direct=1
+吉林卫视,https://putian.750319.xyz/migu/%E5%90%89%E6%9E%97%E5%8D%AB%E8%A7%86.m3u8?direct=1
+青海卫视,https://putian.750319.xyz/migu/%E9%9D%92%E6%B5%B7%E5%8D%AB%E8%A7%86.m3u8?direct=1
+海南卫视,https://putian.750319.xyz/migu/%E6%B5%B7%E5%8D%97%E5%8D%AB%E8%A7%86.m3u8?direct=1
+中国农林卫视,https://putian.750319.xyz/migu/%E4%B8%AD%E5%9B%BD%E5%86%9C%E6%9E%97%E5%8D%AB%E8%A7%86.m3u8?direct=1
+兵团卫视,https://putian.750319.xyz/migu/%E5%85%B5%E5%9B%A2%E5%8D%AB%E8%A7%86.m3u8?direct=1
+宁夏卫视,https://putian.750319.xyz/migu/%E5%AE%81%E5%A4%8F%E5%8D%AB%E8%A7%86.m3u8?direct=1
+重庆卫视,https://putian.750319.xyz/migu/%E9%87%8D%E5%BA%86%E5%8D%AB%E8%A7%86.m3u8?direct=1
+三沙卫视,https://putian.750319.xyz/migu/%E4%B8%89%E6%B2%99%E5%8D%AB%E8%A7%86.m3u8?direct=1
+黑龙江卫视,https://putian.750319.xyz/migu/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%8D%AB%E8%A7%86.m3u8?direct=1
+CHC影迷电影,https://putian.750319.xyz/migu/CHC%E5%BD%B1%E8%BF%B7%E7%94%B5%E5%BD%B1.m3u8?direct=1
+经典香港电影,https://putian.750319.xyz/migu/%E7%BB%8F%E5%85%B8%E9%A6%99%E6%B8%AF%E7%94%B5%E5%BD%B1.m3u8?direct=1
+新片放映厅,https://putian.750319.xyz/migu/%E6%96%B0%E7%89%87%E6%94%BE%E6%98%A0%E5%8E%85.m3u8?direct=1
+CHC动作电影,http://107.150.60.122/live/chcdz.m3u8
+CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
+凤凰资讯,https://putian.750319.xyz/live/fhzx.m3u8
+凤凰中文,https://putian.750319.xyz/live/fhzw.m3u8
+凤凰香港,https://putian.750319.xyz/live/fhhk.m3u8
+
+央视卫视-华视界,#genre#
 
 CCTV1,https://putian.750319.xyz/live/hsj-cctv1.m3u8
 CCTV2,https://putian.750319.xyz/live/hsj-cctv2.m3u8
@@ -59,9 +114,6 @@ CCTV17,https://putian.750319.xyz/live/hsj-cctv17.m3u8
 海南卫视,https://putian.750319.xyz/live/hsj-hainan.m3u8
 
 💝🇨🇳 iptv港澳台,#genre#
-凤凰资讯,https://putian.750319.xyz/live/fhzx.m3u8
-凤凰中文,https://putian.750319.xyz/live/fhzw.m3u8
-凤凰香港,https://putian.750319.xyz/live/fhhk.m3u8
 港台电视31,https://putian.750319.xyz/live/hktw-rthk31.m3u8
 港台电视32,https://putian.750319.xyz/live/hktw-rthk32.m3u8
 HOY TV,https://putian.750319.xyz/live/hktw-hoy.m3u8
@@ -104,9 +156,11 @@ amc电影,https://putian.750319.xyz/live/movie-gtv-amc.m3u8
 
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=2539ab0b1797506664
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=d170fd0d1797506664
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=603d084e1797506664
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=3bc924e81797507424
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=0e2348a31797507424
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=b9302c8c1797507424
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=117f1d131797507447
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=475aa2081797507449
 
 央视-咪咕,#genre#
 
@@ -135,7 +189,7 @@ CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m
 广东卫视,http://173.208.212.130:8181/720p/gdws.m3u8
 重庆卫视,http://38.75.136.137:98/gslb/dsdqpub/cqwshd.m3u8?auth=testpub
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=7458a6fd94ca48bb622dcd0754ce37cf&time=6b239f12
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=801c8c59fd4338db755f6e331281c4ac&time=6b23a1ca
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 
@@ -200,9 +254,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 凤凰台,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=647ebc2a6d2470334c169ccf9607c3fb&txTime=6b23ad6a
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=a3a73218940e2234bbe507810c679809&txTime=6b23ad6c
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=44463b8b57c36cf91ea192891a9f09ca&txTime=6b23ad6e
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=77574d4500c73a876af9b105744c7f24&txTime=6b23b062
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=46b948dfda7d7af63ee4ca1672ffbffd&txTime=6b23b064
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=c451c88946b006a1ea89994394c2702d&txTime=6b23b067
 
 💝🇨🇳 iptv网络频道,#genre#
 CCTV1,http://173.208.212.130:8181/720p/cctv1.m3u8
