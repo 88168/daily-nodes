@@ -4,7 +4,7 @@
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
 
-央视卫视-华视界,#genre#
+💝🇨🇳 iptv华视界-央视卫视,#genre#
 
 CCTV1,https://putian.750319.xyz/live/hsj-cctv1.m3u8
 CCTV2,https://putian.750319.xyz/live/hsj-cctv2.m3u8
@@ -59,6 +59,9 @@ CCTV17,https://putian.750319.xyz/live/hsj-cctv17.m3u8
 海南卫视,https://putian.750319.xyz/live/hsj-hainan.m3u8
 
 💝🇨🇳 iptv港澳台,#genre#
+凤凰资讯,https://putian.750319.xyz/live/fhzx.m3u8
+凤凰中文,https://putian.750319.xyz/live/fhzw.m3u8
+凤凰香港,https://putian.750319.xyz/live/fhhk.m3u8
 港台电视31,https://putian.750319.xyz/live/hktw-rthk31.m3u8
 港台电视32,https://putian.750319.xyz/live/hktw-rthk32.m3u8
 HOY TV,https://putian.750319.xyz/live/hktw-hoy.m3u8
