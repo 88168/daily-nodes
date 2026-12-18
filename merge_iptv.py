@@ -90,7 +90,7 @@ PUTIAN_GROUP = "💝🇨🇳 iptv福建台"  # 旧组名（Worker /live.txt 仍�
 PUTIAN_GROUP_STABLE = "💝🇨🇳 iptv福建台-稳定版"   # Worker 固定入口，不过期
 PUTIAN_GROUP_SIGNED = "💝🇨🇳 iptv福建台-换签名版"  # 官方直连签名，约 2 小时 45 分过期
 HSJ_FILE = "huashijie-china.m3u"
-HSJ_GROUP = "央视卫视-华视界"
+HSJ_GROUP = "💝🇨🇳 华视界-央视卫视稳定版"  # 2026-12-18用户重做分类组名
 WORKER_BASE = "https://putian.750319.xyz"
 # 莆田/福建台名 → Worker 稳定入口 slug（与 Worker STABLE_BY_NAME 一致；
 # stable-prefetch.txt 每 30 分钟刷新签名，Worker 302 跳转）
@@ -141,14 +141,14 @@ def hsj_stable_url(name, url):
     print("[警告] 华视界 %s：没有 slug 映射，用直链（慢），请补 slug 表" % name, flush=True)
     return url
 MIGU_FILE = "cctv-migu.txt"
-MIGU_GROUP = "央视-咪咕"
+MIGU_GROUP = "💝🇨🇳 咪咕-央卫影视签名版"  # 2026-12-18用户重做：央视+卫视+影视合一组
 MIGU_WEISHI_FILE = "migu-weishi.txt"  # v7.18.1：v7.18 漏了这组，补回
 MIGU_WEISHI_GROUP = "💝🇨🇳 iptv咪咕-卫视"
 MIGU_YINGSHI_FILE = "migu-yingshi.txt"  # v7.18.1：v7.18 漏了这组，补回
 MIGU_YINGSHI_GROUP = "💝🇨🇳 iptv咪咕-影视"
 CHEN168_MIGU_FILE = "chen168-migu.txt"
 CHEN168_MIGU_H265_FILE = "chen168-migu-h265.txt"  # 电视版 H.265 高清，香色版用上面的 H.264  # 2026-12-09：手机 JSBox 大陆 IP 直连咪咕官方取源
-CHEN168_MIGU_GROUP = "💝🇨🇳 chen168咪咕"
+CHEN168_MIGU_GROUP = "💝🇨🇳 chen168咪咕签名版+莆田稳定版"  # 2026-12-18用户重做分类组名
 CHEN168_MIGU_STABLE_GROUP = "💝🇨🇳 chen168咪咕-稳定版"
 
 
@@ -189,7 +189,7 @@ PHOENIX_CHANNELS = [
     {"id": "f7f48462-9b13-485b-8101-7b54716411ec", "name": "凤凰中文"},
     {"id": "15e02d92-1698-416c-af2f-3e9a872b4d78", "name": "凤凰香港"},
 ]
-PHOENIX_GROUP = "凤凰台"
+PHOENIX_GROUP = "💝🇨🇳 凤凰台签名版"  # 2026-12-18用户重做分类组名
 FJTV_API = "https://live.fjtv.net/m2o/channel/channel_info.php?channel_id=%s"
 FJTV_CHANNELS = [
     {"id": "665248966136664064", "name": "东南卫视"},
@@ -718,6 +718,22 @@ def main():
     migu_yingshi = migu_yingshi + [(n, u) for n, u in YINGSHI_EXTRA_DIRECT
                                    if n not in _yingshi_names]
     chen168_migu = load_chen168_migu(CHEN168_MIGU_FILE)
+    # 2026-12-18用户要求：咪咕-央卫影视签名版组里能改的改回
+    # gslbmgsplive.miguvideo.com 签名直链。chen168现批（手机大陆IP取源，
+    # load_chen168_migu已保证≤3小时、过期整组跳过返回[]）里有CCTV2财经、
+    # 重庆卫视两台签名，直接映射；批过期/缺台时回落原兜底（CCTV2华视界、
+    # 重庆IP直连），不留空、不给过期签名。
+    # 湖南/浙江/天津/西藏/贵州/深圳改不了：aptv中继给的本来就是非咪咕
+    # 上游（芒果/浙视CDN/38.75直连/vtibet/gzstv），migu_lnss pid表84台与
+    # chen168取源表44台都没有这6台，咪咕官方playurl海外403取不到签名，
+    # 保留原地址（湖南/浙江另有HEVC问题，见WEISHI_H264_DIRECT）。
+    # 注意：映射后与chen168签名版组同名台是同一条签名地址，香色按地址
+    # 去重时后出现的一条可能被隐藏——用户2026-12-18明确要求改回。
+    _c168_gslb = {n: u for n, u in chen168_migu if "gslbmgsplive.miguvideo.com" in u}
+    if "重庆卫视" in _c168_gslb:
+        migu_weishi = [(n, _c168_gslb["重庆卫视"] if n == "重庆卫视" else u)
+                       for n, u in migu_weishi]
+        print("[改] 咪咕-央卫影视签名版 重庆卫视已改回咪咕签名直链", flush=True)
     # 2026-12-12：cctv-migu.txt 是 fetch_migu_all 经 aptv 中继每 30 分钟生成的，
     # 单台解析失败就跳过那台——最近一班只有 16 台，丢了 CCTV2，导致央视-咪咕组
     # CCTV1 后直接 CCTV3。注意：不要用 chen168 的 CCTV2财经地址来补——它和
@@ -727,10 +743,15 @@ def main():
     # /live/hsj-cctv2.m3u8（已实测 302 正常，地址稳定不过期），这样央视-咪咕
     # 组的 CCTV2 地址唯一，香色不会去重掉。
     _migu_names = {n for n, _ in migu}
+    _cctv2_url = _c168_gslb.get("CCTV2财经") or "https://putian.750319.xyz/live/hsj-cctv2.m3u8"
     if "CCTV2" not in _migu_names:
         _pos = next((i for i, (n, _) in enumerate(migu) if n == "CCTV1"), -1)
-        migu.insert(_pos + 1, ("CCTV2", "https://putian.750319.xyz/live/hsj-cctv2.m3u8"))
-        print("[补] 央视-咪咕缺 CCTV2，已用华视界地址补进 CCTV1 之后", flush=True)
+        migu.insert(_pos + 1, ("CCTV2", _cctv2_url))
+        print("[补] 咪咕-央卫影视签名版缺 CCTV2，已补进 CCTV1 之后（%s）"
+              % ("咪咕签名直链" if "CCTV2财经" in _c168_gslb else "华视界兜底，chen168批过期/缺台"), flush=True)
+    elif "CCTV2财经" in _c168_gslb:
+        migu = [(n, _c168_gslb["CCTV2财经"] if n == "CCTV2" else u) for n, u in migu]
+        print("[改] 咪咕-央卫影视签名版 CCTV2已改回咪咕签名直链", flush=True)
     # CHC动作/家庭咪咕官方取不到（409，需会员/登录），补直连源进 chen168咪咕 分组，
     # 与 CHC影迷排一起（国内候选源 2026-12-09 用户实测不能用，已删；明早 Worker 代理治卡顿）
     _c168_names = {n for n, _ in chen168_migu}
@@ -788,6 +809,8 @@ def main():
     _stable_rows = [(n, putian_stable_url(n)) for n, _u in putian + fujian_live
                     if putian_stable_url(n)]
     _rest_stable, _rest_other = split_rest_groups(rest)
+    _rest_stable = [l.replace("💝🇨🇳 iptv港澳台,#genre#", "💝🇨🇳 iptv港澳台稳定版,#genre#")
+                    for l in _rest_stable]  # 2026-12-18用户重做分类组名
     # 2026-12-17 晚用户改序：换签名版在前（直连快），稳定版放后面。
     # 福建签名版 → chen168签名版 → 凤凰台 → 华视界 → 央视/卫视/影视咪咕签名组
     # → 福建稳定版 → chen168稳定版 → 港澳台等稳定组 → 其余。
@@ -796,9 +819,12 @@ def main():
     lines += _group_lines(CHEN168_MIGU_GROUP, chen168_migu)
     lines += _group_lines(PHOENIX_GROUP, phoenix)
     lines += _group_lines(HSJ_GROUP, hsj)
-    lines += _group_lines(MIGU_GROUP, migu)
-    lines += _group_lines(MIGU_WEISHI_GROUP, migu_weishi)
-    lines += _group_lines(MIGU_YINGSHI_GROUP, migu_yingshi)
+    # 2026-12-18用户重做分类：央视+卫视+影视合为「咪咕-央卫影视签名版」一组，
+    # 子组之间空行分隔，台序不变。
+    lines += [MIGU_GROUP + ",#genre#", ""]
+    lines += ["%s,%s" % (n, u) for n, u in migu] + [""]
+    lines += ["%s,%s" % (n, u) for n, u in migu_weishi] + [""]
+    lines += ["%s,%s" % (n, u) for n, u in migu_yingshi] + [""]
     lines += _group_lines(PUTIAN_GROUP_STABLE, _stable_rows)
     lines += _group_lines(CHEN168_MIGU_STABLE_GROUP,
                           chen168_migu_stable_rows(chen168_migu))
