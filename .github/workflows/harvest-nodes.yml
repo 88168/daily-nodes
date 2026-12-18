@@ -1,8 +1,17 @@
 name: Harvest Nodes
 
-# 每 3 小时收割一次免费节点，sing-box 真连通测试后更新 subscription.txt
-# v3：候选节点逐个真发 generate_204（协议鉴权+转发全链路），
-# 不再用 TCP/TLS 假存活（v2 导致 QX 导入 75 个 0 有效）。
+# 每 3 小时收割一次免费节点，sing-box 真连通测试后更新双订阅：
+# subscription.txt（过滤 reality+ws，Loon/QX 通用）+
+# subscription-qx.txt（全量含 reality+ws，QX 专用；该组合 QX 可用、
+# Loon 显示 Failed，2026-12-19 实测）。两边各尽量选满 80。
+# v6：扩 JP/HK Reality 供给。v5 真测 800 通过 422、选 80 全 Reality，
+# 但 tier0 JP/HK 只有 29（JP21/HK8），SG/KR/其它补 51，国内 QX
+# 有效约 14。v6 真测候选 800->1200、单源截断 600->800，未知地区
+# Reality 候选阶段排 SG/KR 前，geo 先查未知+域名解析，主机//24
+# 限额放宽回填，ws-tls 保险改剩余填充。最终选择不变：只选 Reality、
+# JP/HK 优先、不足 80 不凑数、Reality <20 才补位、fail-closed。
+# v5 全程 2m31s，v6 预计 4-6 分钟，timeout 30 分钟余量充足。
+# 海外真测不保证国内不被墙，最终以手机 QX 实测为准。
 # 注意：daily-nodes 的 GitHub 定时曾大面积丢班；若 schedule 不触发，
 # 可用现有 Cloudflare Worker 外部触发器（同 merge-iptv-trigger 模式）
 # 定时 POST workflow_dispatch，或手动 Run workflow。
@@ -21,7 +30,7 @@ concurrency:
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,14 +57,15 @@ jobs:
         run: |
           python3 -u harvest_nodes.py \
             --out subscription.txt \
+            --qx-out subscription-qx.txt \
             --report harvest-report.md \
             --limit 80 \
             --timeout 3 \
             --workers 100 \
-            --max-per-source 400 \
-            --deadline 300 \
+            --max-per-source 800 \
+            --deadline 360 \
             --sing-box ./sing-box \
-            --real-candidates 800 \
+            --real-candidates 1200 \
             --real-workers 32 \
             --real-timeout 7
 
@@ -63,7 +73,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add subscription.txt harvest-report.md harvest-state.json
+          git add subscription.txt subscription-qx.txt harvest-report.md harvest-state.json
           if git diff --cached --quiet; then
             echo "无变化，不提交"
           else
