@@ -2,12 +2,13 @@
 """
 chen168 m3u8 下载器
 - 粘贴 m3u8 地址下载，自动合并分片
+- 普通文件直链（GitHub Release 等）16 连接分段并行下载，不走代理直连，断点续传
 - 支持批量：导入 txt 清单（每行 剧名,地址 或纯地址）
 - 只用 Python 自带库，不用装任何东西
 - 电脑装了 ffmpeg 的话自动转 mp4，没装就出 .ts（播放器都能播）
 运行：双击 启动.bat，或 python m3u8下载器.py
 """
-import os, re, sys, threading, urllib.request, urllib.parse, subprocess, shutil
+import os, re, sys, json, time, threading, urllib.request, urllib.parse, subprocess, shutil
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from tkinter import ttk, filedialog, messagebox
@@ -49,6 +50,164 @@ def parse_m3u8(url, depth=0):
 
 def safe_name(name):
     return re.sub(r'[\\/:*?"<>|]', "_", name).strip() or "视频"
+
+# ---------- 普通文件多连接分段并行下载（GitHub Release 等直链） ----------
+FILE_CONNS = 16                 # 并行连接数
+MIN_SEG = 4 * 1024 * 1024       # 每段至少 4MB，小文件自动少开连接
+
+class RangeNotSupported(Exception):
+    pass
+
+def _direct_opener():
+    """不走代理直连：空 ProxyHandler 屏蔽系统/环境代理设置"""
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+def plan_segments(size, conns=FILE_CONNS, min_seg=MIN_SEG):
+    """把 size 字节切成至多 conns 段，返回 [(start, end_inclusive), ...]"""
+    if size <= 0:
+        return []
+    n = max(1, min(conns, -(-size // min_seg)))
+    seg = -(-size // n)
+    parts = []
+    start = 0
+    while start < size:
+        end = min(size, start + seg) - 1
+        parts.append((start, end))
+        start = end + 1
+    return parts
+
+def probe_range(url, opener, timeout=30):
+    """Range 探测：支持且能拿到总大小返回 total，否则返回 None（回落单连接）"""
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Range": "bytes=0-0"})
+    try:
+        with opener.open(req, timeout=timeout) as r:
+            if r.status != 206:
+                return None
+            m = re.match(r"bytes\s+0-0/(\d+)", r.headers.get("Content-Range", ""))
+            r.read()
+            return int(m.group(1)) if m else None
+    except Exception:
+        return None
+
+def _state_path(tmp):
+    return tmp + ".state.json"
+
+def _save_state(tmp, state):
+    try:
+        with open(_state_path(tmp), "w", encoding="utf-8") as f:
+            json.dump(state, f)
+    except Exception:
+        pass
+
+def _load_state(tmp, url, size, parts):
+    """读续传状态；url/大小/分段计划对不上就作废重下"""
+    try:
+        st = json.load(open(_state_path(tmp), encoding="utf-8"))
+        if st["url"] != url or st["size"] != size:
+            return None
+        if [tuple(p) for p in st["parts"]] != parts:
+            return None
+        done = [max(0, min(int(d), e - s + 1)) for d, (s, e) in zip(st["done"], parts)]
+        if len(done) != len(parts):
+            return None
+        return done
+    except Exception:
+        return None
+
+def download_parallel(url, path, progress_cb=None, conns=FILE_CONNS, opener=None):
+    """16 连接分段并行下载到 path（经 path.part 中转，状态存 path.part.state.json）。
+    服务器不支持 Range 时抛 RangeNotSupported，由调用方回落单连接。返回文件大小。"""
+    opener = opener or _direct_opener()
+    size = probe_range(url, opener)
+    if not size:
+        raise RangeNotSupported(url)
+    parts = plan_segments(size, conns)
+    tmp = path + ".part"
+    done = _load_state(tmp, url, size, parts) if os.path.exists(tmp) else None
+    if done is None:
+        done = [0] * len(parts)
+        with open(tmp, "wb") as f:
+            f.truncate(size)  # 预分配，各段按偏移写入
+    elif os.path.getsize(tmp) != size:
+        with open(tmp, "r+b") as f:
+            f.truncate(size)
+    state = {"url": url, "size": size, "parts": parts, "done": done}
+    lock = threading.Lock()
+    last_save = [0.0]
+    total_done = [sum(done)]
+
+    def report():
+        if progress_cb:
+            progress_cb(total_done[0], size)
+
+    def save(force=False):
+        now = time.time()
+        if force or now - last_save[0] >= 2:
+            last_save[0] = now
+            state["done"] = list(done)
+            _save_state(tmp, state)
+
+    def worker(i):
+        start, end = parts[i]
+        seg_len = end - start + 1
+        for attempt in range(5):
+            if done[i] >= seg_len:
+                return
+            cur = start + done[i]
+            headers = {"User-Agent": UA, "Range": f"bytes={cur}-{end}"}
+            req = urllib.request.Request(url, headers=headers)
+            try:
+                with opener.open(req, timeout=60) as r:
+                    if r.status != 206:
+                        raise RangeNotSupported(url)
+                    m = re.match(r"bytes\s+(\d+)-(\d+)/(\d+)",
+                                 r.headers.get("Content-Range", ""))
+                    if not m or int(m.group(1)) != cur or int(m.group(3)) != size:
+                        raise IOError("Content-Range 对不上")
+                    with open(tmp, "r+b") as f:
+                        f.seek(cur)
+                        while done[i] < seg_len:
+                            chunk = r.read(min(1024 * 256, seg_len - done[i]))
+                            if not chunk:
+                                break
+                            f.write(chunk)
+                            with lock:
+                                done[i] += len(chunk)
+                                total_done[0] += len(chunk)
+                                save()
+                            report()
+                if done[i] >= seg_len:
+                    with lock:
+                        save(force=True)
+                    return
+                raise IOError("连接提前结束")
+            except RangeNotSupported:
+                raise
+            except Exception:
+                with lock:
+                    save(force=True)
+                if attempt == 4:
+                    raise
+                time.sleep(2 * (attempt + 1))
+
+    report()
+    try:
+        with ThreadPoolExecutor(max_workers=len(parts)) as ex:
+            list(ex.map(worker, range(len(parts))))
+    except BaseException:
+        with lock:
+            save(force=True)
+        raise
+    if sum(done) != size or os.path.getsize(tmp) != size:
+        with lock:
+            save(force=True)
+        raise IOError("下载不完整，.part 已保留可续传")
+    os.replace(tmp, path)
+    try:
+        os.remove(_state_path(tmp))
+    except Exception:
+        pass
+    return size
 
 class App:
     def __init__(self, root):
@@ -196,13 +355,34 @@ class App:
         if os.path.exists(path):
             self.log(f"跳过（已存在）：{fname}"); return
         tmp = path + ".part"
+        # 旧版单连接留下的 .part（无状态文件）走单连接续传，不丢已下部分
+        if os.path.exists(tmp) and not os.path.exists(_state_path(tmp)) \
+                and os.path.getsize(tmp) > 0:
+            size = self._download_file_single(fname, url, path)
+            self.log(f"✓ {fname} 完成（{size/1048576:.1f} MB）")
+            return
+        def progress(done_b, total_b):
+            self.root.after(0, lambda n=fname, d=done_b, t=total_b: self.status.set(
+                f"{n}：{d/1048576:.1f}/{t/1048576:.1f} MB（{d*100//max(t,1)}%）"))
+        try:
+            size = download_parallel(url, path, progress_cb=progress)
+            self.log(f"✓ {fname} 完成（{size/1048576:.1f} MB，{FILE_CONNS}连接并行）")
+        except RangeNotSupported:
+            self.log(f"{fname} 服务器不支持分段，回落单连接下载")
+            size = self._download_file_single(fname, url, path)
+            self.log(f"✓ {fname} 完成（{size/1048576:.1f} MB）")
+
+    def _download_file_single(self, fname, url, path):
+        """单连接下载（不走代理直连），保留 .part 断点续传。返回文件大小。"""
+        opener = _direct_opener()
+        tmp = path + ".part"
         pos = os.path.getsize(tmp) if os.path.exists(tmp) else 0
         for attempt in range(5):
             try:
                 headers = {"User-Agent": UA}
                 if pos: headers["Range"] = f"bytes={pos}-"
                 req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=60) as r:
+                with opener.open(req, timeout=60) as r:
                     if pos and r.status != 206:
                         pos = 0  # 服务器不支持续传，从头下
                     mode = "ab" if pos else "wb"
@@ -217,7 +397,7 @@ class App:
                 if attempt == 4: raise
                 pos = os.path.getsize(tmp) if os.path.exists(tmp) else 0
         os.replace(tmp, path)
-        self.log(f"✓ {fname} 完成（{pos/1048576:.1f} MB）")
+        return pos
 
     def download(self, name, url):
         self.log(f"解析 {name} …")

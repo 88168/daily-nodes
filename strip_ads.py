@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+# 莆仙戏去广告合并：检测右侧竖排黄色剧名字幕（戏曲有、广告/垫片无），
+# 切掉广告段，把各录制段的戏曲部分合成一部完整戏曲。
+# 用法: strip_ads.py --date 20261219 --outdir out seg1.ts seg2.ts ...
+#       剧名自动识别（右侧竖排黄字OCR）；--title 可手动指定覆盖
+# 输出: <outdir>/<日期>-<剧名>.ts（无损切分拼接；超1.9GB自动分 <日期>-<剧名>-1.ts / -2.ts ...）
+#       识别失败回落 <日期>-莆仙戏.ts，清单标注（待改名）
+# 依赖: ffmpeg, numpy, rapidocr-onnxruntime（Actions 里 pip install）
+import argparse, json, os, re, subprocess, sys, tempfile, time, urllib.parse
+from collections import Counter, defaultdict
+
+FPS = 25
+YELLOW_TH = 0.008      # 右侧竖排剧名黄字占比下限（实测戏曲0.011-0.018，广告~0）
+YELLOW_MAX = 0.15      # 上限：广告大黄字横幅占比~0.27，戏曲特写最高~0.13
+AD_HEAD_MARGIN = 5     # 广告段头提前5秒切（转场帧黄字指标滞后，宁丢几秒戏曲不留广告头）
+MIN_AD = 15            # 广告段最短秒数（场次字卡/黑场过渡约11秒，不切）
+MERGE_GAP = 10         # 两段低黄字之间间隔<=10秒视为同一广告段（广告内黄字闪烁）
+MAX_PART = 1900 * 1024 * 1024  # GitHub Release 单文件2GB上限留余量
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+def analyze(path):
+    """逐秒采样，返回 [(sec, yellow_ratio, is_slate)]。用帧号计时（TS时间戳会重置，不可信）。"""
+    import numpy as np
+    cache = path + ".metrics.json"
+    if os.path.exists(cache):
+        rows = json.load(open(cache))
+        return [(r[0], r[1], r[3]) for r in rows]
+    W, H = 320, 180
+    cmd = ["ffmpeg", "-v", "error", "-i", path, "-map", "0:v:0",
+           "-vf", "select='not(mod(n\\,%d))',scale=%d:%d,format=rgb24" % (FPS, W, H),
+           "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    fs = W * H * 3
+    rows, i = [], 0
+    while True:
+        buf = p.stdout.read(fs)
+        if len(buf) < fs:
+            break
+        a = np.frombuffer(buf, dtype=np.uint8).reshape(H, W, 3).astype(int)
+        mean = a.reshape(-1, 3).mean(0)
+        strip = a[int(H * .15):int(H * .85), int(W * .84):int(W * .94)]
+        r, g, b = strip[:, :, 0], strip[:, :, 1], strip[:, :, 2]
+        yellow = float(((r > 150) & (g > 120) & (b < 110)).mean())
+        slate = bool(mean[2] > 150 and mean[1] > 110 and mean[0] < 80)  # 蓝色版权垫片
+        rows.append((i, round(yellow, 4), slate))
+        i += 1
+    p.wait()
+    return rows
+
+def opera_ranges(rows):
+    """返回 (戏曲区间[(start_sec,end_sec)], 广告区间)。end为不含的秒。"""
+    if not rows:
+        return [], []
+    total = rows[-1][0] + 1
+    bad = [slate or y <= YELLOW_TH or y > YELLOW_MAX for _, y, slate in rows]
+    # 合并间隔<=MERGE_GAP的坏段
+    runs = []
+    for i, b in enumerate(bad):
+        if b:
+            if runs and i - runs[-1][1] <= MERGE_GAP:
+                runs[-1][1] = i + 1
+            else:
+                runs.append([i, i + 1])
+    ads = [(max(0, s - AD_HEAD_MARGIN), e) for s, e in runs if e - s >= MIN_AD]
+    opera, prev = [], 0
+    for s, e in ads:
+        if s > prev:
+            opera.append((prev, s))
+        prev = max(prev, e)
+    if prev < total:
+        opera.append((prev, total))
+    # 去掉过短戏曲碎片（<5秒，多半是误检）
+    opera = [(s, e) for s, e in opera if e - s >= 5]
+    return opera, ads
+
+def keyframe_offsets(path):
+    """返回 [(视频包序号, 字节偏移)] 关键帧列表。"""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                        "-show_entries", "packet=pos,flags", "-of", "csv=p=0", path],
+                       capture_output=True, text=True)
+    out, idx = [], 0
+    for line in r.stdout.splitlines():
+        parts = line.strip().split(",")
+        if len(parts) >= 2 and parts[0].isdigit():
+            if "K" in parts[1]:
+                out.append((idx, int(parts[0])))
+            idx += 1
+    return out
+
+def cut_segment(path, ranges, out):
+    """无损切分：按关键帧字节偏移切TS拼接。切点向戏曲内收（宁丢<=2秒戏曲不留广告）。"""
+    import bisect
+    keys = keyframe_offsets(path)
+    kidx = [k[0] for k in keys]
+    size = os.path.getsize(path)
+    slices = []
+    for s, e in ranges:
+        start_frame, end_frame = s * FPS, e * FPS
+        # 起点: >=start_frame 的第一个关键帧；终点: <=end_frame 的最后一个关键帧处截断
+        i = bisect.bisect_left(kidx, start_frame)
+        start_pos = keys[i][1] if i < len(keys) else size
+        j = bisect.bisect_right(kidx, end_frame) - 1
+        end_pos = keys[j][1] if j >= 0 else 0
+        if s == 0:
+            start_pos = 0
+        if end_frame >= kidx[-1]:
+            end_pos = size
+        if end_pos <= start_pos:
+            end_pos = size
+        slices.append((start_pos, end_pos))
+    log("切段", os.path.basename(path), "区间", ranges, "字节片", slices)
+    with open(path, "rb") as fin, open(out, "wb") as fout:
+        for a, b in slices:
+            fin.seek(a)
+            remaining = b - a
+            while remaining > 0:
+                chunk = fin.read(min(8 * 1024 * 1024, remaining))
+                if not chunk:
+                    break
+                fout.write(chunk)
+                remaining -= len(chunk)
+
+def concat(parts, out):
+    with open(out, "wb") as fout:
+        for p in parts:
+            with open(p, "rb") as fin:
+                while True:
+                    chunk = fin.read(8 * 1024 * 1024)
+                    if not chunk:
+                        break
+                    fout.write(chunk)
+
+def probe_duration(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0",
+                        "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", path],
+                       capture_output=True, text=True)
+    try:
+        return int(r.stdout.strip().splitlines()[-1]) / FPS
+    except (ValueError, IndexError):
+        return 0.0
+
+def detect_title(segments):
+    """自动识别剧名：抽高清帧裁右侧竖排黄字条带、旋转90°后OCR，多帧投票。
+    实测样本（12-18午间段6，1920x1080）：旋转后识别《牧郎情怨》置信0.91-0.94。
+    返回剧名或 None（识别失败）。"""
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+    except ImportError:
+        log("[剧名] 未装 rapidocr-onnxruntime，跳过自动识别")
+        return None
+    eng = RapidOCR()
+    votes, conf_sum = Counter(), defaultdict(float)
+    with tempfile.TemporaryDirectory() as td:
+        for si, seg in enumerate(segments[:3]):
+            # 一遍解码抽4帧(25fps: 30/60/120/180秒处)，裁右侧条带旋转90°使竖排字变横排
+            vf = ("select='eq(n\\,750)+eq(n\\,1500)+eq(n\\,3000)+eq(n\\,4500)',"
+                  "crop=iw*0.12:ih*0.76:iw*0.84:ih*0.12,transpose=1")
+            subprocess.run(["ffmpeg", "-v", "error", "-i", seg, "-map", "0:v:0",
+                            "-vf", vf, "-vsync", "0",
+                            "-y", os.path.join(td, "strip%d-%%d.png" % si)], capture_output=True)
+            for png in sorted(__import__("glob").glob(os.path.join(td, "strip%d-*.png" % si))):
+                frame_no = os.path.basename(png)
+                try:
+                    res, _ = eng(png)
+                except Exception as e:
+                    log("[剧名] OCR异常", e); continue
+                for item in res or []:
+                    text = re.sub(r"[^一-鿿]", "", item[1])
+                    if 2 <= len(text) <= 8 and text not in ("莆仙戏", "莆田二套", "晚间剧场"):
+                        votes[text] += 1
+                        conf_sum[text] += float(item[2])
+                        log("[剧名] 候选", text, "置信%.2f" % float(item[2]),
+                            os.path.basename(seg), "帧", frame_no)
+            if votes:
+                best, cnt = votes.most_common(1)[0]
+                if cnt >= 3 and conf_sum[best] / cnt >= 0.85:
+                    break
+    if not votes:
+        return None
+    best = max(votes, key=lambda t: (votes[t], conf_sum[t]))
+    log("[剧名] 识别结果", best, "票数", votes[best])
+    return best
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True, help="如 20261219")
+    ap.add_argument("--title", default="", help="剧名，如 牧郎情怨；不给则自动识别")
+    ap.add_argument("--outdir", default=".")
+    ap.add_argument("--release-base", default="",
+                    help="Release直链前缀，如 https://github.com/88168/daily-nodes/releases/download/opera"
+                         "；给了清单行写直链，否则写文件名")
+    ap.add_argument("segments", nargs="+", help="录制段 .ts 按顺序")
+    args = ap.parse_args()
+    os.makedirs(args.outdir, exist_ok=True)
+    title = re.sub(r'[\\/:*?"<>|]', "", args.title).strip()
+    title_ok = bool(title)
+    if not title:
+        title = detect_title(args.segments) or ""
+        title_ok = bool(title)
+    if not title:
+        title = "莆仙戏"
+        log("[剧名] 自动识别失败，回落", title, "清单标注待改名")
+    base = "%s-%s" % (args.date, title)
+
+    parts, total_src, total_ad = [], 0, 0
+    for seg in args.segments:
+        rows = analyze(seg)
+        opera, ads = opera_ranges(rows)
+        total_src += rows[-1][0] + 1 if rows else 0
+        total_ad += sum(e - s for s, e in ads)
+        log(os.path.basename(seg), "总长%d秒 广告%d段%d秒 戏曲区间%s" %
+            (rows[-1][0] + 1 if rows else 0, len(ads), sum(e - s for s, e in ads), opera))
+        if not opera:
+            log("  整段无戏曲，跳过")
+            continue
+        part = os.path.join(args.outdir, ".part-%s" % os.path.basename(seg))
+        cut_segment(seg, opera, part)
+        parts.append(part)
+
+    if not parts:
+        log("没有戏曲内容，退出")
+        return 1
+    # 按大小分卷：逐个 part 累加，超限就另起一卷（在段边界分，卷卷可独立播放）
+    volumes, cur, cur_size = [], [], 0
+    for p in parts:
+        sz = os.path.getsize(p)
+        if cur and cur_size + sz > MAX_PART:
+            volumes.append(cur); cur, cur_size = [], 0
+        cur.append(p); cur_size += sz
+    if cur:
+        volumes.append(cur)
+    outs = []
+    for i, vol in enumerate(volumes, 1):
+        name = base + (".ts" if len(volumes) == 1 else "-%d.ts" % i)
+        out = os.path.join(args.outdir, name)
+        if len(vol) == 1:
+            os.replace(vol[0], out)
+        else:
+            concat(vol, out)
+            for p in vol:
+                os.remove(p)
+        outs.append(out)
+        log("成品", out, "%.0fMB 时长%.0f秒" % (os.path.getsize(out) / 1e6, probe_duration(out)))
+    log("原总长%d秒 去广告%d秒 成品%d个文件" % (total_src, total_ad, len(outs)))
+    # 清单行：日期-剧名,直链（每卷一行；识别失败标注待改名）
+    label = base if title_ok else base + "（待改名）"
+    lines = []
+    for o in outs:
+        name = os.path.basename(o)
+        link = (args.release_base.rstrip("/") + "/" + urllib.parse.quote(name)
+                if args.release_base else name)
+        lines.append("%s,%s" % (label, link))
+    with open(os.path.join(args.outdir, "清单.txt"), "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    # 结果json供workflow读（成品文件、剧名、是否识别成功、清单行）
+    with open(os.path.join(args.outdir, "result.json"), "w", encoding="utf-8") as f:
+        json.dump({"date": args.date, "title": title, "title_ok": title_ok,
+                   "files": [os.path.basename(o) for o in outs],
+                   "list_lines": lines}, f, ensure_ascii=False)
+    log("清单行:\n" + "\n".join(lines))
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

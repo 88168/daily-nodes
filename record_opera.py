@@ -547,6 +547,7 @@ def backfill_aliyun():
         log("[补传] 整体失败(不影响录制)", e)
 
 ALI = Aliyun()
+NO_ALIYUN = False  # --no-aliyun 时置 True：阿里备份先放一边，只存GitHub暂存
 state = {ch["stream"]: {"program": "", "url": "", "recording": False} for ch in CHANNELS}
 stop_at = 0
 
@@ -579,7 +580,10 @@ def _ali_worker():
         path, name, gh_ok = item
         ali_ok = False
         try:
-            ALI.upload(path, name); ali_ok = True
+            if NO_ALIYUN:
+                log("[阿里云] 已禁用，跳过备份", name)
+            else:
+                ALI.upload(path, name); ali_ok = True
         except Exception as e:
             log("[阿里云] 备份失败(暂存播放不受影响)" if gh_ok else "[阿里云] 备份失败", name, e)
         if gh_ok or ali_ok:
@@ -665,13 +669,15 @@ def record_channel(ch):
     log("[录制]", name, "窗口结束")
 
 def main():
-    global stop_at
+    global stop_at, NO_ALIYUN
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=int, default=240)
+    ap.add_argument("--no-aliyun", action="store_true", help="禁用阿里云盘备份/补传，只存GitHub暂存")
     ap.add_argument("--restore-manifest", help="清单json路径，给了就只做块拼接还原后退出")
     ap.add_argument("--restore-dir", default=".", help="块文件所在目录")
     ap.add_argument("--restore-out", help="还原输出路径，默认清单里的原名")
     args = ap.parse_args()
+    NO_ALIYUN = args.no_aliyun
     if args.restore_manifest:
         with open(args.restore_manifest, encoding="utf-8") as f:
             manifest = json.load(f)
@@ -685,7 +691,8 @@ def main():
     log("录制窗口", args.minutes, "分钟，盯节目名:", KEYWORDS)
     # 先补传阿里备份、再清理暂存旧段（清理在补传后，避免删掉未备份段）；后台跑不挡录制
     def _backfill_then_cleanup():
-        backfill_aliyun()
+        if not NO_ALIYUN:
+            backfill_aliyun()
         cleanup_github()
     threading.Thread(target=_backfill_then_cleanup, daemon=True).start()
     threads = [threading.Thread(target=record_channel, args=(ch,), daemon=True) for ch in CHANNELS]
