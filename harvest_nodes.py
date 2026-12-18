@@ -417,9 +417,29 @@ def tcp_latency(node, timeout):
     return round((time.perf_counter() - start) * 1000)
 
 
+_FP_PARAM_RE = re.compile(
+    r"(?i)(^|[?&])(fp|fingerprint|tls-profile)=[^&#]*")
+
+
+def normalize_fp_uri(uri):
+    """输出订阅时把 TLS 指纹统一降级为 chrome。
+
+    上游节点常带 fp=chrome147 等新指纹：QX 能认，Loon 旧版不认
+    tls-profile=chrome147，整批节点延迟测试全 Timeout（2026-12-19
+    实测，改 chrome 即通）。只改 query 里的 fp/fingerprint/
+    tls-profile 参数值，其余参数与编码原样保留；没有指纹参数的
+    节点不硬加。vmess 的指纹在 JSON 的 fp 字段里，由调用处改。
+    """
+    base, sep, frag = uri.partition("#")
+    base = _FP_PARAM_RE.sub(
+        lambda m: f"{m.group(1)}{m.group(2).lower()}=chrome", base)
+    return base + sep + frag
+
+
 def rename_with_latency(node):
     """节点名加 [延迟 地区 传输] 前缀，保留原名供 QX 地区正则分组；
-    用户 QX 实测后能直接报活的是哪类。vmess 改 JSON 内 ps。"""
+    用户 QX 实测后能直接报活的是哪类。vmess 改 JSON 内 ps。
+    输出前指纹统一降级 chrome，保 Loon/QX 通用（见 normalize_fp_uri）。"""
     uri = node["uri"]
     region = node.get("region_eff") or node.get("region") or "OTHER"
     tclass = node.get("tclass") or transport_class(node)
@@ -428,12 +448,14 @@ def rename_with_latency(node):
     if node["proto"] == "vmess":
         cfg = vmess_cfg(uri)
         if cfg is not None:
+            if cfg.get("fp"):
+                cfg["fp"] = "chrome"
             cfg["ps"] = (prefix + str(cfg.get("ps", ""))).strip()
             body = base64.b64encode(
                 json.dumps(cfg, ensure_ascii=False).encode()).decode()
             return "vmess://" + body
         return uri
-    base = uri.split("#", 1)[0]
+    base = normalize_fp_uri(uri).split("#", 1)[0]
     label = f"{prefix}{node['name']}".strip()
     if not node["name"]:
         label = f"{prefix}{region} {node['proto']}".strip()
