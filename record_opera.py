@@ -80,6 +80,7 @@ class Aliyun:
         self.ali = None
         self.folder_id = None
         self.lock = threading.Lock()
+        self.api_lock = threading.Lock()  # aligo API调用串行，块PUT并行
     def _token_from_worker(self):
         req = urllib.request.Request(WORKER_URL + "/token",
             headers={"Authorization": "Bearer " + RECORD_TOKEN, "User-Agent": WORKER_UA})
@@ -130,109 +131,233 @@ class Aliyun:
         user = self.ali.get_user()
         log("[阿里云] preflight user ok, drive_id=%s folder=%s" % (
             getattr(user, "default_drive_id", "?"), self.folder_id))
-    # 并行分片：单连接传阿里只有约18KiB/s，32路并行实测约274KiB/s近线性(2026-12-18测速)。
-    PART_SIZE = 10 * 1024 * 1024  # 与 aligo 默认片长一致(服务端已验证接受)
-    PARALLEL = 32
+    # 块文件并行：单连接传阿里只有约18KiB/s，32路实测约274KiB/s(2026-12-18测速)，
+    # 但同一文件分片并行PUT被服务端拒(HTTP400 PartNotSequential，要求分片顺序上传)。
+    # 改法：段切成约20MB独立块文件(段名.part001…)，32个块文件并行上传、
+    # 每块内部10MB分片顺序PUT；全部块成功后最后传清单json(段名.manifest.json)，
+    # 阿里端以块+清单形式备份，恢复时按清单拼接校验。已存在同名同大小块跳过(断点续传)。
+    PART_SIZE = 10 * 1024 * 1024   # 块内分片长，与 aligo 默认一致(服务端已验证接受)
+    BLOCK_SIZE = 20 * 1024 * 1024  # 独立块文件大小
+    BLOCK_PARALLEL = 32            # 并行块文件数(=并行连接数)
     @staticmethod
     def plan_parts(size, part_size=None):
-        """片计划 [(part_number, offset, part_len)]。整除时末片=整片长，
+        """块内分片计划 [(part_number, offset, part_len)]。整除时末片=整片长，
         绝不产生0字节末片；非整除末片=余数。"""
         ps = part_size or Aliyun.PART_SIZE
         if size <= 0:
             return []
         n = (size + ps - 1) // ps
         return [(i + 1, i * ps, min(ps, size - i * ps)) for i in range(n)]
-    def _upload_parallel(self, path, name):
-        """借 aligo create/complete，自己并行 PUT 分片。
-        末片400 InvalidPartSize 根因：create 时 part_info_list 只填 part_number、
-        不填 part_size，服务端按其默认片长推算末片期望大小，与实际末片长不符即拒。
-        修法：create/get_upload_url/complete 三处 UploadPartInfo 都显式填真实 part_size
-        (末片填余数/整除填整片)，PUT 字节数与声明严格一致并断言。"""
+    @staticmethod
+    def plan_blocks(size, block_size=None):
+        """块计划 [(块序号从1起, offset, 块长)]，规则同 plan_parts。"""
+        return Aliyun.plan_parts(size, block_size or Aliyun.BLOCK_SIZE)
+    @staticmethod
+    def block_name(name, index):
+        return "%s.part%03d" % (name, index)
+    @staticmethod
+    def manifest_name(name):
+        return name + ".manifest.json"
+    @staticmethod
+    def build_manifest(path, name):
+        """流式读段文件算每块及整段 sha256，生成清单 dict。"""
         import hashlib
-        from concurrent.futures import ThreadPoolExecutor, as_completed
+        size = os.path.getsize(path)
+        blocks = []
+        total = hashlib.sha256()
+        with open(path, "rb") as f:
+            for index, offset, length in Aliyun.plan_blocks(size):
+                h = hashlib.sha256()
+                remain = length
+                while remain:
+                    buf = f.read(min(1 << 20, remain))
+                    if not buf:
+                        raise RuntimeError("读段文件短了 %s 块%d" % (name, index))
+                    h.update(buf); total.update(buf); remain -= len(buf)
+                blocks.append({"index": index, "name": Aliyun.block_name(name, index),
+                               "size": length, "sha256": h.hexdigest()})
+        return {"version": 1, "original_name": name, "total_size": size,
+                "block_size": Aliyun.BLOCK_SIZE, "block_count": len(blocks),
+                "sha256": total.hexdigest(), "blocks": blocks}
+    @staticmethod
+    def join_blocks(manifest, read_block, out_path):
+        """按清单拼接还原：read_block(块dict)->bytes，逐块验大小/sha256，
+        最后验总大小/sha256，不符抛错且不留半成品。"""
+        import hashlib
+        total = hashlib.sha256(); written = 0
+        tmp = out_path + ".tmp"
+        try:
+            with open(tmp, "wb") as out:
+                for b in sorted(manifest["blocks"], key=lambda x: x["index"]):
+                    data = read_block(b)
+                    if len(data) != b["size"]:
+                        raise RuntimeError("块大小不符 %s %d!=%d" % (b["name"], len(data), b["size"]))
+                    if hashlib.sha256(data).hexdigest() != b["sha256"]:
+                        raise RuntimeError("块sha256不符 " + b["name"])
+                    out.write(data); total.update(data); written += len(data)
+            if written != manifest["total_size"] or total.hexdigest() != manifest["sha256"]:
+                raise RuntimeError("还原后总大小/sha256不符")
+            os.replace(tmp, out_path)
+        except Exception:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            raise
+        return written
+    def _list_files_locked(self):
+        """录制文件夹 {文件名: 大小}。调用方须已持 self.lock 且已 connect。"""
+        return {it.name: getattr(it, "size", None)
+                for it in self.ali.get_file_list(parent_file_id=self.folder_id)}
+    def list_files(self):
+        with self.lock:
+            if self.ali is None:
+                self.connect()
+            return self._list_files_locked()
+    def _upload_range_sequential(self, name, size, read_at, pre_hash):
+        """把一段字节范围作为独立文件上传：create→分片严格顺序PUT→complete。
+        read_at(offset, length)->bytes。返回 True=已传完，False=PreHashMatched
+        需调用方走全文件哈希/秒传。create/complete/刷新URL 经 api_lock 串行
+        (aligo 客户端非线程安全)，PUT 本身在锁外并行。"""
         import requests
         from aligo.request import CreateFileRequest, CompleteFileRequest, GetUploadUrlRequest
         from aligo.types import UploadPartInfo
-        size = os.path.getsize(path)
         plan = self.plan_parts(size)
         assert sum(p[2] for p in plan) == size
-        with open(path, "rb") as f:
-            pre_hash = hashlib.sha1(f.read(1024)).hexdigest()
-        body = CreateFileRequest(
-            drive_id=self.ali.default_drive_id,
-            part_info_list=[UploadPartInfo(part_number=n, part_size=ln) for n, _, ln in plan],
-            parent_file_id=self.folder_id, name=name, type="file",
-            check_name_mode="auto_rename", size=size, pre_hash=pre_hash)
-        part_info = self.ali.create_file(body)
+        with self.api_lock:
+            part_info = self.ali.create_file(CreateFileRequest(
+                drive_id=self.ali.default_drive_id,
+                part_info_list=[UploadPartInfo(part_number=n, part_size=ln)
+                                for n, _, ln in plan],
+                parent_file_id=self.folder_id, name=name, type="file",
+                check_name_mode="overwrite", size=size, pre_hash=pre_hash))
         if getattr(part_info, "code", None) == "PreHashMatched":
-            # 前1KB撞哈希才走全文件哈希/秒传；其分片同为10MB，与本计划一致
-            part_info = self.ali._content_hash(file_path=path, file_size=size, name=name,
-                parent_file_id=self.folder_id, drive_id=self.ali.default_drive_id,
-                check_name_mode="auto_rename")
-            if getattr(part_info, "rapid_upload", False):
-                log("[上传] 秒传成功", name)
-                return
+            return False
         urls = {p.part_number: p.upload_url for p in (part_info.part_info_list or [])}
         if len(urls) != len(plan) or not all(urls.values()):
-            raise RuntimeError("create 返回分片数/URL不全 %d/%d" % (len(urls), len(plan)))
-        refresh_lock = threading.Lock()
-        done = {"n": 0, "bytes": 0}
-        done_lock = threading.Lock()
-        t0 = time.time()
-        def refresh_url(part_number, part_len):
-            with refresh_lock:
-                r = self.ali.get_upload_url(GetUploadUrlRequest(
-                    drive_id=part_info.drive_id, file_id=part_info.file_id,
-                    upload_id=part_info.upload_id,
-                    part_info_list=[UploadPartInfo(part_number=part_number, part_size=part_len)]))
-                for p in r.part_info_list or []:
-                    if p.part_number == part_number and p.upload_url:
-                        return p.upload_url
-            raise RuntimeError("刷新分片URL失败 part%d" % part_number)
-        def put_one(item):
-            part_number, offset, part_len = item
-            with open(path, "rb") as f:
-                f.seek(offset)
-                data = f.read(part_len)
+            raise RuntimeError("create 返回分片数/URL不全 %s %d/%d" % (name, len(urls), len(plan)))
+        etags = {}
+        for part_number, offset, part_len in plan:  # 严格顺序，PartNotSequential 教训
+            data = read_at(offset, part_len)
             if len(data) != part_len:
-                raise RuntimeError("分片读短 part%d %d!=%d" % (part_number, len(data), part_len))
+                raise RuntimeError("读短 %s part%d %d!=%d" % (name, part_number, len(data), part_len))
             url = urls[part_number]
             last = None
             for attempt in range(1, 6):
                 try:
                     resp = requests.put(url, data=data, timeout=(30, 1800))
                     if resp.status_code in (200, 204):
-                        with done_lock:
-                            done["n"] += 1; done["bytes"] += part_len
-                            if done["n"] % 10 == 0 or done["n"] == len(plan):
-                                el = max(time.time() - t0, 1)
-                                log("[上传] %s %d/%d片 %.0fKiB/s" % (
-                                    name, done["n"], len(plan), done["bytes"] / 1024 / el))
-                        return part_number, resp.headers.get("ETag", "").strip('"')
-                    last = RuntimeError("part%d HTTP %s %s" % (
-                        part_number, resp.status_code, resp.text[:300]))
+                        etags[part_number] = resp.headers.get("ETag", "").strip('"')
+                        break
+                    last = RuntimeError("%s part%d HTTP %s %s" % (
+                        name, part_number, resp.status_code, resp.text[:300]))
                     if resp.status_code == 403:  # URL过期，刷新后重试本片
-                        url = refresh_url(part_number, part_len)
+                        with self.api_lock:
+                            r = self.ali.get_upload_url(GetUploadUrlRequest(
+                                drive_id=part_info.drive_id, file_id=part_info.file_id,
+                                upload_id=part_info.upload_id,
+                                part_info_list=[UploadPartInfo(part_number=part_number,
+                                                               part_size=part_len)]))
+                        for p in r.part_info_list or []:
+                            if p.part_number == part_number and p.upload_url:
+                                url = p.upload_url
                 except Exception as e:
                     last = e
                 if attempt < 5:
                     time.sleep(min(60, 5 * attempt))
-            raise last
-        etags = {}
-        workers = min(self.PARALLEL, len(plan))
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = [ex.submit(put_one, item) for item in plan]
-            for fut in as_completed(futs):
-                n, etag = fut.result()  # 任一片最终失败整段抛错，外层重连重试
-                etags[n] = etag
-        complete = self.ali.complete_file(CompleteFileRequest(
-            drive_id=part_info.drive_id, file_id=part_info.file_id,
-            upload_id=part_info.upload_id,
-            part_info_list=[UploadPartInfo(part_number=n, part_size=ln,
-                                           etag=etags.get(n) or None)
-                            for n, _, ln in plan]))
-        log("[上传] complete ok", name, getattr(complete, "file_id", "?"),
-            "%.0fKiB/s" % (size / 1024 / max(time.time() - t0, 1)))
+            else:
+                raise last
+        with self.api_lock:
+            self.ali.complete_file(CompleteFileRequest(
+                drive_id=part_info.drive_id, file_id=part_info.file_id,
+                upload_id=part_info.upload_id,
+                part_info_list=[UploadPartInfo(part_number=n, part_size=ln,
+                                               etag=etags.get(n) or None)
+                                for n, _, ln in plan]))
+        return True
+    def _upload_block(self, path, block):
+        """上传一个块文件(段文件的一段范围，不落临时文件)。"""
+        import hashlib, tempfile
+        offset0, length = block["offset"], block["size"]
+        def read_at(off, ln):
+            with open(path, "rb") as f:
+                f.seek(offset0 + off)
+                return f.read(ln)
+        pre_hash = hashlib.sha1(read_at(0, min(1024, length))).hexdigest()
+        if self._upload_range_sequential(block["name"], length, read_at, pre_hash):
+            return
+        # 前1KB撞哈希：落临时块文件走 aligo 全文件哈希/秒传(其分片同为10MB顺序传)
+        fd, tmp = tempfile.mkstemp(prefix="ali-block-")
+        try:
+            with os.fdopen(fd, "wb") as out:
+                remain, off = length, 0
+                while remain:
+                    buf = read_at(off, min(1 << 20, remain))
+                    out.write(buf); off += len(buf); remain -= len(buf)
+            with self.api_lock:
+                self.ali._content_hash(file_path=tmp, file_size=length, name=block["name"],
+                    parent_file_id=self.folder_id, drive_id=self.ali.default_drive_id,
+                    check_name_mode="overwrite")
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+    def _upload_blocks(self, path, name):
+        """段→块文件并行上传+清单最后传。任一块最终失败抛错，
+        已传好的块留在阿里端，外层重连重试时按同名同大小跳过续传。"""
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        import hashlib
+        manifest = self.build_manifest(path, name)
+        plan = {i: (off, ln) for i, off, ln in self.plan_blocks(manifest["total_size"])}
+        for b in manifest["blocks"]:
+            b["offset"] = plan[b["index"]][0]
+        existing = self._list_files_locked()
+        missing = [b for b in manifest["blocks"] if existing.get(b["name"]) != b["size"]]
+        skipped = len(manifest["blocks"]) - len(missing)
+        t0 = time.time()
+        log("[上传] %s 共%d块(%.0fMB/块) 已有跳过%d 待传%d %d路并行" % (
+            name, len(manifest["blocks"]), self.BLOCK_SIZE / 1048576,
+            skipped, len(missing), self.BLOCK_PARALLEL))
+        done = {"n": 0, "bytes": 0}
+        done_lock = threading.Lock()
+        def one(block):
+            self._upload_block(path, block)
+            with done_lock:
+                done["n"] += 1; done["bytes"] += block["size"]
+                el = max(time.time() - t0, 1)
+                log("[上传] %s 块 %d/%d %s %.0fKiB/s" % (
+                    name, done["n"], len(missing), block["name"],
+                    done["bytes"] / 1024 / el))
+        if missing:
+            errors = []
+            with ThreadPoolExecutor(max_workers=min(self.BLOCK_PARALLEL, len(missing))) as ex:
+                futs = [ex.submit(one, b) for b in missing]
+                for fut in as_completed(futs):
+                    try:
+                        fut.result()
+                    except Exception as e:
+                        errors.append(e)
+            if errors:
+                raise RuntimeError("%s %d块上传失败，首个: %s" % (name, len(errors), errors[0]))
+        # 全部块成功后才传清单；清单在=备份完整(补传去重据此判断)
+        for b in manifest["blocks"]:
+            b.pop("offset", None)
+        raw = json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8")
+        pre_hash = hashlib.sha1(raw[:1024]).hexdigest()
+        if not self._upload_range_sequential(self.manifest_name(name), len(raw),
+                                              lambda off, ln: raw[off:off + ln], pre_hash):
+            import tempfile
+            fd, tmp = tempfile.mkstemp(prefix="ali-manifest-", suffix=".json")
+            try:
+                with os.fdopen(fd, "wb") as f:
+                    f.write(raw)
+                with self.api_lock:
+                    self.ali._content_hash(file_path=tmp, file_size=len(raw),
+                        name=self.manifest_name(name), parent_file_id=self.folder_id,
+                        drive_id=self.ali.default_drive_id, check_name_mode="overwrite")
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+        el = max(time.time() - t0, 1)
+        log("[上传] 块+清单 complete ok", name, len(manifest["blocks"]), "块",
+            "%.0fKiB/s" % (done["bytes"] / 1024 / el) if done["bytes"] else "(全跳过)")
     def upload(self, path, name):
         if os.path.getsize(path) == 0:
             log("[上传] 跳过0字节段", name); return
@@ -247,7 +372,7 @@ class Aliyun:
                     self.preflight()
                     log("[上传] 开始", name, os.path.getsize(path) // 1048576, "MB",
                         "第%d次" % attempt)
-                    self._upload_parallel(path, name)
+                    self._upload_blocks(path, name)
                     log("[上传] 完成", name)
                     self._sync_back()
                     return
@@ -394,7 +519,8 @@ def backfill_aliyun():
         except Exception as e:
             log("[补传] 清单读取失败，用附件名", e)
         existing = ALI.list_names()
-        todo = [a for a in assets if display.get(a["name"], a["name"]) not in existing]
+        todo = [a for a in assets
+                if Aliyun.manifest_name(display.get(a["name"], a["name"])) not in existing]
         log("[补传] 暂存", len(assets), "段，阿里已有", len(existing), "个文件，待补", len(todo), "段")
         for a in sorted(todo, key=lambda x: x.get("created_at", "")):
             name = display.get(a["name"], a["name"])
@@ -542,7 +668,18 @@ def main():
     global stop_at
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=int, default=240)
+    ap.add_argument("--restore-manifest", help="清单json路径，给了就只做块拼接还原后退出")
+    ap.add_argument("--restore-dir", default=".", help="块文件所在目录")
+    ap.add_argument("--restore-out", help="还原输出路径，默认清单里的原名")
     args = ap.parse_args()
+    if args.restore_manifest:
+        with open(args.restore_manifest, encoding="utf-8") as f:
+            manifest = json.load(f)
+        out = args.restore_out or manifest["original_name"]
+        n = Aliyun.join_blocks(manifest,
+            lambda b: open(os.path.join(args.restore_dir, b["name"]), "rb").read(), out)
+        log("[还原] 完成", out, n, "字节，sha256校验通过")
+        return
     os.makedirs("/tmp/rec", exist_ok=True)
     stop_at = time.time() + args.minutes * 60
     log("录制窗口", args.minutes, "分钟，盯节目名:", KEYWORDS)
