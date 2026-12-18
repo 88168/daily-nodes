@@ -7,7 +7,7 @@
 福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=601e0dbd1797565778
 福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=fabc95d41797565780
 
-💝🇨🇳 chen168咪咕,#genre#
+💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
 莆田一套,https://putian.750319.xyz/live/pttv1.m3u8
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
@@ -55,19 +55,20 @@ CCTV17农业农村,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17h
 CHC影迷电影,http://gslbmgsplive.miguvideo.com/migu/kailu/chcymdy/51/20250415/index.m3u8?msisdn=7d3580320ba0371e8eb758222501ee02&mdspid=&spid=699004&netType=0&sid=5910022176&pid=2028597139&timestamp=20261218090102&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=952383261&ParentNodeID=-99&assertID=5910022176&client_ip=123.189.187.63&SecurityKey=20261218090102&promotionId=&mvid=5900006704&mcid=500020&playurlVersion=ZQ-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=a822709332218ea3823c4413c92d4cbc&ddCalcu=cab8vc2a42ad7a2099c333124241c83e2a83&sv=10004&ct=android
 经典香港电影,http://gslbmgsplive.miguvideo.com/wd_r2/virtuallive/5100180869/150/index.m3u8?msisdn=7d3580320ba0371e8eb758222501ee02&mdspid=&spid=800033&netType=0&sid=5500242089&pid=2028597139&timestamp=20261218090103&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=625703337&ParentNodeID=-99&assertID=5500242089&client_ip=123.189.187.63&SecurityKey=20261218090103&promotionId=&mvid=5100180869&mcid=500020&playurlVersion=ZQ-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=2404c9700385fb28db63e7bc4be74e8a&ddCalcu=a284ve0a44b7cae9b740c0b378e53f6bb2d8&sv=10004&ct=android
 新片放映厅,http://gslbmgsplive.miguvideo.com/wd-virtuallive5100030975-150/index.m3u8?msisdn=7d3580320ba0371e8eb758222501ee02&mdspid=&spid=800033&netType=0&sid=5500035175&pid=2028597139&timestamp=20261218090105&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=619495952&ParentNodeID=-99&assertID=5500035175&client_ip=123.189.187.63&SecurityKey=20261218090105&promotionId=&mvid=5100030975&mcid=500020&playurlVersion=ZQ-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=bd46f4d057f41f7a052cb4e9c837618b&ddCalcu=bb8dv14a66l7fa348dc095e74fb4c12f570a&sv=10004&ct=android
+
 CHC动作电影,http://107.150.60.122/live/chcdz.m3u8
 CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 凤凰资讯,https://putian.750319.xyz/live/fhzx.m3u8
 凤凰中文,https://putian.750319.xyz/live/fhzw.m3u8
 凤凰香港,https://putian.750319.xyz/live/fhhk.m3u8
 
-凤凰台,#genre#
+💝🇨🇳 凤凰台签名版,#genre#
 
 凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=bcaa3c72cf9359ca086e52664023e579&txTime=6b249446
 凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=85f8b1c5cff90350782bbfb028539d28&txTime=6b249448
 凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=908dd39280c6cd898e7348e9cbcb40e3&txTime=6b24944b
 
-央视卫视-华视界,#genre#
+💝🇨🇳 华视界-央视卫视稳定版,#genre#
 
 CCTV1,https://putian.750319.xyz/live/hsj-cctv1.m3u8
 CCTV2,https://putian.750319.xyz/live/hsj-cctv2.m3u8
@@ -121,7 +122,7 @@ CCTV17,https://putian.750319.xyz/live/hsj-cctv17.m3u8
 西藏卫视,https://putian.750319.xyz/live/hsj-xizang.m3u8
 海南卫视,https://putian.750319.xyz/live/hsj-hainan.m3u8
 
-央视-咪咕,#genre#
+💝🇨🇳 咪咕-央卫影视签名版,#genre#
 
 CCTV1,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/cctv1hd/1200/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=699004&netType=4&sid=2201057821&pid=2028597139&timestamp=20261218083824&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=608807420&ParentNodeID=-99&assertID=2201057821&client_ip=110.188.236.111&SecurityKey=20261218083824&promotionId=&mvid=2201057821&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=75e6b068f3f86fc11a084d74d9d17a6e&ddCalcu=e765saed76d1bad096d84f73df48860fac11&sv=10003&ct=ios&jid=f74eed23bc67e510e88573c0cff6a4ed&sjid=subsession_1797555602089
 CCTV2,https://putian.750319.xyz/live/hsj-cctv2.m3u8
@@ -141,7 +142,6 @@ CCTV14,http://gslbmgsplive.miguvideo.com/wd_r2/2018/ocn/cctv14hd/2000/index.m3u8
 CCTV15,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv15hd/51/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=699004&netType=4&sid=5501083628&pid=2028597139&timestamp=20261218074035&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=673168223&ParentNodeID=-99&assertID=5501083628&client_ip=110.188.237.183&SecurityKey=20261218074035&promotionId=&mvid=5102910391&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=0934fc80db2b15aa9954fed7e408f18c&ddCalcu=c089s13df4d8fa0c48e07ddbe2fb41559a9a&sv=10003&ct=ios&jid=7b8dcf856f433f2f2ca8f0ada6f7f749&sjid=subsession_1797552170678
 CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=699004&netType=4&sid=5501083631&pid=2028597139&timestamp=20261218074036&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=673168256&ParentNodeID=-99&assertID=5501083631&client_ip=110.188.237.183&SecurityKey=20261218074036&promotionId=&mvid=5102910396&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=2dd1f44cf37b717e4d5880d651aaa860&ddCalcu=026ds8dda1wafaa4145c6fd3078b8751d74e&sv=10003&ct=ios&jid=6cc9ddc8f762190117e81316adebefe7&sjid=subsession_1797552181096
 
-💝🇨🇳 iptv咪咕-卫视,#genre#
 
 湖南卫视,http://173.208.212.130:8181/720p/hnws.m3u8
 浙江卫视,http://173.208.212.130:8181/720p/zjws.m3u8
@@ -156,8 +156,6 @@ CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/jxwshd/51/20190820/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=600633&netType=4&sid=5910021492&pid=2028597139&timestamp=20261218074040&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=783847495&ParentNodeID=-99&assertID=5910021492&client_ip=110.188.237.183&SecurityKey=20261218074040&promotionId=&mvid=5900004351&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=fc02ac3f3163662219a1d3e53c07bd32&ddCalcu=2f3csd0db2i7aa0cc33f53e136d316a69212&sv=10003&ct=ios&jid=43153293cf3f61dc47a1552ff0f9ecd1&sjid=subsession_1797552212422
-
-💝🇨🇳 iptv咪咕-影视,#genre#
 
 CHC影迷电影,http://gslbmgsplive.miguvideo.com/migu/kailu/chcymdy/51/20250415/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=699004&netType=4&sid=5910022176&pid=2028597139&timestamp=20261218074026&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=952383261&ParentNodeID=-99&assertID=5910022176&client_ip=110.188.237.183&SecurityKey=20261218074026&promotionId=&mvid=5900006704&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=183daac97fdccf0af28a4c7d26fd18e7&ddCalcu=71e8s83d1dzdaafa6c29d77fcd4cac8f20fa&sv=10003&ct=ios&jid=8a78ac18fefb8f33c492ff5956ba8241&sjid=subsession_1797552280113
 CHC动作电影,http://107.150.60.122/live/chcdz.m3u8
@@ -226,7 +224,7 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 凤凰中文,https://putian.750319.xyz/live/fhzw.m3u8
 凤凰香港,https://putian.750319.xyz/live/fhhk.m3u8
 
-💝🇨🇳 iptv港澳台,#genre#
+💝🇨🇳 iptv港澳台稳定版,#genre#
 港台电视31,https://putian.750319.xyz/live/hktw-rthk31.m3u8
 港台电视32,https://putian.750319.xyz/live/hktw-rthk32.m3u8
 HOY TV,https://putian.750319.xyz/live/hktw-hoy.m3u8
@@ -268,6 +266,7 @@ amc电影,https://putian.750319.xyz/live/movie-gtv-amc.m3u8
 经典电影,https://putian.750319.xyz/live/movie-gtv-classic.m3u8
 
 💝🇨🇳 iptv网络频道,#genre#
+
 CCTV1,http://173.208.212.130:8181/720p/cctv1.m3u8
 CCTV2,http://173.208.212.130:8181/720p/cctv2.m3u8
 CCTV3,http://173.208.212.130:8181/720p/cctv3.m3u8
@@ -311,7 +310,9 @@ CCTV央视台球,http://173.208.212.130:8181/720p/ystq.m3u8
 天津卫视,http://173.208.212.130:8181/720p/tjws.m3u8
 浙江卫视,http://173.208.212.130:8181/720p/zjws.m3u8
 海南卫视,http://173.208.212.130:8181/720p/lyws.m3u8
+
 💝🇨🇳 iptv福建移动频道,#genre#
+
 CCTV-1,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221226908/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=2&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312164122%2Cysten2_10000100000000050000000000996924%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C7%2C100001%2C%2C%2C4%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQqDMBBE_ybHYNKKXnKyFAolLWh7LRuzScVobKJC_74qHnpaZnlvmDFAjZeT0BxzZDkzyvBjelAq0VmacQYZcoW5IRE_0gtOanCu6a30etWeZfFijNM0oXw9nFRr4dmBFcnGyqlTGPawiCWGualR6GjoDJGCtQEtjI3v6d3B9xHcjhCs9nH95BwZ11BBbJcHeUMsfDdAQH31duOEAReRDFC3YFFCh3_eLehlxA-JYmOl7QAAAA
 CCTV-2,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221225923/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=2&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312162754%2C10000100000000050000000001117125%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C7%2C100001%2C%2C%2C4%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQrCMBBE_ybH0ITa6iGniiBIFaxeZZpsYzFtNKmCf29bevC0vOXNMEOApv1WaZkL1DLNRJqlua43qck1oLO1oJE2LNKr9EoyDefa3pbeTLHrubgJIfkq4XI6klVT4c7BqmR2y3dXU1hgDJ4pfFpNysSGfxA5rA1kMbS-5yeH7yW4RWFULeP6t3NsmKBCfIwPdkcsfPdEIHPwdvZUAxeJPaEfsFSio7_cMZhxxA8J64Pi7QAAAA
 CCTV-3,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227445/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312162605%2Cysten2_10000100000000050000000000996969%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OywqDMBBF_ybLoKmvLrKyFArFFrTdlkkcUzEam6jQv68RF10NdzjncicLEi8njhgnYZqILDoeIoksAxGwMG4iSAWLZEAcfgrDGZGgdTuowtRee5b5KwwZjQPK_GGk8oVnDYoHG1vMvUC7h1Us0S6tRF67hi7gKChlUcHUmoHeNXwfVu8IwWofN8xak8mHCly3PsgbXG76ESzWV6M2jjegHZIRZAcKC-jxz7vZeh3xA56aHbDtAAAA
@@ -370,7 +371,9 @@ CCTV13-HD,http://39.135.55.105:6610/PLTV/88888888/224/3221225817/index.m3u8?serv
 纪实科教,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221225944/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=2&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312180311%2C10000100000000050000000001117364%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C7%2C100001%2C%2C%2C4%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQrCMBBE_ybHkMYKueSkCIJUwepVpskmlqaNJlXw722lB0_LLO8NMyYY2m91oRxKp5QoV7JEIwCjVAOhSuucEGCZnlXUkhmE0A6-inbWrufNrSgkXwsu5yNZPRfuArwWP7Z69Q2lJUzimdK7NaRtdvyNzOF9Io-xjQM_BXwuKSwIo3oZN7xCYOMcauRuerA78ib2DySyh-h_nHYImdgDpoOnCj39ecdkpxFfS6u3lu0AAAA
 东方财经,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227087/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312180314%2Cfmgott_1000010000000000000990045%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQrCMBBE_ybHkMSI9ZBTRRAkClavsibbWLptNKmCf28rPXhaZnlvmCGBw93GSNDKFQsltCi0WKzXK-m19kq4ZSG9Fyzj00ajmAOipg82-km7nMqrlIovBVfTUayaCrcEwYgfa1_dDdMcRvGE6d04ND7X_A2ZQwgJAwxN7PmR4HNONCMMq3lc_yJiwxQqyO34YHfIZewekNDvY_hxpgbKyB7gWghoocM_75D8OOILUj7l8e0AAAA
 纪实人文,http://ott.fj.chinamobile.com/PLTV/88888888/224/3221227213/index.m3u8?rrsip=ott.fj.chinamobile.com&zoneoffset=0&servicetype=1&icpid=&accounttype=1&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%2C10000127420524%2C183.251.240.57%2C20240312180317%2Cfmgott_1000010000000000000990071%2C10001026346178%2C-1%2C0%2C1%2C-1%2C%2C2%2C100001%2C%2C%2C2%2C%2CEND&GuardEncType=2&it=H4sIAAAAAAAAAE2OwQqDMBBE_ybHEFMresjJUigUW9D2WtZkk4rR2ESF_n1VPPS0zPLeMKMHiZeT0BzrJJEsTTSLsxTTTDOpUGkVZwtxIAE_hROcSLC26U3h1Ko9y_wVRZweGeXr4aRaC88WjGAbW0xdjX4Pi1iinxuJQgVNZwgUjPFoYGxcT-8Wvg9vd4RgtY_rJ2vJuIYKQrs8yBtC7roBPKqrMxsnNNiAZADZgsECOvzzbl4tI377fj9g7QAAAA
+
 💝 历年春晚,#genre#
+
 春晚1983中央电视台春节联欢晚会,https://alimov2.a.kwimgs.com/upic/2022/01/31/15/BMjAyMjAxMzExNTU5MTRfNDAzMDAxOTlfNjYyNzMxNjcwMjBfMF8z_b_Beb3bda599f76c60c463c433ca7460153.mp4
 春晚1984中央电视台春节联欢晚会,https://alimov2.a.kwimgs.com/upic/2022/01/31/15/BMjAyMjAxMzExNTU5NTRfNDAzMDAxOTlfNjYyNzMyMzg3MTRfMF8z_b_B192356dadbc90d207ba16964d4c2914c.mp4
 春晚1985中央电视台春节联欢晚会,https://alimov2.a.kwimgs.com/upic/2022/01/31/16/BMjAyMjAxMzExNjAwMDFfNDAzMDAxOTlfNjYyNzMyNTAwMzJfMF8z_b_Be73c5abcbc0eeb2ec9fce6842e1362a4.mp4
