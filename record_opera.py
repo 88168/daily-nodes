@@ -272,7 +272,7 @@ def cleanup_github():
     except Exception as e:
         log("[暂存] 清理失败(不影响录制)", e)
 
-def backfill_aliyun():
+def backfill_aliyun(deadline_ts=None):
     """启动补传：GitHub暂存里阿里云盘还没有的段，下载后补传备份。
     按显示名去重；失败只记日志，不影响录制与暂存播放。"""
     if not GH_TOKEN:
@@ -293,7 +293,9 @@ def backfill_aliyun():
         existing = ALI.list_names()
         todo = [a for a in assets if display.get(a["name"], a["name"]) not in existing]
         log("[补传] 暂存", len(assets), "段，阿里已有", len(existing), "个文件，待补", len(todo), "段")
-        for a in sorted(todo, key=lambda x: x.get("created_at", "")):
+        for a in sorted(todo, key=lambda x: x.get("size", 0)):  # 小段优先，慢速下先完成几段
+            if deadline_ts and time.time() > deadline_ts:
+                log("[补传] 到收尾时限，剩余段下轮再补"); break
             name = display.get(a["name"], a["name"])
             tmp = os.path.join("/tmp/rec", "backfill-" + a["name"])
             try:
@@ -321,38 +323,59 @@ ALI = Aliyun()
 state = {ch["stream"]: {"program": "", "url": "", "recording": False} for ch in CHANNELS}
 stop_at = 0
 
-# 上传走单队列串行处理。旧版每段开一个 daemon 线程、窗口结束只等120秒：
-# 30分钟段约700MB，两台串行上传远超120秒，进程退出会把最后一段截断/丢掉。
-UPLOAD_Q = queue.Queue()
+# 2026-12-18 队列拆分：GitHub暂存与阿里备份分开两条队列。
+# 旧版单队列每段先传GitHub再传阿里，阿里约11kB/s时一段堵几小时，
+# 后面每段连GitHub暂存都进不去（12-17两轮都只有第1段进暂存）。
+# 新版：暂存队列只管GitHub、传完立刻下一段；阿里单独慢队列，
+# 失败/没传完都不挡暂存，暂存里的段下轮补传还能再补阿里。
+GH_Q = queue.Queue()
+ALI_Q = queue.Queue()
+UPLOAD_Q = GH_Q  # 兼容旧引用（收尾等待以GH_Q为准）
+_gh_ok = {}       # name -> GitHub暂存是否成功
+_gh_ok_lock = threading.Lock()
 
-def _upload_worker():
+def _gh_worker():
     while True:
-        item = UPLOAD_Q.get()
+        item = GH_Q.get()
         if item is None:
-            UPLOAD_Q.task_done()
-            return
+            GH_Q.task_done(); return
         path, name = item
-        gh_ok = ali_ok = False
+        ok = False
         try:
-            upload_github(path, name); gh_ok = True
+            upload_github(path, name); ok = True
         except Exception as e:
-            log("[暂存] 上传失败(继续传阿里云盘备份)", name, e)
+            log("[暂存] 上传失败(阿里备份照常)", name, e)
+        with _gh_ok_lock:
+            _gh_ok[name] = ok
+        ALI_Q.put((path, name))
+        GH_Q.task_done()
+
+def _ali_worker():
+    while True:
+        item = ALI_Q.get()
+        if item is None:
+            ALI_Q.task_done(); return
+        path, name = item
+        ali_ok = False
         try:
             ALI.upload(path, name); ali_ok = True
         except Exception as e:
-            log("[阿里云] 备份失败(暂存播放不受影响)" if gh_ok else "[阿里云] 备份失败", name, e)
+            log("[阿里云] 备份失败(暂存播放不受影响，下轮补传)", name, e)
+        with _gh_ok_lock:
+            gh_ok = _gh_ok.get(name, False)
         if gh_ok or ali_ok:
-            os.remove(path)
+            try: os.remove(path)
+            except OSError: pass
             log("[双存]", name, "GitHub暂存=%s 阿里云=%s" % (gh_ok, ali_ok))
         else:
-            # 两边都失败才保留本地，工作流 artifact 兜底存下来，不随 runner 销毁
             log("[双存] 两边都失败保留本地(等artifact兜底)", name)
-        UPLOAD_Q.task_done()
+        ALI_Q.task_done()
 
-threading.Thread(target=_upload_worker, daemon=True).start()
+threading.Thread(target=_gh_worker, daemon=True).start()
+threading.Thread(target=_ali_worker, daemon=True).start()
 
 def upload_async(path, name):
-    UPLOAD_Q.put((path, name))
+    GH_Q.put((path, name))
 
 def record_channel(ch):
     stream, name = ch["stream"], ch["name"]
@@ -429,11 +452,10 @@ def main():
     os.makedirs("/tmp/rec", exist_ok=True)
     stop_at = time.time() + args.minutes * 60
     log("录制窗口", args.minutes, "分钟，盯节目名:", KEYWORDS)
-    # 先补传阿里备份、再清理暂存旧段（清理在补传后，避免删掉未备份段）；后台跑不挡录制
-    def _backfill_then_cleanup():
-        backfill_aliyun()
-        cleanup_github()
-    threading.Thread(target=_backfill_then_cleanup, daemon=True).start()
+    # 2026-12-18：补传不再开录时跑——它会占住阿里锁几小时，
+    # 新录段的阿里备份全排在它后面。开录只清理暂存旧段；
+    # 补传挪到窗口结束、暂存队列清空后，限时跑（见收尾段）。
+    threading.Thread(target=cleanup_github, daemon=True).start()
     threads = [threading.Thread(target=record_channel, args=(ch,), daemon=True) for ch in CHANNELS]
     for t in threads: t.start()
     while time.time() < stop_at:
@@ -451,18 +473,41 @@ def main():
         except Exception as e:
             log("[节目] 接口失败:", e)
         time.sleep(60)
-    # 等上传队列真正清空(最多50分钟；工作流 timeout 350 分钟、窗口默认240，有余量)。
-    # 旧版固定等120秒就退出，最后一段大文件必被截断。
+    # 收尾：先等GitHub暂存队列清空（播放源，优先，最多50分钟）；
+    # 阿里慢队列只再等20分钟，没传完的段已在暂存里，下轮补传，
+    # 没传完的本地段仍由artifact兜底（2天），暂存里也有一份。
     for t in threads:
-        t.join(timeout=60)  # 等录制线程把最后一段收尾入队，避免误判队列已空
-    log("窗口结束，等上传队列清空(最多50分钟)，待传段数约", UPLOAD_Q.qsize())
+        t.join(timeout=60)
+    log("窗口结束，等GitHub暂存队列清空(最多50分钟)，待传段数约", GH_Q.qsize())
     deadline = time.time() + 50 * 60
-    while UPLOAD_Q.unfinished_tasks and time.time() < deadline:
+    while GH_Q.unfinished_tasks and time.time() < deadline:
         time.sleep(10)
-    if UPLOAD_Q.unfinished_tasks:
-        log("[上传] 收尾超时，仍有", UPLOAD_Q.unfinished_tasks, "段未完成，靠artifact兜底")
+    log("[暂存] 队列%s" % ("已清空" if not GH_Q.unfinished_tasks else "收尾超时，剩余段靠artifact兜底"))
+    if not ALI_Q.unfinished_tasks:
+        # 新段阿里都传完了，才用剩余收尾时间补传旧段（限时20分钟）
+        log("阿里队列已空，限时补传旧段(最多20分钟)")
+        backfill_aliyun(deadline_ts=time.time() + 20 * 60)
+    if ALI_Q.unfinished_tasks:
+        log("等阿里备份队列(最多20分钟)，待传段数约", ALI_Q.qsize())
+        deadline = time.time() + 20 * 60
+        while ALI_Q.unfinished_tasks and time.time() < deadline:
+            time.sleep(10)
+    if ALI_Q.unfinished_tasks:
+        log("[阿里云] 收尾超时，剩余段下轮补传（暂存里已有）")
+        # 删掉已进暂存的本地文件，只留两边都失败的给artifact
+        try:
+            for fn in os.listdir("/tmp/rec"):
+                fp = os.path.join("/tmp/rec", fn)
+                with _gh_ok_lock:
+                    keep = not any(_gh_ok.get(n) for n in _gh_ok if n in fn or fn in n)
+                # 文件名与显示名可能不同，保守起见只删 backfill- 开头的
+                if fn.startswith("backfill-"):
+                    try: os.remove(fp)
+                    except OSError: pass
+        except OSError:
+            pass
     else:
-        log("[上传] 队列已清空")
+        log("[阿里云] 队列已清空")
     log("RECORD_DONE")
 
 if __name__ == "__main__":
