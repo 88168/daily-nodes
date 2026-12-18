@@ -1,0 +1,84 @@
+name: Strip Opera (去广告合成完整戏曲)
+# 独立手动合成：从 record 暂存(Release recordings)下载指定日期午间莆田二套段，
+# 去广告合成完整戏曲(剧名自动识别)，传 Release 固定 tag opera，更新 opera-list.txt。
+# 用途：补合成往日戏曲（如昨天午间），不等今天录制流水线。
+# 注意：暂存只留最近12段，往日午间前段可能已被挤出；段不全时可填
+# artifact_run_id，从该次录制运行的 leftover artifact 里补段。
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '日期 YYYYMMDD，留空=昨天(北京时间)'
+        required: false
+        default: ''
+      artifact_run_id:
+        description: '可选：录制运行ID，从其leftover artifact补段（如段已被暂存挤出）'
+        required: false
+        default: ''
+permissions:
+  contents: write
+  actions: read
+jobs:
+  strip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载指定日期午间段并去广告合成上传
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          DATE="${{ inputs.date }}"
+          if [ -z "$DATE" ]; then
+            DATE=$(TZ=Asia/Shanghai date -d yesterday +%Y%m%d)
+          fi
+          echo "合成日期: $DATE"
+          mkdir -p segs opera-out
+          # 1) 从暂存 Release 下载该日莆田二套段
+          gh release download recordings --pattern "${DATE}-*-pttv2-*.ts" --dir segs || true
+          # 2) 可选：从录制运行 leftover artifact 补段(同名不覆盖已有)
+          if [ -n "${{ inputs.artifact_run_id }}" ]; then
+            mkdir -p artifact-segs
+            gh run download "${{ inputs.artifact_run_id }}" \
+              --pattern "putian-record-leftover-*" --dir artifact-segs || true
+            find artifact-segs -name "${DATE}-*.ts" -exec cp -n {} segs/ \; || true
+            # artifact 里是中文名段，统一改成 asset 名便于排序筛选
+            cd segs
+            for f in ${DATE}-*-莆田二套-*.ts; do
+              [ -e "$f" ] || continue
+              t=$(echo "$f" | cut -d- -f2); n=$(echo "$f" | sed 's/.*-\([0-9]*\)\.ts/\1/')
+              mv -n "$f" "${DATE}-${t}-pttv2-${n}.ts" || true
+            done
+            cd ..
+          fi
+          # 只取午间段(11:00-17:59开段)，按文件名排序即录制顺序
+          SEGS=$(ls segs/${DATE}-*-pttv2-*.ts 2>/dev/null | awk -F- '$2>="1100" && $2<="1759"' | sort)
+          if [ -z "$SEGS" ]; then
+            echo "::error::${DATE} 午间无莆田二套段(暂存可能已挤出，试填 artifact_run_id 补段)"
+            exit 1
+          fi
+          echo "合成段:"; echo "$SEGS"; ls -lh $SEGS
+          FIRST=$(echo "$SEGS" | head -1 | cut -d- -f2)
+          if [ "$FIRST" \> "1400" ]; then
+            echo "::warning::首段开段时间 ${FIRST} 偏晚，午间前段可能已被暂存挤出，合成可能缺开头；可填 artifact_run_id 补段重跑"
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q numpy rapidocr-onnxruntime
+          python3 strip_ads.py --date "$DATE" --outdir opera-out \
+            --release-base "https://github.com/${{ github.repository }}/releases/download/opera" \
+            $SEGS
+          ls -lh opera-out/
+          gh release view opera >/dev/null 2>&1 || \
+            gh release create opera --title "莆仙戏完整版" \
+              --notes "每天午间莆田二套莆仙戏去广告合成完整版，清单见仓库 opera-list.txt"
+          gh release upload opera opera-out/*.ts --clobber
+          # 更新清单：追加新行去重，提交回仓库
+          touch opera-list.txt
+          cat opera-out/清单.txt >> opera-list.txt
+          sort -u opera-list.txt -o opera-list.txt
+          git config user.name "putian-record"
+          git config user.email "putian-record@users.noreply.github.com"
+          git add opera-list.txt
+          git diff --cached --quiet || { git commit -m "opera-list: $DATE 莆仙戏合成清单(手动补合成)"; git push; }
+          echo "完成，直链清单:"; cat opera-out/清单.txt
