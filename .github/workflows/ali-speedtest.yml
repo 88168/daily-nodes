@@ -1,0 +1,370 @@
+name: Aliyun Upload Speedtest (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  speedtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 安装 aligo
+        run: pip install -q "aligo==6.2.8"
+      - name: 并行上传测速 1/4/8/16/32 路
+        env:
+          RECORD_TOKEN: ${{ secrets.RECORD_TOKEN }}
+        run: |
+          cat > /tmp/ali-speedtest.py <<'PYEOF'
+          #!/usr/bin/env python3
+          # 阿里云盘并行分片上传测速(一次性实验,不动线上录制)
+          # 每档:8MiB 随机数据(防秒传),512KiB/片共16片,N 路并行 PUT,限时120秒
+          # 修复点(2026-12-18 首跑全0):
+          #  1. UploadPartInfo 显式填 part_size=512KiB(首跑没填,服务端自定片大小放大到2.5MiB,
+          #     脚本仍按512KiB切片,片大小对不上致 part40 HTTP400,单片太大限时内0片完成)
+          #  2. 严格按 create 返回的 part_number 排序/切片,校验片号恰为1..16;
+          #     返回 part_size 与请求不一致时按返回长度生成该片数据并告警,不再错位上传
+          #  3. 流式发送+实时计数:已完成片字节与在途已发字节都逐行上报,
+          #     超时被杀也能按最后一行估速,不再报0
+          #  4. 单档限时120秒;写/读超时单片重试一次
+          # 令牌:经 RECORD_TOKEN 从 record Worker 取 refresh_token,轮换后写回(与 record_opera.py 同法)
+          import hashlib, json, os, subprocess, sys, threading, time, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+
+          WORKER_URL = os.environ.get("WORKER_URL", "https://record.750319.xyz")
+          RECORD_TOKEN = os.environ.get("RECORD_TOKEN", "")
+          FOLDER_NAME = "莆仙戏录制"
+          SIZE = 8 * 1024 * 1024          # 每档总量 8MiB
+          PART_SIZE = 512 * 1024          # 每片 512KiB
+          NPARTS = SIZE // PART_SIZE      # 16 片
+          DEADLINE = 120                  # 每档限时秒(父进程到时杀子进程)
+          BLOCK = 64 * 1024               # 流式发送块
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+
+
+          def log(*a):
+              print("[测速]", *a, flush=True)
+
+
+          # ---------- 纯逻辑(可离线 mock 验证) ----------
+
+          def build_part_plan(returned_parts, size=SIZE, part_size=PART_SIZE):
+              """按服务端返回的 part_info_list 建上传计划。
+
+              returned_parts: 含 part_number / part_size / upload_url 的对象列表(顺序任意)。
+              返回 [(part_number, offset, length, upload_url), ...] 按片号升序。
+              校验:片号必须恰为 1..N 连续不重不漏,否则抛 ValueError(宁可整档中止也不错位传)。
+              length 优先用返回的 part_size(服务端期望的片长),没返回才用请求片长;
+              最后一片按 size 截断(仅当返回片长与请求一致时;不一致时整片按返回长度)。
+              """
+              parts = sorted(returned_parts, key=lambda p: p.part_number)
+              numbers = [p.part_number for p in parts]
+              if numbers != list(range(1, len(parts) + 1)):
+                  raise ValueError("返回片号异常: %s" % numbers)
+              plan = []
+              for p in parts:
+                  ret_size = getattr(p, "part_size", None)
+                  if ret_size:
+                      length = int(ret_size)
+                  else:
+                      length = min(part_size, size - (p.part_number - 1) * part_size)
+                  offset = (p.part_number - 1) * part_size
+                  plan.append((p.part_number, offset, length, p.upload_url))
+              return plan
+
+
+          class Progress:
+              """线程安全计数:已完成片字节 + 在途片已发字节(每片取历史最大值,重试不重复计)。"""
+
+              def __init__(self, t0=None):
+                  self.t0 = t0 if t0 is not None else time.time()
+                  self.lock = threading.Lock()
+                  self.completed_bytes = 0
+                  self.completed_parts = 0
+                  self.inflight = {}          # part_number -> 已发字节最大值
+                  self._last_print = 0.0
+
+              def note_sent(self, part_number, sent_in_part):
+                  with self.lock:
+                      if sent_in_part > self.inflight.get(part_number, 0):
+                          self.inflight[part_number] = sent_in_part
+                      return self._snapshot_locked()
+
+              def note_done(self, part_number, length):
+                  with self.lock:
+                      self.inflight.pop(part_number, None)
+                      self.completed_bytes += length
+                      self.completed_parts += 1
+                      return self._snapshot_locked()
+
+              def _snapshot_locked(self):
+                  sent = self.completed_bytes + sum(self.inflight.values())
+                  return {"completed_bytes": self.completed_bytes,
+                          "completed_parts": self.completed_parts,
+                          "sent_bytes": sent,
+                          "elapsed": time.time() - self.t0}
+
+              def snapshot(self):
+                  with self.lock:
+                      return self._snapshot_locked()
+
+              def maybe_print(self, force=False):
+                  now = time.time()
+                  with self.lock:
+                      if not force and now - self._last_print < 2.0:
+                          return
+                      self._last_print = now
+                      snap = self._snapshot_locked()
+                  print("PROGRESS completed_parts=%d completed_bytes=%d sent_bytes=%d elapsed=%.1f" %
+                        (snap["completed_parts"], snap["completed_bytes"],
+                         snap["sent_bytes"], snap["elapsed"]), flush=True)
+
+
+          def parse_progress_line(line):
+              """父进程解析子进程的 PROGRESS / PART_DONE 行,返回 dict 或 None。"""
+              if "PROGRESS" not in line and "PART_DONE" not in line:
+                  return None
+              kv = {}
+              for tok in line.split():
+                  if "=" in tok:
+                      k, v = tok.split("=", 1)
+                      kv[k] = v
+              try:
+                  return {"completed_parts": int(kv.get("completed_parts", kv.get("parts", "0").split("/")[0])),
+                          "completed_bytes": int(kv.get("completed_bytes", kv.get("bytes", 0))),
+                          "sent_bytes": int(kv.get("sent_bytes", kv.get("bytes", 0))),
+                          "elapsed": float(kv.get("elapsed", 0))}
+              except (ValueError, TypeError):
+                  return None
+
+
+          def put_part(part_number, length, upload_url, head, progress,
+                       session_factory=None, timeout=(15, 60)):
+              """流式 PUT 一片;超时/连接错误重试一次。head 为该片前1024字节(pre_hash 对应,仅片1需要,其余传 b'')。
+
+              数据现生成现发(随机,防秒传),不整片驻留;每发一块更新在途计数。
+              """
+              import requests
+              if session_factory is None:
+                  session_factory = requests.Session
+
+              def gen():
+                  sent = 0
+                  first = head[:length] if head else b""
+                  if first:
+                      sent += len(first)
+                      progress.note_sent(part_number, sent)
+                      progress.maybe_print()
+                      yield first
+                  while sent < length:
+                      block = os.urandom(min(BLOCK, length - sent))
+                      sent += len(block)
+                      progress.note_sent(part_number, sent)
+                      progress.maybe_print()
+                      yield block
+
+              last_err = None
+              for attempt in (1, 2):
+                  try:
+                      s = session_factory()
+                      r = s.put(upload_url, data=gen(),
+                                headers={"Content-Length": str(length)}, timeout=timeout)
+                      if r.status_code not in (200, 201, 204):
+                          raise RuntimeError("part %d HTTP %s" % (part_number, r.status_code))
+                      snap = progress.note_done(part_number, length)
+                      log("PART_DONE completed_parts=%d completed_bytes=%d sent_bytes=%d elapsed=%.1f" %
+                          (snap["completed_parts"], snap["completed_bytes"],
+                           snap["sent_bytes"], snap["elapsed"]))
+                      progress.maybe_print(force=True)
+                      return
+                  except Exception as e:
+                      last_err = e
+                      is_timeout = "Timeout" in type(e).__name__ or "timeout" in str(e).lower() \
+                          or "Connection" in type(e).__name__
+                      if attempt == 1 and is_timeout:
+                          log("part %d 第1次超时/连接错误(%s),重试一次" % (part_number, e))
+                          continue
+                      raise
+              raise last_err
+
+
+          # ---------- 令牌(与 record_opera.py 同法) ----------
+
+          def token_from_worker():
+              req = urllib.request.Request(WORKER_URL + "/token",
+                  headers={"Authorization": "Bearer " + RECORD_TOKEN, "User-Agent": UA})
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  return json.loads(r.read().decode()).get("refresh_token")
+
+
+          def token_to_worker(rt):
+              req = urllib.request.Request(WORKER_URL + "/token",
+                  data=json.dumps({"refresh_token": rt}).encode(),
+                  headers={"Authorization": "Bearer " + RECORD_TOKEN,
+                           "Content-Type": "application/json", "User-Agent": UA},
+                  method="PUT")
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  r.read()
+
+
+          def sync_back():
+              try:
+                  p = os.path.expanduser("~/.aligo/aligo.json")
+                  with open(p) as f:
+                      rt = json.load(f).get("refresh_token")
+                  if rt:
+                      token_to_worker(rt)
+                      log("轮换令牌已写回 Worker")
+              except Exception as e:
+                  log("令牌写回失败:", e)
+
+
+          def run_tier(workers):
+              """子进程:跑一档,实时打印 PROGRESS/PART_DONE,完成打印 TIER_DONE。"""
+              from aligo import Aligo
+              from aligo.request import CreateFileRequest, CompleteFileRequest
+              from aligo.types import UploadPartInfo
+
+              rt = token_from_worker()
+              ali = Aligo(refresh_token=rt, re_login=False)
+              sync_back()
+              folder_id = None
+              for it in ali.get_file_list():
+                  if it.type == "folder" and it.name == FOLDER_NAME:
+                      folder_id = it.file_id
+              if not folder_id:
+                  raise RuntimeError("找不到录制文件夹")
+
+              head = os.urandom(1024)  # pre_hash 取前1024字节,片1开头必须与之一致
+              name = "测速测试-%d路-%d.bin" % (workers, int(time.time()))
+              body = CreateFileRequest(
+                  drive_id=ali.default_drive_id,
+                  part_info_list=[UploadPartInfo(part_number=i, part_size=PART_SIZE)
+                                  for i in range(1, NPARTS + 1)],
+                  parent_file_id=folder_id, name=name, type="file",
+                  check_name_mode="auto_rename", size=SIZE,
+                  pre_hash=hashlib.sha1(head).hexdigest())
+              part_info = ali.create_file(body)
+              if not part_info.part_info_list or not part_info.part_info_list[0].upload_url:
+                  raise RuntimeError("create 无 upload_url(可能秒传命中或被拒): code=%s" %
+                                     getattr(part_info, "code", None))
+              plan = build_part_plan(part_info.part_info_list)
+              ret_sizes = sorted(set(length for _, _, length, _ in plan))
+              log("档位 %d 路,总量 %d MiB,请求片 %d KiB,共 %d 片,返回片长 %s 字节" %
+                  (workers, SIZE // 1048576, PART_SIZE // 1024, len(plan), ret_sizes))
+              if ret_sizes != [PART_SIZE]:
+                  log("警告:服务端返回片长与请求不一致,按返回片长上传(总量目标随之变化)")
+              print("FILE_ID=%s NAME=%s" % (part_info.file_id, name), flush=True)
+
+              progress = Progress()
+              err = None
+              with ThreadPoolExecutor(max_workers=workers) as ex:
+                  futs = [ex.submit(put_part, pn, length, url,
+                                    head if pn == 1 else b"", progress)
+                          for pn, _offset, length, url in plan]
+                  for f in futs:
+                      try:
+                          f.result()
+                      except Exception as e:
+                          err = e
+              snap = progress.snapshot()
+              if err:
+                  log("上传出错:", err)
+              else:
+                  ali.complete_file(CompleteFileRequest(
+                      drive_id=part_info.drive_id, file_id=part_info.file_id,
+                      upload_id=part_info.upload_id, part_info_list=part_info.part_info_list))
+                  log("complete 成功")
+              try:
+                  ali.move_file_to_trash(part_info.file_id)
+                  log("测试文件已移回收站")
+              except Exception as e:
+                  log("移回收站失败(需手动删 %s): %s" % (name, e))
+              sync_back()
+              log("TIER_DONE workers=%d completed_bytes=%d sent_bytes=%d elapsed=%.1f finished=%s" %
+                  (workers, snap["completed_bytes"], snap["sent_bytes"],
+                   snap["elapsed"], "yes" if not err else "no"))
+
+
+          def trash(file_id):
+              from aligo import Aligo
+              ali = Aligo(refresh_token=token_from_worker(), re_login=False)
+              sync_back()
+              try:
+                  ali.move_file_to_trash(file_id)
+                  log("清理:测试文件已移回收站")
+              except Exception as e:
+                  log("清理:移回收站失败(未完成上传可能本就不显示):", e)
+              sync_back()
+
+
+          def main():
+              if len(sys.argv) > 2 and sys.argv[1] == "--trash":
+                  trash(sys.argv[2])
+                  return
+              if len(sys.argv) > 2 and sys.argv[1] == "--tier":
+                  run_tier(int(sys.argv[2]))
+                  return
+              results = []
+              for workers in (1, 4, 8, 16, 32):
+                  log("=== 开始 %d 路 ===" % workers)
+                  p = subprocess.Popen([sys.executable, os.path.abspath(__file__), "--tier", str(workers)],
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                  last = {"completed_parts": 0, "completed_bytes": 0, "sent_bytes": 0, "elapsed": 0.0}
+                  finished = False
+                  file_id = None
+                  t_start = time.time()
+                  import select
+                  try:
+                      while True:
+                          if time.time() - t_start > DEADLINE:
+                              log("%d 路到限时 %d 秒,终止子进程(按已发字节估速)" % (workers, DEADLINE))
+                              p.kill()
+                              break
+                          r, _, _ = select.select([p.stdout], [], [], 5)
+                          if not r:
+                              if p.poll() is not None:
+                                  break
+                              continue
+                          line = p.stdout.readline()
+                          if not line:
+                              break
+                          print(line, end="", flush=True)
+                          parsed = parse_progress_line(line)
+                          if parsed and parsed["sent_bytes"] >= last["sent_bytes"]:
+                              last = parsed
+                          if line.startswith("FILE_ID="):
+                              file_id = line.split()[0].split("=", 1)[1]
+                          if "TIER_DONE" in line:
+                              finished = "finished=yes" in line
+                      p.wait(timeout=30)
+                  except Exception as e:
+                      log("父进程异常:", e)
+                      p.kill()
+                  wall = time.time() - t_start
+                  # 估速:传完用已完成字节/实际耗时;没传完用已发字节(含在途)/最后一行时刻
+                  denom = last["elapsed"] if last["elapsed"] > 0 else wall
+                  basis = last["completed_bytes"] if finished else last["sent_bytes"]
+                  speed = basis / denom / 1024 if denom > 0 else 0
+                  results.append({"workers": workers, "finished": finished,
+                                  "completed_parts": last["completed_parts"],
+                                  "completed_bytes": last["completed_bytes"],
+                                  "sent_bytes": last["sent_bytes"],
+                                  "elapsed_s": round(denom, 1), "speed_kib_s": round(speed, 1)})
+                  log("=== %d 路结果:完成=%s 已完成片 %d 已传约 %.2f MiB 速度约 %.1f KiB/s ===" %
+                      (workers, finished, last["completed_parts"], basis / 1048576, speed))
+                  if not finished and file_id:
+                      subprocess.run([sys.executable, os.path.abspath(__file__), "--trash", file_id],
+                                     timeout=120)
+                  time.sleep(5)
+              print("RESULT_JSON " + json.dumps(results, ensure_ascii=False), flush=True)
+              best = max(results, key=lambda r: r["speed_kib_s"])
+              if best["speed_kib_s"] > 0:
+                  hours = 4.93 * 1024 * 1024 / best["speed_kib_s"] / 3600
+                  log("最快 %d 路 %.1f KiB/s,午间 4.93GiB 约需 %.1f 小时" %
+                      (best["workers"], best["speed_kib_s"], hours))
+
+
+          if __name__ == "__main__":
+              main()
+          PYEOF
+          python3 /tmp/ali-speedtest.py
