@@ -1,16 +1,16 @@
 # 节点收割报告
 
-- 时间：2026-12-18 21:55 UTC
-- TCP 预筛存活：3829 个进池；sing-box 真测通过：476/800（generate_204 三目标任二 204，协议鉴权+转发全链路）
-- 测速池分层：{0: 67, 1: 51, 2: 1554, 3: 2219}；TCP 存活分层：{0: 55, 1: 36, 2: 1192, 3: 1935}
-- 未知地区 Reality：geo 前 1147 -> geo 后 27
-- 真测候选分层：{0: 55, 1: 21, 2: 724}；通过分层：{0: 44, 1: 19, 2: 413}（0=JP/HK Reality，1=SG/KR/TW/MO Reality，2=其它 Reality，3=非 Reality）；候选分组 {0: 55, 2: 21, 3: 13, 4: 711}（0=JP/HK，1=未知，2=SG/KR/TW/MO，3=亚洲其它，4=远地区，5=非 Reality，均为 Reality 除 5）
-- 选出：80 个，分层 {0: 37, 1: 19, 2: 24}
+- 时间：2026-12-18 22:26 UTC
+- TCP 预筛存活：3787 个进池；sing-box 真测通过：471/800（generate_204 三目标任二 204，协议鉴权+转发全链路）
+- 测速池分层：{0: 59, 1: 50, 2: 1567, 3: 2173}；TCP 存活分层：{0: 47, 1: 37, 2: 1210, 3: 1903}
+- 未知地区 Reality：geo 前 1154 -> geo 后 27
+- 真测候选分层：{0: 47, 1: 20, 2: 733}；通过分层：{0: 36, 1: 18, 2: 417}（0=JP/HK Reality，1=SG/KR/TW/MO Reality，2=其它 Reality，3=非 Reality）；候选分组 {0: 47, 2: 20, 3: 14, 4: 719}（0=JP/HK，1=未知，2=SG/KR/TW/MO，3=亚洲其它，4=远地区，5=非 Reality，均为 Reality 除 5）
+- 选出：80 个，分层 {0: 31, 1: 18, 2: 31}
 - 协议：{'vless': 80}
 - 传输：{'reality': 80}（v6 只选 reality；出现其它传输说明 Reality 通过数低于 min-alive、触发了补位）
-- 地区：{'JP': 25, 'HK': 12, 'SG': 16, 'KR': 3, 'IN': 6, 'VN': 2, 'IL': 2, 'SK': 1, 'EE': 5, 'RO': 2, 'AL': 2, 'NE': 2, 'BG': 1, 'AT': 1}（近大陆 HK/TW/JP/SG/KR/MO=56，亚洲其它=8，未知 OTHER=0，远地区=0）
-- 协议×地区：{('vless', 'JP'): 25, ('vless', 'HK'): 12, ('vless', 'SG'): 16, ('vless', 'KR'): 3, ('vless', 'IN'): 6, ('vless', 'VN'): 2, ('vless', 'IL'): 2, ('vless', 'SK'): 1, ('vless', 'EE'): 5, ('vless', 'RO'): 2, ('vless', 'AL'): 2, ('vless', 'NE'): 2, ('vless', 'BG'): 1, ('vless', 'AT'): 1}
-- 延迟 ms：min 440 / median 890 / max 10039
+- 地区：{'JP': 18, 'HK': 13, 'SG': 14, 'KR': 4, 'IN': 6, 'VN': 2, 'KH': 1, 'IL': 3, 'EE': 6, 'BG': 1, 'SK': 1, 'RO': 2, 'AL': 2, 'NE': 2, 'AT': 1, 'LV': 1, 'LU': 1, 'BE': 1, 'GR': 1}（近大陆 HK/TW/JP/SG/KR/MO=49，亚洲其它=9，未知 OTHER=0，远地区=0）
+- 协议×地区：{('vless', 'JP'): 18, ('vless', 'HK'): 13, ('vless', 'SG'): 14, ('vless', 'KR'): 4, ('vless', 'IN'): 6, ('vless', 'VN'): 2, ('vless', 'KH'): 1, ('vless', 'IL'): 3, ('vless', 'EE'): 6, ('vless', 'BG'): 1, ('vless', 'SK'): 1, ('vless', 'RO'): 2, ('vless', 'AL'): 2, ('vless', 'NE'): 2, ('vless', 'AT'): 1, ('vless', 'LV'): 1, ('vless', 'LU'): 1, ('vless', 'BE'): 1, ('vless', 'GR'): 1}
+- 延迟 ms：min 504 / median 812 / max 6697
 
 ## 各源抓取
 
@@ -23,16 +23,16 @@
 | ghafas-all-plain | 1494 | 400 |  |
 | pawdroid | 20 | 18 |  |
 | pawdroid-en | 20 | 20 |  |
-| openproxylist | 150 | 143 |  |
+| openproxylist | 149 | 144 |  |
 | patterniha | 30 | 12 |  |
 | tgparse-mixed | 8231 | 400 |  |
 | lemonnova-nodes | 24 | 24 |  |
 | free18 | 517 | 400 |  |
 | barabama | 1997 | 400 |  |
-| ermaozi | 442 | 364 |  |
-| peasoft | 355 | 75 |  |
-| node-sub-zixf | 1498 | 400 |  |
-| free-nodes | 61 | 38 |  |
+| ermaozi | 442 | 337 |  |
+| peasoft | 355 | 74 |  |
+| node-sub-zixf | 1379 | 400 |  |
+| free-nodes | 61 | 37 |  |
 
 ## 说明
 
@@ -51,83 +51,83 @@
 
 ## 入选节点（延迟/协议/地区/来源）
 
-- 656ms vless/reality JP 158.101.151.157:443 ← pattn-verified
-- 653ms vless/reality JP 38.207.136.179:443 ← barabama
-- 654ms vless/reality JP 116.206.93.33:443 ← barabama
-- 656ms vless/reality JP 103.137.215.121:443 ← barabama
-- 656ms vless/reality JP 116.206.93.33:443 ← barabama
-- 656ms vless/reality JP 103.137.215.121:443 ← barabama
-- 658ms vless/reality JP 158.101.151.157:443 ← barabama
-- 655ms vless/reality JP 38.207.136.179:443 ← node-sub-zixf
-- 577ms vless/reality HK 82.24.145.46:443 ← tgparse-mixed
-- 467ms vless/reality HK 82.24.145.31:443 ← barabama
-- 856ms vless/reality JP 139.162.91.247:443 ← free18
-- 867ms vless/reality JP 45.63.127.213:443 ← free18
-- 871ms vless/reality JP 45.76.100.165:443 ← free18
-- 876ms vless/reality JP 139.162.91.182:443 ← free18
-- 1042ms vless/reality HK 210.0.244.253:443 ← node-sub-zixf
-- 896ms vless/reality JP 139.162.91.137:443 ← free18
-- 811ms vless/reality JP 45.63.127.213:443 ← node-sub-zixf
-- 902ms vless/reality JP 139.162.91.247:443 ← node-sub-zixf
-- 603ms vless/reality HK 82.24.145.222:443 ← tgparse-mixed
-- 1780ms vless/reality HK 82.24.145.172:443 ← tgparse-mixed
-- 674ms vless/reality JP 82.47.148.25:52014 ← pattn-verified
-- 695ms vless/reality JP 82.47.148.7:52014 ← free18
-- 701ms vless/reality JP 82.47.148.34:52014 ← free18
-- 865ms vless/reality HK 151.247.44.16:52014 ← free18
-- 693ms vless/reality JP 82.47.148.25:52014 ← node-sub-zixf
-- 693ms vless/reality JP 82.47.148.16:52014 ← pattn-verified
-- 927ms vless/reality HK 151.247.44.7:52014 ← ghafas-all-plain
-- 695ms vless/reality JP 82.47.148.7:52014 ← ghafas-all-plain
-- 696ms vless/reality JP 82.47.148.34:52014 ← ghafas-all-plain
-- 694ms vless/reality JP 82.47.148.16:52014 ← node-sub-zixf
-- 895ms vless/reality JP 177.3.88.104:46977 ← free18
-- 855ms vless/reality HK 151.247.44.16:52014 ← ghafas-all-plain
-- 1535ms vless/reality JP 177.3.88.104:46977 ← node-sub-zixf
-- 10039ms vless/reality HK 156.226.168.221:35193 ← barabama
-- 9182ms vless/reality HK 156.226.168.221:35193 ← barabama
-- 7456ms vless/reality HK hk3n.wxgqlfx.vip:35193 ← barabama
-- 7716ms vless/reality HK hk3n.wxgqlfx.vip:35193 ← barabama
-- 1031ms vless/reality SG 163.128.99.186:443 ← barry-far
-- 948ms vless/reality SG 66.90.116.78:443 ← free18
-- 958ms vless/reality SG 66.90.116.78:443 ← barry-far
-- 943ms vless/reality SG 66.90.116.135:443 ← barabama
-- 946ms vless/reality SG 66.90.116.135:443 ← barabama
-- 972ms vless/reality SG 163.128.99.186:443 ← barry-far
-- 2419ms vless/reality SG 5.34.177.164:443 ← tgparse-mixed
-- 1435ms vless/reality KR 141.164.34.105:8443 ← barry-far
-- 1346ms vless/reality KR 141.164.34.105:8443 ← barabama
-- 1013ms vless/reality KR 47.80.19.173:2053 ← pattn-verified
-- 922ms vless/reality SG 149.88.106.72:52014 ← barabama
-- 902ms vless/reality SG 178.83.114.115:52014 ← barry-far
-- 2570ms vless/reality SG 146.235.18.14:47776 ← barabama
-- 893ms vless/reality SG 149.88.106.72:52014 ← barry-far
-- 895ms vless/reality SG 178.83.114.34:52014 ← free18
-- 901ms vless/reality SG 178.83.114.52:52014 ← node-sub-zixf
-- 3545ms vless/reality SG 178.83.114.88:52014 ← free18
-- 1193ms vless/reality SG 103.106.229.177:21003 ← node-sub-zixf
-- 1192ms vless/reality SG 103.106.229.177:21004 ← node-sub-zixf
-- 832ms vless/reality IN 178.212.35.198:443 ← barabama
-- 851ms vless/reality IN in.smrtai.top:443 ← barabama
-- 880ms vless/reality IN 178.212.35.198:443 ← barabama
-- 890ms vless/reality IN 155.117.141.7:52014 ← ghafas-all-plain
-- 882ms vless/reality IN 155.117.141.16:52014 ← free18
-- 890ms vless/reality IN 155.117.141.16:52014 ← ghafas-all-plain
-- 3698ms vless/reality VN 103.163.24.22:56026 ← barabama
-- 3678ms vless/reality VN kir3.crackerbinam.org:56026 ← barabama
-- 555ms vless/reality IL 109.66.98.89:443 ← free18
-- 737ms vless/reality IL 109.66.98.89:443 ← lemonnova-nodes
-- 560ms vless/reality SK 196.245.153.104:443 ← barabama
-- 1505ms vless/reality EE 79.182.72.146:443 ← barry-far
-- 595ms vless/reality RO 46.28.67.55:443 ← barabama
-- 606ms vless/reality RO 46.28.67.55:443 ← barabama
-- 470ms vless/reality AL 144.31.129.48:443 ← tgparse-mixed
-- 476ms vless/reality AL 144.31.129.48:443 ← tgparse-mixed
-- 1617ms vless/reality NE 196.196.148.85:443 ← pattn-verified
-- 440ms vless/reality EE 178.130.46.77:443 ← barabama
-- 1562ms vless/reality BG 195.123.226.21:443 ← barry-far
-- 1703ms vless/reality NE 196.196.148.85:443 ← barabama
-- 3597ms vless/reality AT 45.88.183.55:443 ← barabama
-- 730ms vless/reality EE 79.182.72.116:443 ← lemonnova-nodes
-- 570ms vless/reality EE 79.182.72.87:443 ← free18
-- 899ms vless/reality EE 79.182.72.116:443 ← free18
+- 566ms vless/reality JP 158.101.151.157:443 ← pattn-verified
+- 563ms vless/reality JP 103.137.215.121:443 ← barabama
+- 563ms vless/reality JP 158.101.151.157:443 ← barabama
+- 564ms vless/reality JP 103.137.215.121:443 ← barabama
+- 571ms vless/reality JP 38.207.136.179:443 ← barabama
+- 584ms vless/reality JP 116.206.93.33:443 ← barabama
+- 623ms vless/reality JP 116.206.93.33:443 ← barabama
+- 572ms vless/reality JP 38.207.136.179:443 ← node-sub-zixf
+- 690ms vless/reality HK 82.24.145.46:443 ← tgparse-mixed
+- 1055ms vless/reality HK 210.0.244.253:443 ← node-sub-zixf
+- 809ms vless/reality HK 82.24.145.31:443 ← barabama
+- 638ms vless/reality HK 82.24.145.172:443 ← tgparse-mixed
+- 683ms vless/reality HK 82.24.145.222:443 ← tgparse-mixed
+- 630ms vless/reality JP 82.47.148.25:52014 ← pattn-verified
+- 623ms vless/reality JP 82.47.148.34:52014 ← free18
+- 629ms vless/reality JP 82.47.148.7:52014 ← free18
+- 629ms vless/reality JP 82.47.148.25:52014 ← ghafas-all-plain
+- 616ms vless/reality JP 82.47.148.7:52014 ← ghafas-all-plain
+- 625ms vless/reality JP 82.47.148.34:52014 ← ghafas-all-plain
+- 3361ms vless/reality HK 151.247.44.16:52014 ← free18
+- 866ms vless/reality HK 151.247.44.7:52014 ← node-sub-zixf
+- 765ms vless/reality HK 151.247.44.7:52014 ← ghafas-all-plain
+- 2346ms vless/reality JP 177.3.88.104:46977 ← free18
+- 4595ms vless/reality JP 82.47.148.16:52014 ← pattn-verified
+- 4488ms vless/reality JP 82.47.148.16:52014 ← ghafas-all-plain
+- 2415ms vless/reality JP 177.3.88.104:46977 ← node-sub-zixf
+- 3182ms vless/reality HK 151.247.44.16:52014 ← ghafas-all-plain
+- 6664ms vless/reality HK 156.226.168.221:35193 ← barabama
+- 6416ms vless/reality HK 156.226.168.221:35193 ← barabama
+- 6697ms vless/reality HK hk3n.wxgqlfx.vip:35193 ← barabama
+- 6696ms vless/reality HK hk3n.wxgqlfx.vip:35193 ← barabama
+- 859ms vless/reality SG 163.128.99.186:443 ← barry-far
+- 854ms vless/reality SG 66.90.116.78:443 ← free18
+- 852ms vless/reality SG 163.128.99.186:443 ← barry-far
+- 854ms vless/reality SG 66.90.116.78:443 ← barry-far
+- 859ms vless/reality SG 66.90.116.135:443 ← barabama
+- 865ms vless/reality SG 66.90.116.135:443 ← barabama
+- 1059ms vless/reality SG 5.34.177.164:443 ← tgparse-mixed
+- 1250ms vless/reality KR 141.164.34.105:8443 ← barry-far
+- 1227ms vless/reality KR 141.164.34.105:8443 ← barabama
+- 752ms vless/reality KR 203.227.191.97:443 ← node-sub-zixf
+- 916ms vless/reality KR 47.80.19.173:2053 ← pattn-verified
+- 803ms vless/reality SG 149.88.106.72:52014 ← barabama
+- 808ms vless/reality SG 178.83.114.34:52014 ← free18
+- 809ms vless/reality SG 178.83.114.88:52014 ← free18
+- 844ms vless/reality SG 178.83.114.52:52014 ← ghafas-all-plain
+- 809ms vless/reality SG 178.83.114.88:52014 ← pattn-verified
+- 810ms vless/reality SG 149.88.106.72:52014 ← barry-far
+- 1288ms vless/reality SG 146.235.18.14:47776 ← barabama
+- 915ms vless/reality IN 178.212.35.198:443 ← barabama
+- 919ms vless/reality IN 178.212.35.198:443 ← barabama
+- 920ms vless/reality IN in.smrtai.top:443 ← barabama
+- 819ms vless/reality IN 155.117.141.16:52014 ← free18
+- 812ms vless/reality IN 155.117.141.7:52014 ← ghafas-all-plain
+- 829ms vless/reality IN 155.117.141.16:52014 ← ghafas-all-plain
+- 5168ms vless/reality VN 103.163.24.22:56026 ← barabama
+- 5167ms vless/reality VN kir3.crackerbinam.org:56026 ← barabama
+- 818ms vless/reality KH 164.37.216.7:52014 ← node-sub-zixf
+- 634ms vless/reality IL 109.66.98.89:443 ← lemonnova-nodes
+- 629ms vless/reality IL 109.66.98.89:443 ← free18
+- 1283ms vless/reality EE 79.182.72.146:443 ← barry-far
+- 807ms vless/reality BG 195.123.226.21:443 ← barry-far
+- 701ms vless/reality SK 196.245.153.104:443 ← barabama
+- 708ms vless/reality RO 46.28.67.55:443 ← barabama
+- 589ms vless/reality AL 144.31.129.48:443 ← tgparse-mixed
+- 596ms vless/reality AL 144.31.129.48:443 ← tgparse-mixed
+- 538ms vless/reality EE 178.130.46.77:443 ← barabama
+- 809ms vless/reality EE 79.182.72.116:443 ← lemonnova-nodes
+- 778ms vless/reality EE 79.182.72.116:443 ← free18
+- 2055ms vless/reality RO 46.28.67.55:443 ← barabama
+- 1788ms vless/reality NE 196.196.148.85:443 ← barabama
+- 1751ms vless/reality NE 196.196.148.85:443 ← barabama
+- 1400ms vless/reality AT 45.88.183.55:443 ← barabama
+- 670ms vless/reality EE 79.182.72.87:443 ← free18
+- 5103ms vless/reality LV 72.56.53.26:443 ← barry-far
+- 504ms vless/reality LU 158.173.198.7:52014 ← pattn-verified
+- 506ms vless/reality EE 158.173.197.7:52014 ← pattn-verified
+- 528ms vless/reality BE 82.152.192.93:52014 ← pattn-verified
+- 5139ms vless/reality IL 109.66.98.63:443 ← free18
+- 674ms vless/reality GR 85.90.197.220:443 ← tgparse-mixed
