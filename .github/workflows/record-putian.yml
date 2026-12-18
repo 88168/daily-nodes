@@ -6,22 +6,63 @@ on:
         description: '录制窗口分钟数'
         required: true
         default: '240'
+      strip_opera:
+        description: '录后去广告合成完整戏曲传Release(opera)：auto=仅午间窗口后，yes=强制，no=不做'
+        required: true
+        default: 'auto'
 permissions:
   contents: write
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 450
     steps:
       - uses: actions/checkout@v4
-      - name: 安装 aligo
-        run: pip install -q "aligo==6.2.8"
-      - name: 录制莆仙戏并双存(GitHub暂存+阿里云盘备份)
+      - name: 录制莆仙戏存GitHub暂存(阿里云盘备份已禁用，先放一边)
         env:
           RECORD_TOKEN: ${{ secrets.RECORD_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 record_opera.py --minutes ${{ inputs.minutes }}
-      # 兜底：双存都失败时段文件还留在 /tmp/rec，存成 artifact 保住录像(保留2天)，
+        run: python3 record_opera.py --minutes ${{ inputs.minutes }} --no-aliyun
+      # 午间录制结束后：下载今天午间莆田二套段，去广告合成完整戏曲(剧名自动识别)，
+      # 传 Release 固定 tag opera，更新仓库 opera-list.txt 清单(日期-剧名,直链)。
+      - name: 去广告合成完整戏曲并上传
+        if: ${{ inputs.strip_opera != 'no' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          HOUR=$(TZ=Asia/Shanghai date +%H)
+          if [ "${{ inputs.strip_opera }}" = "auto" ] && { [ "$HOUR" -lt 16 ] || [ "$HOUR" -gt 19 ]; }; then
+            echo "非午间窗口结束时段(北京时间${HOUR}时)，跳过合成"
+            exit 0
+          fi
+          mkdir -p segs opera-out
+          gh release download recordings --pattern "${DATE}-*-pttv2-*.ts" --dir segs || true
+          # 只取午间段(11:00-17:59开段)，按文件名排序即录制顺序
+          SEGS=$(ls segs/${DATE}-*-pttv2-*.ts 2>/dev/null | awk -F- '$2>="1100" && $2<="1759"' | sort)
+          if [ -z "$SEGS" ]; then echo "今天午间无莆田二套段，跳过合成"; exit 0; fi
+          echo "合成段:"; echo "$SEGS"; ls -lh $SEGS
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q numpy rapidocr-onnxruntime
+          python3 strip_ads.py --date "$DATE" --outdir opera-out \
+            --release-base "https://github.com/${{ github.repository }}/releases/download/opera" \
+            $SEGS
+          ls -lh opera-out/
+          gh release view opera >/dev/null 2>&1 || \
+            gh release create opera --title "莆仙戏完整版" \
+              --notes "每天午间莆田二套莆仙戏去广告合成完整版，清单见仓库 opera-list.txt"
+          gh release upload opera opera-out/*.ts --clobber
+          # 更新清单：追加新行去重，提交回仓库
+          touch opera-list.txt
+          cat opera-out/清单.txt >> opera-list.txt
+          sort -u opera-list.txt -o opera-list.txt
+          git config user.name "putian-record"
+          git config user.email "putian-record@users.noreply.github.com"
+          git add opera-list.txt
+          git diff --cached --quiet || { git commit -m "opera-list: $DATE 莆仙戏合成清单"; git push; }
+          echo "完成，清单:"; cat opera-out/清单.txt
+      # 兜底：暂存上传失败时段文件还留在 /tmp/rec，存成 artifact 保住录像(保留2天)，
       # 不然 runner 一销毁就全丢。全部上传成功时 /tmp/rec 为空，这步自动跳过。
       - name: 保存未上传成功的录像段
         if: always()
