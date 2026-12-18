@@ -947,8 +947,30 @@ def ss_credentials(uri):
     return method.strip().lower(), password, plugin
 
 
+def is_reality_ws(node):
+    """security=reality 且 type=ws 的节点：Loon 不支持该组合，
+    订阅更新后延迟测试显示 Failed（2026-12-19 实测，80 个中
+    7 个 reality+ws 全 Failed，73 个 tcp/raw vision+reality 正常）。
+    输出订阅前过滤掉，不进测速池、名额由 tcp 节点补位。"""
+    proto, uri = node["proto"], node["uri"]
+    try:
+        if proto == "vmess":
+            cfg = vmess_cfg(uri) or {}
+            return (str(cfg.get("tls", "")).lower() == "reality"
+                    and str(cfg.get("net", "tcp")).lower() in ("ws", "websocket"))
+        q = qparams(uri)
+        return ((q.get("security") or "").lower() == "reality"
+                and (q.get("type") or "tcp").lower() in ("ws", "websocket"))
+    except Exception:
+        return False
+
+
 def validate_qx(node):
-    """QX 可解析性 + 基本参数合法性过滤（畸形节点直接丢，不进测速池）。"""
+    """QX 可解析性 + 基本参数合法性过滤（畸形节点直接丢，不进测速池）。
+    另过滤 reality+ws：QX 能用但 Loon 不支持该组合，订阅两端共用，
+    留着只会在 Loon 里 Failed 占位（见 is_reality_ws）。"""
+    if is_reality_ws(node):
+        return False
     proto, uri = node["proto"], node["uri"]
     try:
         if proto == "ss":
