@@ -1,2 +1,3 @@
-# generated=1797563004
+# generated=1797563742
+# retained: CHC影迷电影=1797563004
 CHC影迷电影,http://gslbmgsplive.miguvideo.com/migu/kailu/chcymdy/51/20250415/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=699004&netType=4&sid=5910022176&pid=2028597139&timestamp=20261218095421&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=952383261&ParentNodeID=-99&assertID=5910022176&client_ip=110.188.232.62&SecurityKey=20261218095421&promotionId=&mvid=5900006704&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=815cf665a85431f007b7dab80448480d&ddCalcu=d801s85d4cz8fa4646058ab8a5d473b17f00&sv=10003&ct=ios&jid=c2dcee3fe664b9c99a3da1f1838c2efb&sjid=subsession_1797559535420
