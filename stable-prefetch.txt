@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.19 Actions 预取（UTC 2026-12-18 19:20:14），格式：stable-id,签名清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）
+# stable-prefetch.txt — v7.19 Actions 预取（UTC 2026-12-18 21:02:52），格式：stable-id,签名清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件发 302，不再现问签名 API；v7.19 莆田存变体清单直达 hd/live.m3u8
-pttv1,https://live1.ptbtv.com/pttv1/hd/live.m3u8?_upt=8968aa401797628815,1797628815,0
-pttv2,https://live1.ptbtv.com/pttv2/hd/live.m3u8?_upt=955da39f1797628815,1797628815,0
-xytv,https://live1.ptbtv.com/xytv/hd/live.m3u8?_upt=a7a9dd851797628815,1797628815,0
-haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=904a34ad1797631619,1797631619,1
-fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=a3200e861797631621,1797631621,0
-fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=1f3e84491797631623,1797631623,0
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=d6ae1ef1f53b8cbb498ec6b667f03ec1&txTime=6b259589,1797625225,0
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=f86e3837c2b016f57ee01a248007f002&txTime=6b25958e,1797625230,0
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=e5636079ab8c45c294b1f84eedf18ae9&txTime=6b259591,1797625233,0
+pttv1,https://live1.ptbtv.com/pttv1/hd/live.m3u8?_upt=7657a7f51797634983,1797634983,0
+pttv2,https://live1.ptbtv.com/pttv2/hd/live.m3u8?_upt=bb4dedb31797634989,1797634989,0
+xytv,https://live1.ptbtv.com/xytv/hd/live.m3u8?_upt=d6edb96a1797634989,1797634989,0
+haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=7a22bd131797637791,1797637791,0
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=73b58fe31797637793,1797637793,0
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=715d80781797637794,1797637794,0
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=e4db022cef0f5c697854641c31a8fe49&txTime=6b25ada6,1797631398,0
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=6ee37939e21389335ad790b35cb53c94&txTime=6b25adaa,1797631402,0
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=e624a3a827a3a6e15ff2b1c5f9686a55&txTime=6b25adac,1797631404,0
