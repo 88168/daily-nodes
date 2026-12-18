@@ -5,7 +5,10 @@ harvest_nodes.py v6 — 免费节点收割（真测 + JP/HK Reality 优先筛选
 
 从多个维护中的公开聚合源抓取 ss/vmess/vless/trojan/hysteria2 节点，
 去重 -> TCP 并发测速（过滤死节点）-> 按延迟排序并做地区/协议多样性限额
--> 选出最优 N 个 -> 输出 base64 subscription.txt + 报告。
+-> 选出最优 N 个 -> 输出双订阅 + 报告：subscription.txt（过滤
+  reality+ws，Loon/QX 通用）与 subscription-qx.txt（全量含
+  reality+ws，QX 专用；reality+ws 在 QX 可用、Loon 显示 Failed，
+  2026-12-19 实测）。两边各按同一优选规则尽量选满 limit。
 
 说明：
 - v2 只测 TCP/TLS，CF 边缘假节点全被误判存活，QX 导入 75 个 0 有效。
@@ -57,7 +60,8 @@ harvest_nodes.py v6 — 免费节点收割（真测 + JP/HK Reality 优先筛选
 - 免费节点不可信，不要走银行/重要账号流量。
 
 用法：
-  python3 harvest_nodes.py --out subscription.txt --report harvest-report.md
+  python3 harvest_nodes.py --out subscription.txt \
+      --qx-out subscription-qx.txt --report harvest-report.md
   python3 harvest_nodes.py --limit 100 --timeout 3 --workers 200
 """
 import argparse
@@ -841,6 +845,21 @@ def select_top(nodes, limit, min_alive=20):
     return selected[:limit]
 
 
+def select_dual(passed, limit, min_alive=20):
+    """双订阅优选，返回 (通用, QX专用)，两边各尽量选满 limit。
+
+    - QX 专用：全量 passed（含 reality+ws）按 select_top 优选。
+    - 通用（Loon/QX）：先剔 reality+ws 再按同一规则优选，名额由
+      其余 tcp/raw 等节点补位——不是从 QX 的 80 里删 ws 剩多少
+      算多少，passed 里非 ws 足够时通用同样满 limit。
+    两次 select_top 共用同一批 node dict（只写 tier/region_eff
+    等派生字段），互不影响。"""
+    qx_selected = select_top(passed, limit, min_alive=min_alive)
+    common_pool = [n for n in passed if not is_reality_ws(n)]
+    common_selected = select_top(common_pool, limit, min_alive=min_alive)
+    return common_selected, qx_selected
+
+
 def test_with_deadline(nodes, timeout, workers, deadline_s):
     """守护线程池测速：DNS/TLS 卡死也拖不住主进程。
     超过 deadline_s 放弃未完成节点，用已完成结果优选。"""
@@ -951,7 +970,8 @@ def is_reality_ws(node):
     """security=reality 且 type=ws 的节点：Loon 不支持该组合，
     订阅更新后延迟测试显示 Failed（2026-12-19 实测，80 个中
     7 个 reality+ws 全 Failed，73 个 tcp/raw vision+reality 正常）。
-    输出订阅前过滤掉，不进测速池、名额由 tcp 节点补位。"""
+    双订阅分流判据：reality+ws 只进 QX 专用订阅，不进通用订阅；
+    测速池保留（QX 可用，不能一刀切），输出时分流。"""
     proto, uri = node["proto"], node["uri"]
     try:
         if proto == "vmess":
@@ -967,10 +987,8 @@ def is_reality_ws(node):
 
 def validate_qx(node):
     """QX 可解析性 + 基本参数合法性过滤（畸形节点直接丢，不进测速池）。
-    另过滤 reality+ws：QX 能用但 Loon 不支持该组合，订阅两端共用，
-    留着只会在 Loon 里 Failed 占位（见 is_reality_ws）。"""
-    if is_reality_ws(node):
-        return False
+    reality+ws 不在此过滤：QX 可用，保留进测速池，输出时分流到
+    QX 专用订阅（见 is_reality_ws / select_dual）。"""
     proto, uri = node["proto"], node["uri"]
     try:
         if proto == "ss":
@@ -1367,7 +1385,11 @@ def select_candidates(nodes, cap):
 
 def main():
     ap = argparse.ArgumentParser(description="免费节点收割：多源抓取+测速+优选")
-    ap.add_argument("--out", default="subscription.txt", help="输出 base64 订阅文件")
+    ap.add_argument("--out", default="subscription.txt",
+                    help="输出通用 base64 订阅（过滤 reality+ws，Loon/QX 通用）")
+    ap.add_argument("--qx-out", default="subscription-qx.txt",
+                    help="输出 QX 专用 base64 订阅（全量含 reality+ws）；"
+                         "传空字符串禁用")
     ap.add_argument("--plain-out", default="", help="可选：同时输出明文节点列表")
     ap.add_argument("--report", default="harvest-report.md", help="报告文件")
     ap.add_argument("--limit", type=int, default=80, help="保留节点数")
@@ -1552,14 +1574,29 @@ def main():
         f"{len(candidates)}（协议 {dict(Counter(n['proto'] for n in passed))}，"
         f"分层 {tier_of(passed)}）")
 
-    # 3) 优选（v5 分层；Reality 不足 min-alive 才补位到 min-alive）
-    selected = select_top(passed, args.limit, min_alive=args.min_alive)
-    if should_fail_closed(len(passed), len(selected),
+    # 3) 双订阅优选（v5 分层；Reality 不足 min-alive 才补位到
+    # min-alive）：通用过滤 reality+ws、QX 专用全量，两边各尽量
+    # 选满 limit（见 select_dual）。
+    selected, qx_selected = select_dual(
+        passed, args.limit, min_alive=args.min_alive)
+    if should_fail_closed(len(passed), len(qx_selected),
                           args.limit, args.min_alive):
-        log(f"错误：真测通过 {len(passed)} / 选出 {len(selected)}，"
+        log(f"错误：真测通过 {len(passed)} / QX 选出 {len(qx_selected)}，"
               f"低于 min-alive {args.min_alive}，保留旧订阅不覆盖。",
             file=sys.stderr)
         return 2
+    # 通用池（非 reality+ws）太少时只保通用旧文件，QX 照常更新，
+    # 不因 Loon 池不足拖住 QX 订阅。
+    write_common = not should_fail_closed(
+        len([n for n in passed if not is_reality_ws(n)]), len(selected),
+        args.limit, args.min_alive)
+    if not write_common:
+        log(f"警告：通用池选出 {len(selected)}，低于 min-alive "
+              f"{args.min_alive}，保留旧 {args.out} 不覆盖，"
+              f"只更新 QX 专用订阅。")
+    qx_ws = sum(1 for n in qx_selected if is_reality_ws(n))
+    log(f"QX 专用选出 {len(qx_selected)} 个（含 reality+ws {qx_ws} 个）；"
+        f"通用选出 {len(selected)} 个（已过滤 reality+ws）")
     alive = passed
     pool = passed
     latencies = sorted(n["latency"] for n in selected if n["latency"] is not None)
@@ -1571,19 +1608,31 @@ def main():
           f"延迟 min/median/max = {latencies[0] if latencies else '-'}/"
           f"{median}/{latencies[-1] if latencies else '-'} ms")
 
-    # 4) 输出 base64 订阅（与现有 subscription.txt 同格式：整段 base64 无换行）
-    plain = "\n".join(rename_with_latency(n) for n in selected) + "\n"
-    encoded = base64.b64encode(plain.encode()).decode()
-    with open(args.out, "w", encoding="utf-8") as fh:
-        fh.write(encoded)
+    # 4) 输出双订阅（同格式：整段 base64 无换行）
+    def write_sub(path, nodes):
+        plain_text = "\n".join(rename_with_latency(n) for n in nodes) + "\n"
+        encoded_text = base64.b64encode(plain_text.encode()).decode()
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(encoded_text)
+        log(f"已写 {path}（{len(nodes)} 个节点，"
+            f"base64 {len(encoded_text)} 字符）")
+        return plain_text
+
+    plain = ""
+    if write_common:
+        plain = write_sub(args.out, selected)
+    if args.qx_out:
+        plain = write_sub(args.qx_out, qx_selected)
     if args.plain_out:
         with open(args.plain_out, "w", encoding="utf-8") as fh:
             fh.write(plain)
     try:
-        newhist={f"{n['host']}:{n['port']}":min(n.get("history",0)+1,9) for n in selected}
-        json.dump(newhist,open(args.state,"w"))
-    except Exception: pass
-    log(f"已写 {args.out}（{len(selected)} 个节点，base64 {len(encoded)} 字符）")
+        union = {dedupe_key(n): n for n in selected + qx_selected}
+        newhist = {f"{n['host']}:{n['port']}":
+                   min(n.get("history", 0) + 1, 9) for n in union.values()}
+        json.dump(newhist, open(args.state, "w"))
+    except Exception:
+        pass
 
     # 5) 报告
     lines = [
@@ -1601,7 +1650,10 @@ def main():
         f"3=非 Reality）；候选分组 {group_of(candidates)}"
         f"（0=JP/HK，1=未知，2=SG/KR/TW/MO，3=亚洲其它，4=远地区，"
         f"5=非 Reality，均为 Reality 除 5）",
-        f"- 选出：{len(selected)} 个，分层 {tier_of(selected)}",
+        f"- 选出：通用 {len(selected)} 个（过滤 reality+ws，"
+        f"Loon/QX 通用{'' if write_common else '，本轮未覆盖旧文件'}），"
+        f"分层 {tier_of(selected)}；QX 专用 {len(qx_selected)} 个"
+        f"（含 reality+ws {qx_ws} 个），分层 {tier_of(qx_selected)}",
         f"- 协议：{dict(Counter(n['proto'] for n in selected))}",
         f"- 传输：{dict(Counter(n['tclass'] for n in selected))}"
         f"（v6 只选 reality；出现其它传输说明 Reality 通过数"
