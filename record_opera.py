@@ -130,6 +130,109 @@ class Aliyun:
         user = self.ali.get_user()
         log("[阿里云] preflight user ok, drive_id=%s folder=%s" % (
             getattr(user, "default_drive_id", "?"), self.folder_id))
+    # 并行分片：单连接传阿里只有约18KiB/s，32路并行实测约274KiB/s近线性(2026-12-18测速)。
+    PART_SIZE = 10 * 1024 * 1024  # 与 aligo 默认片长一致(服务端已验证接受)
+    PARALLEL = 32
+    @staticmethod
+    def plan_parts(size, part_size=None):
+        """片计划 [(part_number, offset, part_len)]。整除时末片=整片长，
+        绝不产生0字节末片；非整除末片=余数。"""
+        ps = part_size or Aliyun.PART_SIZE
+        if size <= 0:
+            return []
+        n = (size + ps - 1) // ps
+        return [(i + 1, i * ps, min(ps, size - i * ps)) for i in range(n)]
+    def _upload_parallel(self, path, name):
+        """借 aligo create/complete，自己并行 PUT 分片。
+        末片400 InvalidPartSize 根因：create 时 part_info_list 只填 part_number、
+        不填 part_size，服务端按其默认片长推算末片期望大小，与实际末片长不符即拒。
+        修法：create/get_upload_url/complete 三处 UploadPartInfo 都显式填真实 part_size
+        (末片填余数/整除填整片)，PUT 字节数与声明严格一致并断言。"""
+        import hashlib
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        import requests
+        from aligo.request import CreateFileRequest, CompleteFileRequest, GetUploadUrlRequest
+        from aligo.types import UploadPartInfo
+        size = os.path.getsize(path)
+        plan = self.plan_parts(size)
+        assert sum(p[2] for p in plan) == size
+        with open(path, "rb") as f:
+            pre_hash = hashlib.sha1(f.read(1024)).hexdigest()
+        body = CreateFileRequest(
+            drive_id=self.ali.default_drive_id,
+            part_info_list=[UploadPartInfo(part_number=n, part_size=ln) for n, _, ln in plan],
+            parent_file_id=self.folder_id, name=name, type="file",
+            check_name_mode="auto_rename", size=size, pre_hash=pre_hash)
+        part_info = self.ali.create_file(body)
+        if getattr(part_info, "code", None) == "PreHashMatched":
+            # 前1KB撞哈希才走全文件哈希/秒传；其分片同为10MB，与本计划一致
+            part_info = self.ali._content_hash(file_path=path, file_size=size, name=name,
+                parent_file_id=self.folder_id, drive_id=self.ali.default_drive_id,
+                check_name_mode="auto_rename")
+            if getattr(part_info, "rapid_upload", False):
+                log("[上传] 秒传成功", name)
+                return
+        urls = {p.part_number: p.upload_url for p in (part_info.part_info_list or [])}
+        if len(urls) != len(plan) or not all(urls.values()):
+            raise RuntimeError("create 返回分片数/URL不全 %d/%d" % (len(urls), len(plan)))
+        refresh_lock = threading.Lock()
+        done = {"n": 0, "bytes": 0}
+        done_lock = threading.Lock()
+        t0 = time.time()
+        def refresh_url(part_number, part_len):
+            with refresh_lock:
+                r = self.ali.get_upload_url(GetUploadUrlRequest(
+                    drive_id=part_info.drive_id, file_id=part_info.file_id,
+                    upload_id=part_info.upload_id,
+                    part_info_list=[UploadPartInfo(part_number=part_number, part_size=part_len)]))
+                for p in r.part_info_list or []:
+                    if p.part_number == part_number and p.upload_url:
+                        return p.upload_url
+            raise RuntimeError("刷新分片URL失败 part%d" % part_number)
+        def put_one(item):
+            part_number, offset, part_len = item
+            with open(path, "rb") as f:
+                f.seek(offset)
+                data = f.read(part_len)
+            if len(data) != part_len:
+                raise RuntimeError("分片读短 part%d %d!=%d" % (part_number, len(data), part_len))
+            url = urls[part_number]
+            last = None
+            for attempt in range(1, 6):
+                try:
+                    resp = requests.put(url, data=data, timeout=(30, 1800))
+                    if resp.status_code in (200, 204):
+                        with done_lock:
+                            done["n"] += 1; done["bytes"] += part_len
+                            if done["n"] % 10 == 0 or done["n"] == len(plan):
+                                el = max(time.time() - t0, 1)
+                                log("[上传] %s %d/%d片 %.0fKiB/s" % (
+                                    name, done["n"], len(plan), done["bytes"] / 1024 / el))
+                        return part_number, resp.headers.get("ETag", "").strip('"')
+                    last = RuntimeError("part%d HTTP %s %s" % (
+                        part_number, resp.status_code, resp.text[:300]))
+                    if resp.status_code == 403:  # URL过期，刷新后重试本片
+                        url = refresh_url(part_number, part_len)
+                except Exception as e:
+                    last = e
+                if attempt < 5:
+                    time.sleep(min(60, 5 * attempt))
+            raise last
+        etags = {}
+        workers = min(self.PARALLEL, len(plan))
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(put_one, item) for item in plan]
+            for fut in as_completed(futs):
+                n, etag = fut.result()  # 任一片最终失败整段抛错，外层重连重试
+                etags[n] = etag
+        complete = self.ali.complete_file(CompleteFileRequest(
+            drive_id=part_info.drive_id, file_id=part_info.file_id,
+            upload_id=part_info.upload_id,
+            part_info_list=[UploadPartInfo(part_number=n, part_size=ln,
+                                           etag=etags.get(n) or None)
+                            for n, _, ln in plan]))
+        log("[上传] complete ok", name, getattr(complete, "file_id", "?"),
+            "%.0fKiB/s" % (size / 1024 / max(time.time() - t0, 1)))
     def upload(self, path, name):
         if os.path.getsize(path) == 0:
             log("[上传] 跳过0字节段", name); return
@@ -144,7 +247,7 @@ class Aliyun:
                     self.preflight()
                     log("[上传] 开始", name, os.path.getsize(path) // 1048576, "MB",
                         "第%d次" % attempt)
-                    self.ali.upload_file(path, parent_file_id=self.folder_id, name=name)
+                    self._upload_parallel(path, name)
                     log("[上传] 完成", name)
                     self._sync_back()
                     return
@@ -272,7 +375,7 @@ def cleanup_github():
     except Exception as e:
         log("[暂存] 清理失败(不影响录制)", e)
 
-def backfill_aliyun(deadline_ts=None):
+def backfill_aliyun():
     """启动补传：GitHub暂存里阿里云盘还没有的段，下载后补传备份。
     按显示名去重；失败只记日志，不影响录制与暂存播放。"""
     if not GH_TOKEN:
@@ -293,9 +396,7 @@ def backfill_aliyun(deadline_ts=None):
         existing = ALI.list_names()
         todo = [a for a in assets if display.get(a["name"], a["name"]) not in existing]
         log("[补传] 暂存", len(assets), "段，阿里已有", len(existing), "个文件，待补", len(todo), "段")
-        for a in sorted(todo, key=lambda x: x.get("size", 0)):  # 小段优先，慢速下先完成几段
-            if deadline_ts and time.time() > deadline_ts:
-                log("[补传] 到收尾时限，剩余段下轮再补"); break
+        for a in sorted(todo, key=lambda x: x.get("created_at", "")):
             name = display.get(a["name"], a["name"])
             tmp = os.path.join("/tmp/rec", "backfill-" + a["name"])
             try:
@@ -323,51 +424,44 @@ ALI = Aliyun()
 state = {ch["stream"]: {"program": "", "url": "", "recording": False} for ch in CHANNELS}
 stop_at = 0
 
-# 2026-12-18 队列拆分：GitHub暂存与阿里备份分开两条队列。
-# 旧版单队列每段先传GitHub再传阿里，阿里约11kB/s时一段堵几小时，
-# 后面每段连GitHub暂存都进不去（12-17两轮都只有第1段进暂存）。
-# 新版：暂存队列只管GitHub、传完立刻下一段；阿里单独慢队列，
-# 失败/没传完都不挡暂存，暂存里的段下轮补传还能再补阿里。
+# 双队列拆分：GitHub暂存优先且独立，阿里备份慢/失败绝不堵暂存队列。
+# 段先入暂存队列，暂存处理完转阿里队列；本地文件等阿里处理完才删/保留兜底。
 GH_Q = queue.Queue()
 ALI_Q = queue.Queue()
-UPLOAD_Q = GH_Q  # 兼容旧引用（收尾等待以GH_Q为准）
-_gh_ok = {}       # name -> GitHub暂存是否成功
-_gh_ok_lock = threading.Lock()
 
 def _gh_worker():
     while True:
         item = GH_Q.get()
         if item is None:
-            GH_Q.task_done(); return
+            GH_Q.task_done()
+            return
         path, name = item
-        ok = False
+        gh_ok = False
         try:
-            upload_github(path, name); ok = True
+            upload_github(path, name); gh_ok = True
         except Exception as e:
-            log("[暂存] 上传失败(阿里备份照常)", name, e)
-        with _gh_ok_lock:
-            _gh_ok[name] = ok
-        ALI_Q.put((path, name))
+            log("[暂存] 上传失败(继续传阿里云盘备份)", name, e)
+        ALI_Q.put((path, name, gh_ok))
         GH_Q.task_done()
 
 def _ali_worker():
     while True:
         item = ALI_Q.get()
         if item is None:
-            ALI_Q.task_done(); return
-        path, name = item
+            ALI_Q.task_done()
+            return
+        path, name, gh_ok = item
         ali_ok = False
         try:
             ALI.upload(path, name); ali_ok = True
         except Exception as e:
-            log("[阿里云] 备份失败(暂存播放不受影响，下轮补传)", name, e)
-        with _gh_ok_lock:
-            gh_ok = _gh_ok.get(name, False)
+            log("[阿里云] 备份失败(暂存播放不受影响)" if gh_ok else "[阿里云] 备份失败", name, e)
         if gh_ok or ali_ok:
-            try: os.remove(path)
-            except OSError: pass
+            if os.path.exists(path):
+                os.remove(path)
             log("[双存]", name, "GitHub暂存=%s 阿里云=%s" % (gh_ok, ali_ok))
         else:
+            # 两边都失败才保留本地，工作流 artifact 兜底存下来，不随 runner 销毁
             log("[双存] 两边都失败保留本地(等artifact兜底)", name)
         ALI_Q.task_done()
 
@@ -452,10 +546,11 @@ def main():
     os.makedirs("/tmp/rec", exist_ok=True)
     stop_at = time.time() + args.minutes * 60
     log("录制窗口", args.minutes, "分钟，盯节目名:", KEYWORDS)
-    # 2026-12-18：补传不再开录时跑——它会占住阿里锁几小时，
-    # 新录段的阿里备份全排在它后面。开录只清理暂存旧段；
-    # 补传挪到窗口结束、暂存队列清空后，限时跑（见收尾段）。
-    threading.Thread(target=cleanup_github, daemon=True).start()
+    # 先补传阿里备份、再清理暂存旧段（清理在补传后，避免删掉未备份段）；后台跑不挡录制
+    def _backfill_then_cleanup():
+        backfill_aliyun()
+        cleanup_github()
+    threading.Thread(target=_backfill_then_cleanup, daemon=True).start()
     threads = [threading.Thread(target=record_channel, args=(ch,), daemon=True) for ch in CHANNELS]
     for t in threads: t.start()
     while time.time() < stop_at:
@@ -473,41 +568,18 @@ def main():
         except Exception as e:
             log("[节目] 接口失败:", e)
         time.sleep(60)
-    # 收尾：先等GitHub暂存队列清空（播放源，优先，最多50分钟）；
-    # 阿里慢队列只再等20分钟，没传完的段已在暂存里，下轮补传，
-    # 没传完的本地段仍由artifact兜底（2天），暂存里也有一份。
+    # 等上传队列真正清空(最多50分钟；工作流 timeout 350 分钟、窗口默认240，有余量)。
+    # 旧版固定等120秒就退出，最后一段大文件必被截断。
     for t in threads:
-        t.join(timeout=60)
-    log("窗口结束，等GitHub暂存队列清空(最多50分钟)，待传段数约", GH_Q.qsize())
+        t.join(timeout=60)  # 等录制线程把最后一段收尾入队，避免误判队列已空
+    log("窗口结束，等上传队列清空(最多50分钟)，暂存待传约", GH_Q.qsize(), "阿里待传约", ALI_Q.qsize())
     deadline = time.time() + 50 * 60
-    while GH_Q.unfinished_tasks and time.time() < deadline:
+    while (GH_Q.unfinished_tasks or ALI_Q.unfinished_tasks) and time.time() < deadline:
         time.sleep(10)
-    log("[暂存] 队列%s" % ("已清空" if not GH_Q.unfinished_tasks else "收尾超时，剩余段靠artifact兜底"))
-    if not ALI_Q.unfinished_tasks:
-        # 新段阿里都传完了，才用剩余收尾时间补传旧段（限时20分钟）
-        log("阿里队列已空，限时补传旧段(最多20分钟)")
-        backfill_aliyun(deadline_ts=time.time() + 20 * 60)
-    if ALI_Q.unfinished_tasks:
-        log("等阿里备份队列(最多20分钟)，待传段数约", ALI_Q.qsize())
-        deadline = time.time() + 20 * 60
-        while ALI_Q.unfinished_tasks and time.time() < deadline:
-            time.sleep(10)
-    if ALI_Q.unfinished_tasks:
-        log("[阿里云] 收尾超时，剩余段下轮补传（暂存里已有）")
-        # 删掉已进暂存的本地文件，只留两边都失败的给artifact
-        try:
-            for fn in os.listdir("/tmp/rec"):
-                fp = os.path.join("/tmp/rec", fn)
-                with _gh_ok_lock:
-                    keep = not any(_gh_ok.get(n) for n in _gh_ok if n in fn or fn in n)
-                # 文件名与显示名可能不同，保守起见只删 backfill- 开头的
-                if fn.startswith("backfill-"):
-                    try: os.remove(fp)
-                    except OSError: pass
-        except OSError:
-            pass
+    if GH_Q.unfinished_tasks or ALI_Q.unfinished_tasks:
+        log("[上传] 收尾超时，暂存剩", GH_Q.unfinished_tasks, "阿里剩", ALI_Q.unfinished_tasks, "段未完成，靠artifact兜底")
     else:
-        log("[阿里云] 队列已清空")
+        log("[上传] 队列已清空")
     log("RECORD_DONE")
 
 if __name__ == "__main__":
