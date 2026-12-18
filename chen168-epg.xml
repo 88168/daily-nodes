@@ -203,8 +203,8 @@
   <programme channel="CCTV2财经" start="20261218173300 +0800" stop="20261218175300 +0800"><title lang="zh">2026精品财经纪录-小城大食5</title></programme>
   <programme channel="CCTV2财经" start="20261218175300 +0800" stop="20261218183000 +0800"><title lang="zh">上新吧福味5-36分版</title></programme>
   <programme channel="CCTV2财经" start="20261218183000 +0800" stop="20261218190000 +0800"><title lang="zh">回家吃饭-2026-256</title></programme>
-  <programme channel="CCTV2财经" start="20261218190000 +0800" stop="20261218193000 +0800"><title lang="zh">解码财经-2026-12-18</title></programme>
-  <programme channel="CCTV2财经" start="20261218193000 +0800" stop="20261218200000 +0800"><title lang="zh">消费新主张</title></programme>
+  <programme channel="CCTV2财经" start="20261218190000 +0800" stop="20261218193200 +0800"><title lang="zh">解码财经-2026-12-18</title></programme>
+  <programme channel="CCTV2财经" start="20261218193200 +0800" stop="20261218200000 +0800"><title lang="zh">消费新主张</title></programme>
   <programme channel="CCTV2财经" start="20261218200000 +0800" stop="20261218203000 +0800"><title lang="zh">经济半小时</title></programme>
   <programme channel="CCTV2财经" start="20261218203000 +0800" stop="20261218213000 +0800"><title lang="zh">经济信息联播</title></programme>
   <programme channel="CCTV2财经" start="20261218213000 +0800" stop="20261218220100 +0800"><title lang="zh">央视财经评论-2026-12-18</title></programme>
@@ -725,8 +725,8 @@
   <programme channel="CCTV7国防军事" start="20261218161000 +0800" stop="20261218170100 +0800"><title lang="zh">南来北往6/39</title></programme>
   <programme channel="CCTV7国防军事" start="20261218170100 +0800" stop="20261218173100 +0800"><title lang="zh">世界战史-2026-247</title></programme>
   <programme channel="CCTV7国防军事" start="20261218173100 +0800" stop="20261218180000 +0800"><title lang="zh">军事纪录-2026-247</title></programme>
-  <programme channel="CCTV7国防军事" start="20261218180000 +0800" stop="20261218180200 +0800"><title lang="zh">国防微视频-军歌嘹亮-党的队伍向前方（2026）</title></programme>
-  <programme channel="CCTV7国防军事" start="20261218180200 +0800" stop="20261218182800 +0800"><title lang="zh">兵器面面观-2026-252</title></programme>
+  <programme channel="CCTV7国防军事" start="20261218180000 +0800" stop="20261218180400 +0800"><title lang="zh">国防微视频-军歌嘹亮-党的队伍向前方（2026）</title></programme>
+  <programme channel="CCTV7国防军事" start="20261218180400 +0800" stop="20261218182800 +0800"><title lang="zh">兵器面面观-2026-252</title></programme>
   <programme channel="CCTV7国防军事" start="20261218182800 +0800" stop="20261218190000 +0800"><title lang="zh">国防故事-2026-208</title></programme>
   <programme channel="CCTV7国防军事" start="20261218190000 +0800" stop="20261218193300 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV7国防军事" start="20261218193300 +0800" stop="20261218200300 +0800"><title lang="zh">军事报道</title></programme>
