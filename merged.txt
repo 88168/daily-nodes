@@ -1,11 +1,11 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=8fcf0e761797582717
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=c2bf36ce1797582717
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=68ce81481797582717
-福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=aaf6cc171797582616
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=10a736df1797582726
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=598d05eb1797582727
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=b8e613c91797583215
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=db2087ac1797583215
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=e431ae021797583215
+福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=2fd5b9bd1797583228
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=9a76c9451797583232
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=d25c7dcf1797583234
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -62,9 +62,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=a7626f9f0081df84f82b4f6694bf2750&txTime=6b24d67d
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=76e837fc4c3b4b8819c7bfbfa63d2897&txTime=6b24d67f
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=16612c5942137b66cae0ed6db8229a3e&txTime=6b24d680
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=4e61b796986e350a5e5e9a506f7214a9&txTime=6b24d872
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=52d3dba6a2e9f5b235896b851425f0aa&txTime=6b24d874
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=c803dd65d83010e0cf55328d9b4495d2&txTime=6b24d877
 
 💝🇨🇳 华视界-央视卫视稳定版,#genre#
 
@@ -149,7 +149,7 @@ CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m
 重庆卫视,http://gslbmgsplive.miguvideo.com/envivo_x/2018/SD/chongqing/1000/index.m3u8?msisdn=d08c1366d7878592aa18e90a9b968532&mdspid=&spid=600697&netType=0&sid=5910022305&pid=2028597139&timestamp=20261218134350&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=738910914&ParentNodeID=-99&assertID=5910022305&client_ip=123.189.187.63&SecurityKey=20261218134350&promotionId=&mvid=5900004329&mcid=500020&playurlVersion=ZQ-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=448b8743810868a3dfce3878b6a81c53&ddCalcu=3454vc8a1bl88aa764b388718038e6c8fad3&sv=10004&ct=android
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
 陕西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/shan3xiws/51/20220809/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=600633&netType=4&sid=5910020475&pid=2028597139&timestamp=20261218130501&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=738910838&ParentNodeID=-99&assertID=5910020475&client_ip=110.188.238.113&SecurityKey=20261218130501&promotionId=&mvid=5900004331&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=62b3041c414a5c0d92d342e4b4462710&ddCalcu=0612s7bd23c60a4441bc44e1244a35dc209d&sv=10003&ct=ios&jid=6e294fde29feaea5ef29e3caddd01f06&sjid=subsession_1797570304827
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=8304c97c79926a9315e98748560c4491&time=6b24c82c
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=33a98a252255223cb0e453ed1067da76&time=6b24ca05
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/jxwshd/51/20190820/index.m3u8?msisdn=03da334bf34a475985d4c638ff37b512&mdspid=&spid=600633&netType=4&sid=5910021492&pid=2028597139&timestamp=20261218130350&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=783847495&ParentNodeID=-99&assertID=5910021492&client_ip=110.188.238.113&SecurityKey=20261218130350&promotionId=&mvid=5900004351&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=966f0fd87b11f9773d011a865ac748d1&ddCalcu=19d6s86d4fi70acfad58678ba1111f09d737&sv=10003&ct=ios&jid=847600a742e5e95be028535492e1dd22&sjid=subsession_1797570280083
