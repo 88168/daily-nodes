@@ -3,6 +3,7 @@
 chen168 m3u8 下载器
 - 粘贴 m3u8 地址下载，自动合并分片
 - 普通文件直链（GitHub Release 等）16 连接分段并行下载，不走代理直连，断点续传
+- 合并 TS 分卷：多选本地 .ts（如戏曲 -1/-2 两卷）按文件名排序二进制拼接成一整部
 - 支持批量：导入 txt 清单（每行 剧名,地址 或纯地址）
 - 只用 Python 自带库，不用装任何东西
 - 电脑装了 ffmpeg 的话自动转 mp4，没装就出 .ts（播放器都能播）
@@ -209,11 +210,58 @@ def download_parallel(url, path, progress_cb=None, conns=FILE_CONNS, opener=None
         pass
     return size
 
+# ---------- 合并 TS 分卷（戏曲 -1/-2 两卷拼回一整部） ----------
+def _natural_key(path):
+    """文件名自然排序：-2 排在 -10 前面"""
+    name = os.path.basename(path)
+    return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", name)]
+
+def merge_output_name(first_path):
+    """输出名去掉分卷后缀：20261218-牧郎情怨-1.ts -> 20261218-牧郎情怨.ts"""
+    stem, ext = os.path.splitext(os.path.basename(first_path))
+    stem = re.sub(r"-\d+$", "", stem) or stem
+    return stem + (ext or ".ts")
+
+def merge_ts_files(paths, out_path, progress_cb=None):
+    """按文件名排序把多个 .ts 二进制拼接成一卷，流式拷贝不占内存。
+    经 out_path.merge.part 中转，成功才落正式名。返回总字节数。"""
+    paths = sorted(paths, key=_natural_key)
+    if len(paths) < 2:
+        raise ValueError("至少选两个分卷文件")
+    out_abs = os.path.abspath(out_path)
+    if out_abs in [os.path.abspath(p) for p in paths]:
+        raise ValueError("输出文件不能和分卷同名")
+    total = sum(os.path.getsize(p) for p in paths)
+    tmp = out_path + ".merge.part"
+    done = 0
+    try:
+        with open(tmp, "wb") as out:
+            for p in paths:
+                with open(p, "rb") as f:
+                    while True:
+                        chunk = f.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                        done += len(chunk)
+                        if progress_cb:
+                            progress_cb(done, total)
+        if done != total:
+            raise IOError("合并大小对不上")
+        os.replace(tmp, out_path)
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except Exception:
+            pass
+        raise
+    return total
+
 class App:
     def __init__(self, root):
         self.root = root
         root.title("chen168 下载器（m3u8+文件，多任务+断点续传）")
-        root.geometry("720x520")
+        root.geometry("780x520")
         self.tasks = []  # (name, url)
         self.running = False
 
@@ -229,6 +277,8 @@ class App:
         ttk.Button(mid, text="清空列表", command=self.clear).pack(side="left", padx=5)
         ttk.Button(mid, text="打开下载文件夹", command=self.open_dir).pack(side="left")
         ttk.Button(mid, text="选择保存位置", command=self.choose_dir).pack(side="left", padx=5)
+        self.merge_btn = ttk.Button(mid, text="合并TS分卷", command=self.merge_ts)
+        self.merge_btn.pack(side="left")
         self.start_btn = ttk.Button(mid, text="▶ 开始下载", command=self.start)
         self.start_btn.pack(side="right")
 
@@ -319,6 +369,49 @@ class App:
             os.startfile(OUT_DIR)
         else:
             subprocess.Popen(["xdg-open", OUT_DIR])
+
+    def merge_ts(self):
+        paths = filedialog.askopenfilenames(
+            title="多选要合并的 TS 分卷（-1、-2…，按住 Ctrl 多选）",
+            initialdir=OUT_DIR if os.path.isdir(OUT_DIR) else None,
+            filetypes=[("TS 分卷", "*.ts"), ("所有文件", "*.*")])
+        if not paths:
+            return
+        if len(paths) < 2:
+            messagebox.showinfo("提示", "至少选两个分卷文件（按住 Ctrl 多选）")
+            return
+        paths = sorted(paths, key=_natural_key)
+        out_name = merge_output_name(paths[0])
+        out_path = os.path.join(os.path.dirname(paths[0]), out_name)
+        if os.path.abspath(out_path) in [os.path.abspath(p) for p in paths]:
+            messagebox.showinfo("提示", "输出文件会和分卷同名，先把分卷改名再合并")
+            return
+        if os.path.exists(out_path) and not messagebox.askyesno(
+                "提示", f"{out_name} 已存在，覆盖吗？"):
+            return
+        self.merge_btn.config(state="disabled")
+        self.log("合并分卷：" + " + ".join(os.path.basename(p) for p in paths)
+                 + f" -> {out_name}")
+        threading.Thread(target=self._merge_worker, args=(paths, out_path),
+                         daemon=True).start()
+
+    def _merge_worker(self, paths, out_path):
+        out_name = os.path.basename(out_path)
+        def progress(done_b, total_b):
+            self.root.after(0, lambda d=done_b, t=total_b: self.status.set(
+                f"合并 {out_name}：{d/1048576:.0f}/{t/1048576:.0f} MB（{d*100//max(t,1)}%）"))
+        try:
+            size = merge_ts_files(paths, out_path, progress_cb=progress)
+            self.log(f"✓ 合并完成：{out_name}（{size/1048576:.1f} MB，{len(paths)} 卷拼一整部）")
+            self.root.after(0, lambda: (
+                self.status.set(f"合并完成：{out_path}"),
+                messagebox.showinfo("合并完成",
+                    f"{out_name}（{size/1048576:.1f} MB）\n已保存到：{os.path.dirname(out_path)}")))
+        except Exception as e:
+            self.log(f"✗ 合并失败：{e}")
+            self.root.after(0, lambda e=e: messagebox.showinfo("合并失败", str(e)))
+        finally:
+            self.root.after(0, lambda: self.merge_btn.config(state="normal"))
 
     def start(self):
         if self.running or not self.tasks:
