@@ -1,4 +1,4 @@
-20261217-深宫连环案,https://github.com/88168/daily-nodes/releases/download/opera/20261217-%E6%B7%B1%E5%AE%AB%E8%BF%9E%E7%8E%AF%E6%A1%88-1.ts
-20261217-深宫连环案,https://github.com/88168/daily-nodes/releases/download/opera/20261217-%E6%B7%B1%E5%AE%AB%E8%BF%9E%E7%8E%AF%E6%A1%88-2.ts
-20261218-牧郎情怨,https://github.com/88168/daily-nodes/releases/download/opera/20261218-%E7%89%A7%E9%83%8E%E6%83%85%E6%80%A8-1.ts
-20261218-牧郎情怨,https://github.com/88168/daily-nodes/releases/download/opera/20261218-%E7%89%A7%E9%83%8E%E6%83%85%E6%80%A8-2.ts
+20261217-深宫连环案,https://github.com/88168/daily-nodes/releases/download/opera/20261217-.-1.ts
+20261217-深宫连环案,https://github.com/88168/daily-nodes/releases/download/opera/20261217-.-2.ts
+20261218-牧郎情怨,https://github.com/88168/daily-nodes/releases/download/opera/20261218-.-1.ts
+20261218-牧郎情怨,https://github.com/88168/daily-nodes/releases/download/opera/20261218-.-2.ts
