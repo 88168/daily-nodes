@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 # 莆仙戏去广告合并：检测右侧竖排黄色剧名字幕（戏曲有、广告/垫片无），
 # 切掉广告段，把各录制段的戏曲部分合成一部完整戏曲。
+# 开场保护（2026-12-19《太子含冤记》教训）：片头/剧名/演职表/「第一场」字卡
+# 都没有右侧竖排黄字，整段开场会被当成一段长广告切掉（实测0-113秒全切，
+# 成品从空台唱腔开始、没第一场）。开场是红幕画面（红幕占比0.66-0.74，
+# 第一场字卡幕拉开时0.53渐降，广告实测0.000），故头段坏段里若有红幕段
+# 一直接到戏曲开始，只切红幕之前的真广告，保留完整开场。见 _opening_keep_start。
 # 用法: strip_ads.py --date 20261219 --outdir out seg1.ts seg2.ts ...
 #       剧名自动识别（右侧竖排黄字OCR）；--title 可手动指定覆盖
 # 输出: <outdir>/<日期>-opera.ts（超1.9GB自动分 <日期>-opera-1.ts / -2.ts ...）
@@ -18,17 +23,24 @@ AD_HEAD_MARGIN = 5     # 广告段头提前5秒切（转场帧黄字指标滞后
 MIN_AD = 15            # 广告段最短秒数（场次字卡/黑场过渡约11秒，不切）
 MERGE_GAP = 10         # 两段低黄字之间间隔<=10秒视为同一广告段（广告内黄字闪烁）
 MAX_PART = 1900 * 1024 * 1024  # GitHub Release 单文件2GB上限留余量
+RED_TH = 0.20          # 红幕占比下限（实测2026-12-19：广告0.000，剧场片头0.39-0.70，
+                       # 剧名/演职/演员表0.66-0.74，第一场字卡0.53→0.01，舞台0.01）
+RED_CREDITS_TH = 0.65  # 演职表红幕占比（实测0.66-0.74）；长红幕段须含演职表级红幕才认开场，
+                       # 防整段红色广告被误留；短红幕段（<=MIN_AD，如只有第一场字卡）不要求
 
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 def analyze(path):
-    """逐秒采样，返回 [(sec, yellow_ratio, is_slate)]。用帧号计时（TS时间戳会重置，不可信）。"""
+    """逐秒采样，返回 [(sec, yellow_ratio, is_slate, red_ratio)]。
+    用帧号计时（TS时间戳会重置，不可信）。red_ratio 为全帧红幕占比（开场保护用）。"""
     import numpy as np
     cache = path + ".metrics.json"
     if os.path.exists(cache):
         rows = json.load(open(cache))
-        return [(r[0], r[1], r[3]) for r in rows]
+        if rows and len(rows[0]) >= 6:
+            return [(r[0], r[1], r[3], r[5]) for r in rows]
+        log("采样缓存无红幕指标，忽略缓存重新采样:", cache)
     W, H = 320, 180
     cmd = ["ffmpeg", "-v", "error", "-i", path, "-map", "0:v:0",
            "-vf", "select='not(mod(n\\,%d))',scale=%d:%d,format=rgb24" % (FPS, W, H),
@@ -46,17 +58,51 @@ def analyze(path):
         r, g, b = strip[:, :, 0], strip[:, :, 1], strip[:, :, 2]
         yellow = float(((r > 150) & (g > 120) & (b < 110)).mean())
         slate = bool(mean[2] > 150 and mean[1] > 110 and mean[0] < 80)  # 蓝色版权垫片
-        rows.append((i, round(yellow, 4), slate))
+        fr, fg, fb = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+        red = float(((fr > 110) & (fg < 90) & (fb < 90) & (fr - fg > 60)).mean())
+        rows.append((i, round(yellow, 4), slate, round(red, 4)))
         i += 1
     p.wait()
     return rows
+
+def _opening_keep_start(rows, run_s, run_e):
+    """头段坏段 [run_s, run_e) 里若含开场（红幕片头/剧名/演职表/第一场字卡），
+    返回开场起始秒（只切它之前的真广告）；没有则返回 None（整段按广告切）。
+
+    判定：红幕秒（red>=RED_TH，间隔<=3秒桥接，如片头白闪1秒）连成的红幕段，
+    须一直接到戏曲开始附近（段尾距 run_e <=6秒：第一场幕全拉开后红幕消失、
+    竖排黄字还没出现的空台约2-4秒，实测2026-12-19为110-113秒共4秒），
+    且长度>=5秒；长段（>MIN_AD）还须含演职表级红幕（red>=RED_CREDITS_TH
+    持续>=10秒），防整段红色广告误留；短段（如录制正好从第一场字卡开始，
+    红幕约8秒）不要求演职表。rows 无红幕指标（旧3元组）时返回 None，老行为。"""
+    red = {}
+    for row in rows:
+        if len(row) >= 4 and run_s <= row[0] < run_e and row[3] >= RED_TH:
+            red[row[0]] = row[3]
+    if not red:
+        return None
+    stretches = []
+    for sec in sorted(red):
+        if stretches and sec - stretches[-1][1] <= 3:
+            stretches[-1][1] = sec + 1
+        else:
+            stretches.append([sec, sec + 1])
+    for s, e in stretches:
+        if e - s < 5 or run_e - e > 6:
+            continue
+        if e - s > MIN_AD:
+            credits = sum(1 for sec in range(s, e) if red.get(sec, 0) >= RED_CREDITS_TH)
+            if credits < 10:
+                continue
+        return s
+    return None
 
 def opera_ranges(rows):
     """返回 (戏曲区间[(start_sec,end_sec)], 广告区间)。end为不含的秒。"""
     if not rows:
         return [], []
     total = rows[-1][0] + 1
-    bad = [slate or y <= YELLOW_TH or y > YELLOW_MAX for _, y, slate in rows]
+    bad = [row[2] or row[1] <= YELLOW_TH or row[1] > YELLOW_MAX for row in rows]
     # 合并间隔<=MERGE_GAP的坏段
     runs = []
     for i, b in enumerate(bad):
@@ -69,7 +115,15 @@ def opera_ranges(rows):
     for idx, (s, e) in enumerate(runs):
         # 头尾坏段无论多短都切（片头/片尾广告、垫片）；中间坏段>=MIN_AD才切（场次字卡不切）
         if e - s >= MIN_AD or idx == 0 and s <= 2 or idx == len(runs) - 1 and e >= total - 2:
-            ads.append((max(0, s - AD_HEAD_MARGIN) if s > 2 else 0, e))
+            ad_s, ad_e = (max(0, s - AD_HEAD_MARGIN) if s > 2 else 0), e
+            if idx == 0 and s <= 2:
+                # 开场保护：头段坏段含红幕开场（片头/剧名/演职/第一场）时
+                # 只切开场之前的真广告，开场并入戏曲区间
+                keep = _opening_keep_start(rows, s, e)
+                if keep is not None:
+                    ad_e = keep
+            if ad_e > ad_s:
+                ads.append((ad_s, ad_e))
     opera, prev = [], 0
     for s, e in ads:
         if s > prev:
