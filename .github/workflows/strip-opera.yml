@@ -80,5 +80,5 @@ jobs:
           git config user.name "putian-record"
           git config user.email "putian-record@users.noreply.github.com"
           git add opera-list.txt
-          git diff --cached --quiet || { git commit -m "opera-list: $DATE 莆仙戏合成清单(手动补合成)"; git push; }
+          git diff --cached --quiet || { git commit -m "opera-list: $DATE 莆仙戏合成清单(手动补合成)"; for i in 1 2 3 4 5; do git push && break || { git pull --rebase origin main; sleep 5; }; done; }
           echo "完成，直链清单:"; cat opera-out/清单.txt

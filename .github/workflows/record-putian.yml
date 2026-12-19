@@ -60,7 +60,7 @@ jobs:
           git config user.name "putian-record"
           git config user.email "putian-record@users.noreply.github.com"
           git add opera-list.txt
-          git diff --cached --quiet || { git commit -m "opera-list: $DATE 莆仙戏合成清单"; git push; }
+          git diff --cached --quiet || { git commit -m "opera-list: $DATE 莆仙戏合成清单"; for i in 1 2 3 4 5; do git push && break || { git pull --rebase origin main; sleep 5; }; done; }
           echo "完成，清单:"; cat opera-out/清单.txt
       # 兜底：暂存上传失败时段文件还留在 /tmp/rec，存成 artifact 保住录像(保留2天)，
       # 不然 runner 一销毁就全丢。全部上传成功时 /tmp/rec 为空，这步自动跳过。
