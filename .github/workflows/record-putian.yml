@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 450
     steps:
       - uses: actions/checkout@v4
+      - name: 安装ffmpeg(仙游段时间戳重打用)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: 录制莆仙戏存GitHub暂存(阿里云盘备份已禁用，先放一边)
         env:
           RECORD_TOKEN: ${{ secrets.RECORD_TOKEN }}
