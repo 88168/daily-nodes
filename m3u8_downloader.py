@@ -441,7 +441,14 @@ class App:
         self.root.after(0, lambda: self.start_btn.config(state="normal"))
 
     def download_file(self, name, url):
-        fname = safe_name(urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/",1)[-1])) or name
+        # 清单标签带剧名（如 20261219-深宫连环案-1），优先用标签命名本地文件；
+        # Release资产名是纯ASCII（20261219-opera-1.ts），直接用会丢剧名。
+        url_name = safe_name(urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/",1)[-1]))
+        ext = os.path.splitext(url_name)[1] or ".ts"
+        label = safe_name(name) if name and name != url else ""
+        if label and not label.lower().endswith(ext.lower()):
+            label += ext
+        fname = label or url_name or name
         if "." not in fname:
             fname = name
         path = os.path.join(OUT_DIR, fname)

@@ -3,8 +3,10 @@
 # 切掉广告段，把各录制段的戏曲部分合成一部完整戏曲。
 # 用法: strip_ads.py --date 20261219 --outdir out seg1.ts seg2.ts ...
 #       剧名自动识别（右侧竖排黄字OCR）；--title 可手动指定覆盖
-# 输出: <outdir>/<日期>-<剧名>.ts（无损切分拼接；超1.9GB自动分 <日期>-<剧名>-1.ts / -2.ts ...）
-#       识别失败回落 <日期>-莆仙戏.ts，清单标注（待改名）
+# 输出: <outdir>/<日期>-opera.ts（超1.9GB自动分 <日期>-opera-1.ts / -2.ts ...）
+#       资产名必须纯ASCII：GitHub Release会把中文文件名改成 <日期>-.-1.ts，清单链接随之404。
+#       剧名写进清单行首标签 <日期>-<剧名>-<卷号>，下载器按标签命名本地文件。
+#       识别失败回落标签 <日期>-莆仙戏（待改名）
 # 依赖: ffmpeg, numpy, rapidocr-onnxruntime（Actions 里 pip install）
 import argparse, json, os, re, subprocess, sys, tempfile, time, urllib.parse
 from collections import Counter, defaultdict
@@ -226,7 +228,7 @@ def main():
     if not title:
         title = "莆仙戏"
         log("[剧名] 自动识别失败，回落", title, "清单标注待改名")
-    base = args.file_base.strip() or "%s-%s" % (args.date, title)
+    base = args.file_base.strip() or "%s-opera" % args.date
     label_base = "%s-%s" % (args.date, title)
 
     parts, total_src, total_ad = [], 0, 0
@@ -270,9 +272,11 @@ def main():
         log("成品", out, "%.0fMB 时长%.0f秒" % (os.path.getsize(out) / 1e6, probe_duration(out)))
     log("原总长%d秒 去广告%d秒 成品%d个文件" % (total_src, total_ad, len(outs)))
     # 清单行：日期-剧名,直链（每卷一行；识别失败标注待改名）
-    label = label_base if title_ok else label_base + "（待改名）"
     lines = []
-    for o in outs:
+    for i, o in enumerate(outs, 1):
+        label = label_base if len(outs) == 1 else "%s-%d" % (label_base, i)
+        if not title_ok:
+            label += "（待改名）"
         name = os.path.basename(o)
         link = (args.release_base.rstrip("/") + "/" + urllib.parse.quote(name)
                 if args.release_base else name)
