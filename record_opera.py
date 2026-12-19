@@ -2,7 +2,7 @@
 # 莆仙戏自动录制：盯莆田二套+仙游台，含莆仙戏关键词才录，30分钟切段双存(GitHub Release暂存播放+阿里云盘备份)。
 # 环境变量：RECORD_TOKEN（Worker 口令）、GITHUB_TOKEN（Actions 自带，需 contents:write）、WORKER_URL
 # 参数：--minutes 窗口分钟数（默认 240）
-import argparse, json, os, queue, re, sys, threading, time, urllib.request
+import argparse, json, os, queue, re, shutil, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BJ = timezone(timedelta(hours=8))
@@ -463,6 +463,37 @@ def _gh_cleanup(rel, display):
             log("[暂存] 删旧附件", a["name"], a["size"] // 1048576, "MB")
     _manifest_sync(keep, display)
     return keep
+def remux_xianyou_timestamps(path, name):
+    """仙游台原始段时间戳约76062秒不归零，部分播放器黑屏/拖不动。
+    上传暂存前无损remux重打时间戳；ffmpeg缺失/失败/输出异常时回落原段，绝不丢段。"""
+    if "仙游" not in name and "xytv" not in name:
+        return
+    if not shutil.which("ffmpeg"):
+        log("[时间戳] 无ffmpeg，仙游段按原样上传", name); return
+    out = path + ".remux.ts"
+    try:
+        orig = os.path.getsize(path)
+        r = subprocess.run(
+            ["ffmpeg", "-v", "error", "-fflags", "+genpts", "-i", path,
+             "-c", "copy", "-avoid_negative_ts", "make_zero", "-y", out],
+            timeout=900, capture_output=True, text=True)
+        size = os.path.getsize(out) if os.path.exists(out) else 0
+        if r.returncode == 0 and size > orig // 2:
+            os.replace(out, path)
+            log("[时间戳] 仙游段已重打时间戳", name, orig // 1048576, "MB ->", size // 1048576, "MB")
+        else:
+            log("[时间戳] remux失败回落原段", name, "rc=", r.returncode,
+                "out=", size, (r.stderr or "")[-300:])
+            if os.path.exists(out):
+                os.remove(out)
+    except Exception as e:
+        log("[时间戳] remux异常回落原段", name, e)
+        try:
+            if os.path.exists(out):
+                os.remove(out)
+        except Exception:
+            pass
+
 def upload_github(path, name):
     size = os.path.getsize(path)
     if size == 0:
@@ -565,6 +596,7 @@ def _gh_worker():
         path, name = item
         gh_ok = False
         try:
+            remux_xianyou_timestamps(path, name)
             upload_github(path, name); gh_ok = True
         except Exception as e:
             log("[暂存] 上传失败(继续传阿里云盘备份)", name, e)
