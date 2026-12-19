@@ -1,10 +1,10 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=de5e33701797652326
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=fbffa6fd1797652326
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=1147b9ee1797652326
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=da09252c1797652335
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=1f58c8fd1797652337
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=62b4be0a1797652871
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=7fed4d271797652871
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=6e802d411797652871
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=9feca7f81797652881
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=a111f8341797652882
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -60,9 +60,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=9c8ed99d391d03e5d0530c441bb31372&txTime=6b25e667
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=8044012c18bc511907098d9613861463&txTime=6b25e669
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=56a914a14345dc66861005483cc19620&txTime=6b25e66b
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=c5f66247b60d2495d180a08cbae06678&txTime=6b25e888
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=7060616438c74b43b3cb40c3cc6d9881&txTime=6b25e88a
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=09d833782d412b07a3f6a5232a8fee98&txTime=6b25e88c
 
 💝🇨🇳 华视界-央视卫视稳定版,#genre#
 
@@ -147,12 +147,12 @@ CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m
 重庆卫视,https://lwhtest.cbgcloud.cn/live/cqtv_4k_test.m3u8
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
 陕西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/shan3xiws/51/20220809/index.m3u8?msisdn=9e7b6ceedb3d40258fbc625ecec01a78&mdspid=&spid=600633&netType=4&sid=5910020475&pid=2028597139&timestamp=20261219090035&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=738910838&ParentNodeID=-99&assertID=5910020475&client_ip=110.188.238.232&SecurityKey=20261219090035&promotionId=&mvid=5900004331&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=aaa0f4764a0c0200fec5490db7b6fc4f&ddCalcu=fa4ascadf0c6fab477b6d40a904c50c2e0f0&sv=10003&ct=ios&jid=adf45231cba53296588fc254a968b8a2&sjid=subsession_1797642236634
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=3050bd48626b66bfbea98215c7496523&time=6b25d823
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=d2b0152324a56da276ad0206d627091e&time=6b25da1b
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/jxwshd/51/20190820/index.m3u8?msisdn=9e7b6ceedb3d40258fbc625ecec01a78&mdspid=&spid=600633&netType=4&sid=5910021492&pid=2028597139&timestamp=20261219090035&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=783847495&ParentNodeID=-99&assertID=5910021492&client_ip=110.188.238.232&SecurityKey=20261219090035&promotionId=&mvid=5900004351&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=ab7b2978d0547a07b692ddaa0e1a554c&ddCalcu=ca4bs57d5bia2a19e708ada0d5d4279a60b7&sv=10003&ct=ios&jid=771941daa865fcd1216a2c87f51702c1&sjid=subsession_1797642215420
 
-CHC影迷电影,http://gslbmgsplive.miguvideo.com/migu/kailu/chcymdy/51/20250415/index.m3u8?msisdn=9e7b6ceedb3d40258fbc625ecec01a78&mdspid=&spid=699004&netType=4&sid=5910022176&pid=2028597139&timestamp=20261219064803&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=952383261&ParentNodeID=-99&assertID=5910022176&client_ip=110.188.232.2&SecurityKey=20261219064803&promotionId=&mvid=5900006704&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=ac589fb0b8f9e99df9869c617927aa96&ddCalcu=6a9csa5da8z79a2f9b701b68cf996e8999fd&sv=10003&ct=ios&jid=052cf5c53bcf69368cb343841bb691ee&sjid=subsession_1797635079854
+CHC影迷电影,http://gslbmgsplive.miguvideo.com/migu/kailu/chcymdy/51/20250415/index.m3u8?msisdn=9e7b6ceedb3d40258fbc625ecec01a78&mdspid=&spid=699004&netType=4&sid=5910022176&pid=2028597139&timestamp=20261219090439&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=952383261&ParentNodeID=-99&assertID=5910022176&client_ip=110.188.238.232&SecurityKey=20261219090439&promotionId=&mvid=5900006704&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=29106788a678a4a1d3c91e464e7a959a&ddCalcu=a299s51d90za6a77e8486a46e7189ac43ad1&sv=10003&ct=ios&jid=6c1fe168c3706cc2b2af2f59998cca5a&sjid=subsession_1797642279476
 CHC动作电影,http://107.150.60.122/live/chcdz.m3u8
 CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
