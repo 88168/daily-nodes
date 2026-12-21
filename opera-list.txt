@@ -5,3 +5,5 @@
 20261219-太子含冤记,https://github.com/88168/daily-nodes/releases/download/opera/20261219-%E5%A4%AA%E5%AD%90%E5%90%AB%E5%86%A4%E8%AE%B0.ts
 20261219-太子含冤记-1,https://github.com/88168/daily-nodes/releases/download/opera/20261219-opera-1.ts
 20261219-太子含冤记-2,https://github.com/88168/daily-nodes/releases/download/opera/20261219-opera-2.ts
+20261220-王子归来-1,https://github.com/88168/daily-nodes/releases/download/opera/20261220-opera-1.ts
+20261220-王子归来-2,https://github.com/88168/daily-nodes/releases/download/opera/20261220-opera-2.ts
