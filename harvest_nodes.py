@@ -584,11 +584,19 @@ def score(n):
     sc = TRANSPORT_SCORE.get(tclass, 250) + region_score(region)
     if n.get("latency") is not None:
         sc += min(n["latency"], 1000) * 0.1
+        # 2026-12-21 失效批：真测延迟 4-6.5s 的节点靠地区层优先
+        # 挤进 80 个（封顶 100 分后与 1s 节点同分）。>1.5s 已不是
+        # 海外距离能解释的，多半过载/重试，额外罚分且不封顶太低。
+        if n["latency"] > 1500:
+            sc += min(n["latency"] - 1500, 5000) * 0.06
     else:
         sc += 50  # 未测（预筛阶段）中性值
     sc += SOURCE_RANK.get(n["source"], 9) * 6
-    sc -= min(n.get("seen", 1) - 1, 4) * 20   # 多源同时出现=更稳
-    sc -= min(n.get("history", 0), 5) * 15    # 上轮存活加分
+    # 多源同时出现/历史入选也意味着公开曝光久、更易被墙；
+    # 2026-12-21 前加分过重（最高 -80/-75）会把同一批老节点
+    # 轮轮留住。只保留弱信号，不再压过延迟与多样性。
+    sc -= min(n.get("seen", 1) - 1, 2) * 10
+    sc -= min(n.get("history", 0), 2) * 10
     if n["host"].endswith((".workers.dev", ".pages.dev")):
         sc += 120  # CF 免费 Worker 域名易被墙/限流（ws-tls 档位仍可入选）
     if n["port"] == 443:
@@ -799,33 +807,63 @@ def select_top(nodes, limit, min_alive=20):
       层内先按主机限额选，整层选完仍不足才放宽主机限额回填
       同层 Reality，仍排在非 Reality 补位之前。
     输出顺序按 (层, 评分)，QX 里靠前的更可能活。
+    2026-12-21 失效批修复（仍选满 limit，不收紧总数门槛）：
+    当批 80 个里大量同 host:port 不同凭据重复、同 /24 扎堆，
+    且真测 4-6.5s 节点靠地区层优先入选；端点/网段被墙即成片
+    失效。改为先严格多样性填充（同端点 1、单主机 2、单 /24 3），
+    选不满才逐级放宽；真测 >2.5s 降一档、>4s 降两档排序，
+    让下一层低延迟节点先补位，高延迟只在名额有余时入选。
     """
     for n in nodes:
         n.setdefault("tclass", transport_class(n))
         n["region_eff"] = effective_region(n)
         n["tier"] = selection_tier(n)
-    ranked = sorted(nodes, key=lambda n: (n["tier"], score(n)))
-    selected, chosen = [], set()
-    host_count = Counter()
 
-    def try_add(n, host_cap=2):
+    def rank_key(n):
+        lat = n.get("latency") or 0
+        bump = 2 if lat > 4000 else (1 if lat > 2500 else 0)
+        return (n["tier"] + bump, score(n))
+
+    ranked = sorted(nodes, key=rank_key)
+    selected, chosen = [], set()
+    host_count, net_count, endpoint_count = Counter(), Counter(), Counter()
+
+    def net_of(n):
+        host = n.get("resolved_ip") or n["host"]
+        try:
+            ip = ipaddress.ip_address(host)
+            return str(ipaddress.ip_network(f"{ip}/24", strict=False)) \
+                if ip.version == 4 else str(ip)
+        except ValueError:
+            return n["host"]
+
+    def try_add(n, host_cap=2, net_cap=3, endpoint_cap=1):
         key = dedupe_key(n)
         if key in chosen:
             return False
+        endpoint = (n["host"], n["port"])
+        if endpoint_cap and endpoint_count[endpoint] >= endpoint_cap:
+            return False
         if host_cap and host_count[n["host"]] >= host_cap:
+            return False
+        if net_cap and net_count[net_of(n)] >= net_cap:
             return False
         chosen.add(key)
         selected.append(n)
         host_count[n["host"]] += 1
+        net_count[net_of(n)] += 1
+        endpoint_count[endpoint] += 1
         return True
 
-    # Reality 三层填充：先主机限额，再放宽主机限额（仍只 Reality）
-    for host_cap in (2, 0):
+    # Reality 三层填充：严格多样性 -> 逐级放宽（仍只 Reality，
+    # 最后无限制保证供给充足时选满 limit）
+    for host_cap, net_cap, endpoint_cap in (
+            (2, 3, 1), (2, 6, 1), (4, 10, 2), (0, 0, 0)):
         for n in ranked:
             if len(selected) >= limit:
                 break
             if n["tier"] < 3:
-                try_add(n, host_cap=host_cap)
+                try_add(n, host_cap, net_cap, endpoint_cap)
         if len(selected) >= limit:
             break
     # 近乎为空才补位：只补到 min-alive，不补满 limit
@@ -834,14 +872,14 @@ def select_top(nodes, limit, min_alive=20):
         backfill = sorted(
             (n for n in ranked if n["tier"] == 3),
             key=lambda n: (BACKFILL_ORDER.get(n["tclass"], 9), score(n)))
-        for host_cap in (2, 0):
+        for host_cap, net_cap, endpoint_cap in ((2, 3, 1), (0, 0, 0)):
             for n in backfill:
                 if len(selected) >= floor:
                     break
-                try_add(n, host_cap=host_cap)
+                try_add(n, host_cap, net_cap, endpoint_cap)
             if len(selected) >= floor:
                 break
-    selected.sort(key=lambda n: (n["tier"], score(n)))
+    selected.sort(key=rank_key)
     return selected[:limit]
 
 
