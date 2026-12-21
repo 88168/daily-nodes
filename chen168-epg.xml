@@ -378,8 +378,8 @@
   <programme channel="CCTV4中文国际" start="20261221060000 +0800" stop="20261221063000 +0800"><title lang="zh">传世书院-5</title></programme>
   <programme channel="CCTV4中文国际" start="20261221063000 +0800" stop="20261221070000 +0800"><title lang="zh">深度国际-2026年12月-3</title></programme>
   <programme channel="CCTV4中文国际" start="20261221070000 +0800" stop="20261221073000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261221073000 +0800" stop="20261221080000 +0800"><title lang="zh">海峡两岸-2026-354</title></programme>
-  <programme channel="CCTV4中文国际" start="20261221080000 +0800" stop="20261221090000 +0800"><title lang="zh">今日环球</title></programme>
+  <programme channel="CCTV4中文国际" start="20261221073000 +0800" stop="20261221080100 +0800"><title lang="zh">海峡两岸-2026-354</title></programme>
+  <programme channel="CCTV4中文国际" start="20261221080100 +0800" stop="20261221090000 +0800"><title lang="zh">今日环球</title></programme>
   <programme channel="CCTV4中文国际" start="20261221090000 +0800" stop="20261221100000 +0800"><title lang="zh">中国舆论场-2026-51</title></programme>
   <programme channel="CCTV4中文国际" start="20261221100000 +0800" stop="20261221105900 +0800"><title lang="zh">山海藏珍-2</title></programme>
   <programme channel="CCTV4中文国际" start="20261221105900 +0800" stop="20261221113000 +0800"><title lang="zh">国家记忆-2026-179</title></programme>
@@ -443,14 +443,34 @@
   <programme channel="CCTV4中文国际" start="20261222223000 +0800" stop="20261222230400 +0800"><title lang="zh">新闻联播</title></programme>
   <programme channel="CCTV4中文国际" start="20261222230400 +0800" stop="20261222235000 +0800"><title lang="zh">红石榴餐厅9/20</title></programme>
   <programme channel="CCTV4中文国际" start="20261222235000 +0800" stop="20261223003600 +0800"><title lang="zh">红石榴餐厅10/20</title></programme>
+  <programme channel="CCTV5体育" start="20261219225500 +0800" stop="20261220010000 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第16轮 (曼城—赫尔城)</title></programme>
+  <programme channel="CCTV5体育" start="20261220010000 +0800" stop="20261220030500 +0800"><title lang="zh">2026/2027意大利足球甲级联赛-第16轮 (米兰—科莫)</title></programme>
+  <programme channel="CCTV5体育" start="20261220030500 +0800" stop="20261220040000 +0800"><title lang="zh">实况录像-2026年世界举重锦标赛 2</title></programme>
+  <programme channel="CCTV5体育" start="20261220040000 +0800" stop="20261220053000 +0800"><title lang="zh">实况录像-2026年世界田联钻石联赛 巴黎站</title></programme>
+  <programme channel="CCTV5体育" start="20261220053000 +0800" stop="20261220060000 +0800"><title lang="zh">实况录像-精品赛事记录-2026年射箭世界杯墨西哥站 中国队金牌1</title></programme>
+  <programme channel="CCTV5体育" start="20261220060000 +0800" stop="20261220063000 +0800"><title lang="zh">健身动起来</title></programme>
+  <programme channel="CCTV5体育" start="20261220063000 +0800" stop="20261220065500 +0800"><title lang="zh">体坛晨报</title></programme>
+  <programme channel="CCTV5体育" start="20261220065500 +0800" stop="20261220094500 +0800"><title lang="zh">现场直播-2026年广州马拉松</title></programme>
+  <programme channel="CCTV5体育" start="20261220094500 +0800" stop="20261220100000 +0800"><title lang="zh">实况录像-荣耀十分-2026年世界泳联短池游泳锦标赛 中国队三金</title></programme>
+  <programme channel="CCTV5体育" start="20261220100000 +0800" stop="20261220123000 +0800"><title lang="zh">2026/2027赛季美国职业篮球联赛-常规赛(湖人-掘金)</title></programme>
+  <programme channel="CCTV5体育" start="20261220123000 +0800" stop="20261220130500 +0800"><title lang="zh">体坛快讯</title></programme>
+  <programme channel="CCTV5体育" start="20261220130500 +0800" stop="20261220132800 +0800"><title lang="zh">艺术里的奥林匹克(4K)</title></programme>
+  <programme channel="CCTV5体育" start="20261220132800 +0800" stop="20261220150000 +0800"><title lang="zh">2026/2027德国足球甲级联赛-第13轮 （美因茨—弗赖堡）（4K）</title></programme>
+  <programme channel="CCTV5体育" start="20261220150000 +0800" stop="20261220153100 +0800"><title lang="zh">实况录像-2026/2027赛季雪车世界杯 奥地利因斯布鲁克站 女子钢架雪车</title></programme>
+  <programme channel="CCTV5体育" start="20261220153100 +0800" stop="20261220165500 +0800"><title lang="zh">实况录像-2026/2027赛季中国男子篮球职业联赛 第15轮 广东东阳光—北京控股</title></programme>
+  <programme channel="CCTV5体育" start="20261220165500 +0800" stop="20261220170000 +0800"><title lang="zh">健身动起来</title></programme>
+  <programme channel="CCTV5体育" start="20261220170000 +0800" stop="20261220180000 +0800"><title lang="zh">健康舞起来-首届CMG广场舞大赛-总决赛1 健身操舞(4K)</title></programme>
+  <programme channel="CCTV5体育" start="20261220180000 +0800" stop="20261220183000 +0800"><title lang="zh">体育新闻</title></programme>
+  <programme channel="CCTV5体育" start="20261220183000 +0800" stop="20261220193000 +0800"><title lang="zh">实况录像-WTT总决赛2026 比赛 2</title></programme>
+  <programme channel="CCTV5体育" start="20261220193000 +0800" stop="20261220215500 +0800"><title lang="zh">2026/2027赛季中国男子篮球职业联赛-常规赛第16轮 (北京首钢 - 辽宁本钢)</title></programme>
   <programme channel="CCTV5体育" start="20261220215500 +0800" stop="20261221000500 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第16轮 (桑德兰—水晶宫)</title></programme>
   <programme channel="CCTV5体育" start="20261221000500 +0800" stop="20261221010600 +0800"><title lang="zh">实况录像-2026年世界举重锦标赛 3</title></programme>
   <programme channel="CCTV5体育" start="20261221010600 +0800" stop="20261221023600 +0800"><title lang="zh">国际足球赛场-26-27赛季法甲联赛第13轮 图卢兹—巴黎圣日耳曼（4K）</title></programme>
   <programme channel="CCTV5体育" start="20261221023600 +0800" stop="20261221040000 +0800"><title lang="zh">实况录像-2026/2027赛季中国男子篮球职业联赛 第14轮 深圳马可波罗—山东高速</title></programme>
   <programme channel="CCTV5体育" start="20261221040000 +0800" stop="20261221053000 +0800"><title lang="zh">实况录像-2026年世界田联钻石联赛 尤金站</title></programme>
   <programme channel="CCTV5体育" start="20261221053000 +0800" stop="20261221060000 +0800"><title lang="zh">实况录像-精品赛事记录-2026年射箭世界杯墨西哥站 中国队金牌2</title></programme>
-  <programme channel="CCTV5体育" start="20261221060000 +0800" stop="20261221063000 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第6轮集锦（4K）</title></programme>
-  <programme channel="CCTV5体育" start="20261221063000 +0800" stop="20261221070000 +0800"><title lang="zh">健身动起来</title></programme>
+  <programme channel="CCTV5体育" start="20261221060000 +0800" stop="20261221063100 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第6轮集锦（4K）</title></programme>
+  <programme channel="CCTV5体育" start="20261221063100 +0800" stop="20261221070000 +0800"><title lang="zh">健身动起来</title></programme>
   <programme channel="CCTV5体育" start="20261221070000 +0800" stop="20261221080300 +0800"><title lang="zh">体坛晨报</title></programme>
   <programme channel="CCTV5体育" start="20261221080300 +0800" stop="20261221090100 +0800"><title lang="zh">实况录像-2026/2027赛季自由式滑雪世界杯 奥地利因斯布鲁克站 大跳台</title></programme>
   <programme channel="CCTV5体育" start="20261221090100 +0800" stop="20261221103100 +0800"><title lang="zh">国际足球赛场-26-27赛季德甲联赛第14轮 勒沃库森—法兰克福（4K）</title></programme>
@@ -1211,8 +1231,8 @@
   <programme channel="CCTV13新闻" start="20261221091200 +0800" stop="20261221100000 +0800"><title lang="zh">世界周刊</title></programme>
   <programme channel="CCTV13新闻" start="20261221100000 +0800" stop="20261221110000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261221110000 +0800" stop="20261221120000 +0800"><title lang="zh">新闻直播间</title></programme>
-  <programme channel="CCTV13新闻" start="20261221120000 +0800" stop="20261221123300 +0800"><title lang="zh">新闻30分</title></programme>
-  <programme channel="CCTV13新闻" start="20261221123300 +0800" stop="20261221130000 +0800"><title lang="zh">法治在线</title></programme>
+  <programme channel="CCTV13新闻" start="20261221120000 +0800" stop="20261221123500 +0800"><title lang="zh">新闻30分</title></programme>
+  <programme channel="CCTV13新闻" start="20261221123500 +0800" stop="20261221130000 +0800"><title lang="zh">法治在线</title></programme>
   <programme channel="CCTV13新闻" start="20261221130000 +0800" stop="20261221140000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261221140000 +0800" stop="20261221141600 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20261221141600 +0800" stop="20261221150000 +0800"><title lang="zh">面对面</title></programme>
