@@ -1,12 +1,12 @@
-# movie-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-22 13:22:30），格式：stable-id,最终签名地址,生成epoch（秒）
+# movie-prefetch.txt — v7.8 Actions 预取（UTC 2026-12-22 15:04:53），格式：stable-id,最终签名地址,生成epoch（秒）
 # Worker 按本文件给播放器发 302（不自己拉变体）；TVBS亚洲那行无签名，存的是入口地址本身
-movie-lbcl,http://199.168.97.90:88/applive/lbcl.m3u8?u=135.119.117.75&t=1797945750&k=b42a97c4b77b9c701abde228c51b64fb&a=zbdq5,1797945750
-movie-lbzrf,http://107.150.42.114:82/live/lbzrf.m3u8?jsbt=1797945750&jsbk=abede1f683de3c2c11efe89506a146e4&from=zbdq6,1797945750
-movie-lbzxc,http://107.150.42.114:82/live/lbzxc.m3u8?jsbt=1797945754&jsbk=ba07793eff29f3e6695a46a06aa4fedc&from=zbdq6,1797945754
-movie-lblzy,http://107.150.60.122:88/applive/lblzy.m3u8?u=135.119.117.75&t=1797945754&k=9e659c0df45968194553e4bad64f430a&a=zbdq6,1797945754
-movie-lbsswx,http://69.197.135.170:82/live/lbsswx.m3u8?jsbt=1797945755&jsbk=22a6d40c8e0c39cf1c1237fbbb6aa3f9&from=zbdq5,1797945755
-movie-lbssdz,http://69.197.135.170:82/live/lbssdz.m3u8?jsbt=1797945755&jsbk=83426d3a2b15ee6cb7ed8bb5479d2f2a&from=zbdq5,1797945755
-movie-lbssxj,http://69.197.135.170:82/live/lbssxj.m3u8?jsbt=1797945759&jsbk=08deec03b363c1120f87cd135a6fd235&from=zbdq5,1797945759
-movie-tvbsya,http://38.64.72.148/hls/modn/list/4005/chunklist0.m3u8,1797945773
-movie-chcjt,http://173.208.187.18:82/live/chcjt.m3u8?jsbt=1797945784&jsbk=681179a8bdd8aa61282b9f3dccc37a0f&from=zbdq7,1797945784
-movie-chcdz,http://173.208.187.18:82/live/chcdz.m3u8?jsbt=1797945797&jsbk=866aee5d94fe09e0b176c10ea1a2b0ec&from=zbdq4,1797945797
+movie-lbcl,http://199.168.97.90:88/applive/lbcl.m3u8?u=134.33.77.221&t=1797951893&k=7aef2dc07c6e20aeb75ac489495c30c9&a=zbdq5,1797951893
+movie-lbzrf,http://107.150.42.114:82/live/lbzrf.m3u8?jsbt=1797951894&jsbk=58bf87e6d3910cb2c6e3e1c1358f37ec&from=zbdq6,1797951894
+movie-lbzxc,http://107.150.42.114:82/live/lbzxc.m3u8?jsbt=1797951895&jsbk=03e719fccb4760b585fdaf684511b9b3&from=zbdq6,1797951895
+movie-lblzy,http://107.150.60.122:88/applive/lblzy.m3u8?u=134.33.77.221&t=1797951896&k=ad7d79336c4ef2c99915ddf3eca1607b&a=zbdq6,1797951896
+movie-lbsswx,http://69.197.135.170:82/live/lbsswx.m3u8?jsbt=1797951897&jsbk=04a2a9c6be428179ac4966281823fcf0&from=zbdq5,1797951897
+movie-lbssdz,http://69.197.135.170:82/live/lbssdz.m3u8?jsbt=1797951897&jsbk=7c91875d681b86c391b2662e99f673d8&from=zbdq5,1797951897
+movie-lbssxj,http://69.197.135.170:82/live/lbssxj.m3u8?jsbt=1797951898&jsbk=a33d08630dc0048eae07d4a27785c585&from=zbdq5,1797951898
+movie-tvbsya,http://38.64.72.148/hls/modn/list/4005/chunklist0.m3u8,1797951899
+movie-chcjt,http://69.30.245.194:82/live/chcjt.m3u8?jsbt=1797951903&jsbk=c0c8522bce408203fdc1a0988e1740fe&from=zbdq7,1797951903
+movie-chcdz,http://69.30.245.194:82/live/chcdz.m3u8?jsbt=1797951904&jsbk=6da685f94b92d8aa9d39de11f5c81e88&from=zbdq4,1797951904
