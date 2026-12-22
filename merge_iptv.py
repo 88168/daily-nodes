@@ -730,10 +730,38 @@ def main():
     # 注意：映射后与chen168签名版组同名台是同一条签名地址，香色按地址
     # 去重时后出现的一条可能被隐藏——用户2026-12-18明确要求改回。
     _c168_gslb = {n: u for n, u in chen168_migu if "gslbmgsplive.miguvideo.com" in u}
-    if "重庆卫视" in _c168_gslb:
-        migu_weishi = [(n, _c168_gslb["重庆卫视"] if n == "重庆卫视" else u)
+    # 2026-12-22：aptv中继live.php全线404，cctv-migu.txt停在07:55批，
+    # 央卫组除CCTV2外全过期。chen168现批有同台新鲜签名，整组映射：
+    # CCTV短名->chen168全名，卫视/CHC同名直映；批过期(chen168_migu=[])
+    # 时不映射，回落中继旧文件（中继恢复后自动接管）。映射后与chen168
+    # 签名版组同址，香色按分类去重、央卫组内可见（12-22实测CCTV2可见）。
+    _CCTV_MAP = {"CCTV1": "CCTV1综合", "CCTV2": "CCTV2财经", "CCTV3": "CCTV3综艺",
+                 "CCTV4": "CCTV4中文国际", "CCTV5": "CCTV5体育", "CCTV5+": "CCTV5+体育赛事",
+                 "CCTV6": "CCTV6电影", "CCTV7": "CCTV7国防军事", "CCTV8": "CCTV8电视剧",
+                 "CCTV9": "CCTV9纪录", "CCTV10": "CCTV10科教", "CCTV11": "CCTV11戏曲",
+                 "CCTV12": "CCTV12社会与法", "CCTV13": "CCTV13新闻", "CCTV14": "CCTV14少儿",
+                 "CCTV15": "CCTV15音乐", "CCTV17": "CCTV17农业农村"}
+    if _c168_gslb:
+        _mapped = 0
+        _new_migu = []
+        for n, u in migu:
+            src = _CCTV_MAP.get(n)
+            if src and src in _c168_gslb:
+                _new_migu.append((n, _c168_gslb[src])); _mapped += 1
+            else:
+                _new_migu.append((n, u))
+        migu = _new_migu
+        migu_weishi = [(n, _c168_gslb[n] if n in _c168_gslb else u)
                        for n, u in migu_weishi]
-        print("[改] 咪咕-央卫影视签名版 重庆卫视已改回咪咕签名直链", flush=True)
+        # 中继死后卫视文件只剩7台，江苏/东方/湖北/重庆/陕西/江西被丢；
+        # chen168现批有这6台，补回央卫组（顺序接在现有卫视后）
+        _ws_names = {n for n, _ in migu_weishi}
+        for _n in ["江苏卫视", "东方卫视", "湖北卫视", "重庆卫视", "陕西卫视", "江西卫视"]:
+            if _n not in _ws_names and _n in _c168_gslb:
+                migu_weishi.append((_n, _c168_gslb[_n]))
+        migu_yingshi = [(n, _c168_gslb[n] if n in _c168_gslb else u)
+                        for n, u in migu_yingshi]
+        print("[改] 咪咕-央卫影视签名版 已映射chen168现批签名 %d台CCTV+卫视/影视同名台" % _mapped, flush=True)
     # 2026-12-12：cctv-migu.txt 是 fetch_migu_all 经 aptv 中继每 30 分钟生成的，
     # 单台解析失败就跳过那台——最近一班只有 16 台，丢了 CCTV2，导致央视-咪咕组
     # CCTV1 后直接 CCTV3。注意：不要用 chen168 的 CCTV2财经地址来补——它和
