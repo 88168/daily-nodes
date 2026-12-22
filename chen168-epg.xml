@@ -32,7 +32,6 @@
   <channel id="湖北卫视"><display-name lang="zh">湖北卫视</display-name></channel>
   <channel id="吉林卫视"><display-name lang="zh">吉林卫视</display-name></channel>
   <channel id="青海卫视"><display-name lang="zh">青海卫视</display-name></channel>
-  <channel id="东南卫视"><display-name lang="zh">东南卫视</display-name></channel>
   <channel id="海南卫视"><display-name lang="zh">海南卫视</display-name></channel>
   <channel id="中国农林卫视"><display-name lang="zh">中国农林卫视</display-name></channel>
   <channel id="兵团卫视"><display-name lang="zh">兵团卫视</display-name></channel>
@@ -3208,53 +3207,6 @@
   <programme channel="青海卫视" start="20261223222000 +0800" stop="20261223230000 +0800"><title lang="zh">大美青海</title></programme>
   <programme channel="青海卫视" start="20261223230000 +0800" stop="20261223232400 +0800"><title lang="zh">晚间播报</title></programme>
   <programme channel="青海卫视" start="20261223232400 +0800" stop="20261224010400 +0800"><title lang="zh">午夜剧场:红果果金担担</title></programme>
-  <programme channel="东南卫视" start="20261221000000 +0800" stop="20261221015700 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261221015700 +0800" stop="20261221034000 +0800"><title lang="zh">重播台湾新闻脸</title></programme>
-  <programme channel="东南卫视" start="20261221034000 +0800" stop="20261221041200 +0800"><title lang="zh">重播海好遇见你</title></programme>
-  <programme channel="东南卫视" start="20261221041200 +0800" stop="20261221050400 +0800"><title lang="zh">重播向海图强</title></programme>
-  <programme channel="东南卫视" start="20261221050400 +0800" stop="20261221053800 +0800"><title lang="zh">重播早餐中国（第五季）</title></programme>
-  <programme channel="东南卫视" start="20261221053800 +0800" stop="20261221065500 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261221065500 +0800" stop="20261221070000 +0800"><title lang="zh">东南早间天气预报</title></programme>
-  <programme channel="东南卫视" start="20261221070000 +0800" stop="20261221120000 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261221120000 +0800" stop="20261221123900 +0800"><title lang="zh">海峡午报</title></programme>
-  <programme channel="东南卫视" start="20261221123900 +0800" stop="20261221182400 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261221182400 +0800" stop="20261221183000 +0800"><title lang="zh">东南气象快讯</title></programme>
-  <programme channel="东南卫视" start="20261221183000 +0800" stop="20261221190000 +0800"><title lang="zh">福建卫视新闻</title></programme>
-  <programme channel="东南卫视" start="20261221190000 +0800" stop="20261221193000 +0800"><title lang="zh">转播中央台新闻联播</title></programme>
-  <programme channel="东南卫视" start="20261221193000 +0800" stop="20261221193900 +0800"><title lang="zh">《国宝时刻》(第二季):第6集</title></programme>
-  <programme channel="东南卫视" start="20261221193900 +0800" stop="20261221212400 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261221212400 +0800" stop="20261221213500 +0800"><title lang="zh">青山有我:第19集</title></programme>
-  <programme channel="东南卫视" start="20261221213500 +0800" stop="20261221214800 +0800"><title lang="zh">青山有我:第20集</title></programme>
-  <programme channel="东南卫视" start="20261221214800 +0800" stop="20261221220400 +0800"><title lang="zh">青山有我:第21集</title></programme>
-  <programme channel="东南卫视" start="20261221220400 +0800" stop="20261221230000 +0800"><title lang="zh">海峡新干线</title></programme>
-  <programme channel="东南卫视" start="20261221230000 +0800" stop="20261221231500 +0800"><title lang="zh">东南晚报</title></programme>
-  <programme channel="东南卫视" start="20261221231500 +0800" stop="20261221232100 +0800"><title lang="zh">《国宝时刻》(第二季):第6集</title></programme>
-  <programme channel="东南卫视" start="20261221232100 +0800" stop="20261221232600 +0800"><title lang="zh">《在你身旁》MV</title></programme>
-  <programme channel="东南卫视" start="20261221232600 +0800" stop="20261222000000 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261222000000 +0800" stop="20261222015000 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261222015000 +0800" stop="20261222025700 +0800"><title lang="zh">重播中国正在说</title></programme>
-  <programme channel="东南卫视" start="20261222025700 +0800" stop="20261222031000 +0800"><title lang="zh">重播青山有我:第19集</title></programme>
-  <programme channel="东南卫视" start="20261222031000 +0800" stop="20261222032900 +0800"><title lang="zh">重播青山有我:第20集</title></programme>
-  <programme channel="东南卫视" start="20261222032900 +0800" stop="20261222044600 +0800"><title lang="zh">重播青山有我:第21集</title></programme>
-  <programme channel="东南卫视" start="20261222044600 +0800" stop="20261222053800 +0800"><title lang="zh">重播早餐中国（第五季）</title></programme>
-  <programme channel="东南卫视" start="20261222053800 +0800" stop="20261222065500 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261222065500 +0800" stop="20261222070000 +0800"><title lang="zh">东南早间天气预报</title></programme>
-  <programme channel="东南卫视" start="20261222070000 +0800" stop="20261222120000 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261222120000 +0800" stop="20261222123900 +0800"><title lang="zh">海峡午报</title></programme>
-  <programme channel="东南卫视" start="20261222123900 +0800" stop="20261222180500 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261222180500 +0800" stop="20261222182400 +0800"><title lang="zh">海好遇见你</title></programme>
-  <programme channel="东南卫视" start="20261222182400 +0800" stop="20261222183000 +0800"><title lang="zh">东南气象快讯</title></programme>
-  <programme channel="东南卫视" start="20261222183000 +0800" stop="20261222190000 +0800"><title lang="zh">福建卫视新闻</title></programme>
-  <programme channel="东南卫视" start="20261222190000 +0800" stop="20261222193000 +0800"><title lang="zh">转播中央台新闻联播</title></programme>
-  <programme channel="东南卫视" start="20261222193000 +0800" stop="20261222193900 +0800"><title lang="zh">《国宝时刻》(第二季):第7集</title></programme>
-  <programme channel="东南卫视" start="20261222193900 +0800" stop="20261222212400 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261222212400 +0800" stop="20261222221200 +0800"><title lang="zh">地球之极·侣行（十一）:第3期</title></programme>
-  <programme channel="东南卫视" start="20261222221200 +0800" stop="20261222230300 +0800"><title lang="zh">海峡新干线</title></programme>
-  <programme channel="东南卫视" start="20261222230300 +0800" stop="20261222231800 +0800"><title lang="zh">东南晚报</title></programme>
-  <programme channel="东南卫视" start="20261222231800 +0800" stop="20261222232400 +0800"><title lang="zh">《国宝时刻》(第二季):第7集</title></programme>
-  <programme channel="东南卫视" start="20261222232400 +0800" stop="20261222232900 +0800"><title lang="zh">《在你身旁》M V</title></programme>
-  <programme channel="东南卫视" start="20261222232900 +0800" stop="20261223000000 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261223000000 +0800" stop="20261223235900 +0800"><title lang="zh"></title></programme>
   <programme channel="海南卫视" start="20261220233200 +0800" stop="20261221001600 +0800"><title lang="zh">纪录中国</title></programme>
   <programme channel="海南卫视" start="20261221001600 +0800" stop="20261221010000 +0800"><title lang="zh">午夜剧场:六姊妹</title></programme>
   <programme channel="海南卫视" start="20261221010000 +0800" stop="20261221014500 +0800"><title lang="zh">午夜剧场:六姊妹</title></programme>
