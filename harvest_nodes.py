@@ -950,19 +950,47 @@ def select_top(nodes, limit, min_alive=20):
         if n["tier"] == 1 and lat > 2500:
             return False
         return True
+    # 2026-12-23 修复3：Reality 公开池国内成片被封（80 仅 2 有效），
+    # Reality 上限 limit/2，另一半给 ws-tls/tls(trojan/vmess+TLS)，
+    # ss/hy2 各限 10；非 Reality 不足时 Reality 回填补满。
+    reality_cap = max(1, limit // 2)
     for tier in (0, 1, 2):
         for host_cap, net_cap, endpoint_cap in (
                 (2, 3, 1), (2, 4, 1), (4, 4, 2)):
             for n in ranked:
-                if len(selected) >= limit:
+                if len(selected) >= reality_cap:
                     break
                 if n["tier"] == tier and latency_ok(n):
                     try_add(n, host_cap, net_cap, endpoint_cap)
+            if len(selected) >= reality_cap:
+                break
+        if len(selected) >= reality_cap:
+            break
+    # 非 Reality 配额填充到 limit
+    backfill = sorted(
+        (n for n in ranked if n["tier"] == 3),
+        key=lambda n: (BACKFILL_ORDER.get(n["tclass"], 9),
+                       0 if effective_region(n) in NEAR_CN else 1,
+                       score(n)))
+    tclass_count = Counter()
+    for host_cap, net_cap, endpoint_cap in ((2, 3, 1), (4, 4, 2)):
+        for n in backfill:
             if len(selected) >= limit:
                 break
-        if len(selected) >= limit:
-            break
-    # 近乎为空才补位：只补到 min-alive，不补满 limit
+            cap = {"ss": 10, "hy2": 10, "plain": 5}.get(n["tclass"])
+            if cap and tclass_count[n["tclass"]] >= cap:
+                continue
+            if try_add(n, host_cap, net_cap, endpoint_cap):
+                tclass_count[n["tclass"]] += 1
+    # 仍不足：Reality 超上限回填
+    if len(selected) < limit:
+        for tier in (0, 1, 2):
+            for host_cap, net_cap, endpoint_cap in ((2, 4, 1), (4, 4, 2)):
+                for n in ranked:
+                    if len(selected) >= limit:
+                        break
+                    if n["tier"] == tier and latency_ok(n):
+                        try_add(n, host_cap, net_cap, endpoint_cap)
     floor = min(limit, min_alive)
     if len(selected) < floor:
         backfill = sorted(
@@ -1486,15 +1514,20 @@ def select_candidates(nodes, cap):
         net_count[net_of(n)] += 1
         return True
 
-    def fill(pred, host_cap=2, net_cap=4):
+    def fill(pred, host_cap=2, net_cap=4, target=None):
         got = 0
         for n in ranked:
-            if len(selected) >= cap:
+            if len(selected) >= (target or cap):
                 break
             if pred(n) and try_add(n, host_cap, net_cap):
                 got += 1
         return got
 
+    # 修复3：先预留 350 个真测名额给非 Reality（ws-tls/tls/ss/hy2），
+    # 否则 Reality 填满候选池、协议配额无米下锅
+    fill(lambda n: n["tclass"] in ("ws-tls", "tls"), target=min(cap, 250))
+    fill(lambda n: n["tclass"] in ("ss", "hy2", "plain"),
+         target=min(cap, 350))
     fill(lambda n: n["cgroup"] == 0)                     # JP/HK Reality
     fill(lambda n: n["cgroup"] == 1)                     # 未知 Reality
     fill(lambda n: n["cgroup"] == 2)                     # SG/KR/TW/MO
