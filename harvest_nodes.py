@@ -855,15 +855,30 @@ def select_top(nodes, limit, min_alive=20):
         endpoint_count[endpoint] += 1
         return True
 
-    # Reality 三层填充：严格多样性 -> 逐级放宽（仍只 Reality，
-    # 最后无限制保证供给充足时选满 limit）
-    for host_cap, net_cap, endpoint_cap in (
-            (2, 3, 1), (2, 6, 1), (4, 10, 2), (0, 0, 0)):
-        for n in ranked:
+    # 2026-12-23 修复：逐层放宽限额后再进下一层。旧逻辑先用
+    # 严格限额扫全部层，tier2 远地区先把 80 名额填满，被 /24
+    # 限额挡住的 JP/HK(tier0) 永远等不到放宽轮（实测 tier0
+    # 真测通过 38 只入选 19、tier2 占 35，国内成片失效）。
+    # 另加延迟硬门槛：tier2 >1500ms、tier1 >2500ms 不入选
+    # （海外真测已这么慢，国内基本不可达）；tier0 不设硬门槛
+    # （JP/HK 海外延迟高、国内反而低）。选不满 limit 不凑数。
+    def latency_ok(n):
+        lat = n.get("latency") or 0
+        if n["tier"] == 2 and lat > 1500:
+            return False
+        if n["tier"] == 1 and lat > 2500:
+            return False
+        return True
+    for tier in (0, 1, 2):
+        for host_cap, net_cap, endpoint_cap in (
+                (2, 3, 1), (2, 6, 1), (4, 10, 2), (0, 0, 0)):
+            for n in ranked:
+                if len(selected) >= limit:
+                    break
+                if n["tier"] == tier and latency_ok(n):
+                    try_add(n, host_cap, net_cap, endpoint_cap)
             if len(selected) >= limit:
                 break
-            if n["tier"] < 3:
-                try_add(n, host_cap, net_cap, endpoint_cap)
         if len(selected) >= limit:
             break
     # 近乎为空才补位：只补到 min-alive，不补满 limit
