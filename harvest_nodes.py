@@ -337,6 +337,16 @@ def dedupe_key(node):
 # 源质量权重（越小越优先）：上游已实测打分的源排前面。
 # 本地测速不可靠（透明代理环境）时按此排序兜底。
 SOURCE_RANK = {
+    # 修复5（2026-12-23）：修复4新增7源此前不在表里、默认9最差，
+    # #59入选仅iboxz 1个、barabama占38/80，新源等于没测。
+    # passionsu做国内目标复测排最前，alirewa质量排序次之。
+    "passionsu-cn": 0,
+    "passionsu-jp": 0,
+    "passionsu-sg": 0,
+    "alirewa-sub1": 1,
+    "iboxz-mix": 2,
+    "shaoyouvip": 3,
+    "wlget": 3,
     "lemonnova-nodes": 0,      # 每日实测、亚洲优先（量小）
     "pawdroid": 1,             # 人工测速、偏国内可用
     "pawdroid-en": 1,
@@ -900,6 +910,7 @@ def select_top(nodes, limit, min_alive=20):
     selected, chosen = [], set()
     host_count, net_count, endpoint_count = Counter(), Counter(), Counter()
     cred_count = Counter()
+    source_count = Counter()  # 修复5：单源上限，防barabama一源占近半
     high_port_count = [0]
     high_port_cap = max(1, limit // 4)  # 高位端口最多占 1/4
 
@@ -928,7 +939,7 @@ def select_top(nodes, limit, min_alive=20):
         except ValueError:
             return n["host"]
 
-    def try_add(n, host_cap=2, net_cap=3, endpoint_cap=1):
+    def try_add(n, host_cap=2, net_cap=3, endpoint_cap=1, source_cap=None):
         key = dedupe_key(n)
         if key in chosen:
             return False
@@ -943,6 +954,8 @@ def select_top(nodes, limit, min_alive=20):
         # 名额填满，服务端/网段被墙即成片失效。
         if net_count[net_of(n)] >= min(net_cap or 4, 4):
             return False
+        if source_cap and source_count[n.get("source","")] >= source_cap:
+            return False
         cred = cred_of(n)
         if cred and cred_count[cred] >= 2:
             return False
@@ -953,6 +966,7 @@ def select_top(nodes, limit, min_alive=20):
         host_count[n["host"]] += 1
         net_count[net_of(n)] += 1
         endpoint_count[endpoint] += 1
+        source_count[n.get("source","")] += 1
         if cred:
             cred_count[cred] += 1
         if n["port"] > 10000:
@@ -978,13 +992,13 @@ def select_top(nodes, limit, min_alive=20):
     # ss/hy2 各限 10；非 Reality 不足时 Reality 回填补满。
     reality_cap = max(1, limit // 2)
     for tier in (0, 1, 2):
-        for host_cap, net_cap, endpoint_cap in (
-                (2, 3, 1), (2, 4, 1), (4, 4, 2)):
+        for host_cap, net_cap, endpoint_cap, source_cap in (
+                (2, 3, 1, max(8, limit//4)), (2, 4, 1, max(12, limit*3//8)), (4, 4, 2, None)):
             for n in ranked:
                 if len(selected) >= reality_cap:
                     break
                 if n["tier"] == tier and latency_ok(n):
-                    try_add(n, host_cap, net_cap, endpoint_cap)
+                    try_add(n, host_cap, net_cap, endpoint_cap, source_cap)
             if len(selected) >= reality_cap:
                 break
         if len(selected) >= reality_cap:
@@ -996,14 +1010,14 @@ def select_top(nodes, limit, min_alive=20):
                        0 if effective_region(n) in NEAR_CN else 1,
                        score(n)))
     tclass_count = Counter()
-    for host_cap, net_cap, endpoint_cap in ((2, 3, 1), (4, 4, 2)):
+    for host_cap, net_cap, endpoint_cap, source_cap in ((2, 3, 1, max(8, limit//4)), (4, 4, 2, max(12, limit*3//8))):
         for n in backfill:
             if len(selected) >= limit:
                 break
             cap = {"ss": 10, "hy2": 10, "plain": 5}.get(n["tclass"])
             if cap and tclass_count[n["tclass"]] >= cap:
                 continue
-            if try_add(n, host_cap, net_cap, endpoint_cap):
+            if try_add(n, host_cap, net_cap, endpoint_cap, source_cap):
                 tclass_count[n["tclass"]] += 1
     # 仍不足：Reality 超上限回填
     if len(selected) < limit:
