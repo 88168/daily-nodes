@@ -1,14 +1,14 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=f3118fe91798055576
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=44228e2b1798055576
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=de2c55f71798055576
-东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=3ece08f51798055588
-海峡卫视,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=e1bab7841798055589
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=ece5fec91798055957
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=6580bdb01798055957
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=a85d9d871798055957
+东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=d5184d6c1798055968
+海峡卫视,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=782ac7d81798055969
 福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=cd67a1a71798055591
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=a37011af1798055594
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=510696091798055596
-福建少儿,https://live2-fuyun.fjtv.net/child/hd/live.m3u8?_upt=257444b81798055598
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=db2f76ca1798055972
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=dcf507211798055974
+福建少儿,https://live2-fuyun.fjtv.net/child/hd/live.m3u8?_upt=be6f5e7c1798055976
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -66,9 +66,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=000e9faea28fdac5a0b4cf6302890ea8&txTime=6b2c0d9c
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=083f6ffd7b35d5f33ee16a9b2bee4596&txTime=6b2c0d9e
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=14e81e664ea76964c2d32b17699bcff2&txTime=6b2c0da1
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=6672302d7cca9c1eb985f1e4e2e5d972&txTime=6b2c0f1a
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=866e119a013b769a0fa0dd029710da60&txTime=6b2c0f1c
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=4e2a7203700d70261aa3cfd777755298&txTime=6b2c0f1e
 
 💝🇨🇳 华视界-央视卫视稳定版,#genre#
 
@@ -135,7 +135,7 @@ CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m
 广东卫视,http://gslbmgsplive.miguvideo.com/ws_w/2018/gdws/gdws2000/2000/index.m3u8?msisdn=195b235f849b44b2fea104ef28e2d2b0&mdspid=&spid=699054&netType=0&sid=2202428795&pid=2028597139&timestamp=20261224010127&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=608831231&ParentNodeID=-99&assertID=2202428795&client_ip=123.189.189.209&SecurityKey=20261224010127&promotionId=&mvid=2202428795&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=0b92e856c71520566bebaa64c8b79349&ddCalcu=904bv39a92a7eab885c64c67a1a5b2e0b566&sv=10004&ct=android
 湖北卫视,http://gslbmgsplive.miguvideo.com/wd_r2/2018/ocn/hubeiwshd/2000/index.m3u8?msisdn=8a3a2e58438f4377c0f0f18dd0f657db&mdspid=&spid=600633&netType=0&sid=5910022163&pid=2028597139&timestamp=20261224010430&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=947472496&ParentNodeID=-99&assertID=5910022163&client_ip=123.189.189.209&SecurityKey=20261224010430&promotionId=&mvid=5900004355&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=37d0ab9d52d0da6b79be173b5d6d6945&ddCalcu=5347v9da60ydaa6bd95db5327d10edba967b&sv=10004&ct=android
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=6a22f4fd58615f6e9c5c6c8a9e01fbb0&time=6b2bff45
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=320bc1358b2e8595ae00a1108c0b8f7e&time=6b2c00d6
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江苏卫视,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/jiangsuhd/1200/index.m3u8?msisdn=195b235f849b44b2fea104ef28e2d2b0&mdspid=&spid=699067&netType=0&sid=5500199408&pid=2028597139&timestamp=20261224010126&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=623899368&ParentNodeID=-99&assertID=5500199408&client_ip=123.189.189.209&SecurityKey=20261224010126&promotionId=&mvid=5100156802&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=63f2702cc6d53b4617debde80fde052d&ddCalcu=d623v5fa02be7ad0f20c8ce6ddb5e3db7416&sv=10004&ct=android
