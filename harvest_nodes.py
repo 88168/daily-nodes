@@ -168,6 +168,31 @@ SOURCES = [
     # WLget：每日更新（实拉24，443占9，ss/vmess/vless）
     ("wlget",
      "https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/ConfigSub_list.txt"),
+    # ---- 扩300新增（2026-12-23 实拉验证 HTTP 200 且可解析）----
+    # mhdi-mix：实拉1680/解析1439，443占371、Reality 455
+    ("mhdi-mix",
+     "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/mix"),
+    # alirewa sub2/sub3：各100，443占89/77，质量排序续段
+    ("alirewa-sub2",
+     "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub2.txt"),
+    ("alirewa-sub3",
+     "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub3.txt"),
+    # iboxz vless分文件：实拉215，Reality 76
+    ("iboxz-vless",
+     "https://raw.githubusercontent.com/iboxz/free-v2ray-collector/main/main/vless.txt"),
+    # passionsu近地区小文件：hk3/tw2/kr1，量小但真近地区
+    ("passionsu-hk",
+     "https://raw.githubusercontent.com/passionsu-su/free-nodes/main/region/hk.txt"),
+    ("passionsu-tw",
+     "https://raw.githubusercontent.com/passionsu-su/free-nodes/main/region/tw.txt"),
+    ("passionsu-kr",
+     "https://raw.githubusercontent.com/passionsu-su/free-nodes/main/region/kr.txt"),
+    # matin-all：实拉3978，443占957，vmess为主（靠预评分截断）
+    ("matin-all",
+     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt"),
+    # 4n0nymou3：实拉1733/解析1727，多协议聚合
+    ("4n0nymou3",
+     "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt"),
     # 注：mahdibland Eternity（ss 148/200、偏美国）与 ALIILAPRO
     # （vmess 泛滥、亚洲命名 1/348）实拉后判定不适合国内筛选，未加。
 ]
@@ -364,6 +389,16 @@ SOURCE_RANK = {
     "tgparse-mixed": 7,
     "patterniha": 8,
     "openproxylist": 8,
+    # 扩300新增源排名（2026-12-23）
+    "passionsu-hk": 0,
+    "passionsu-tw": 0,
+    "passionsu-kr": 0,
+    "mhdi-mix": 2,             # Reality量大
+    "alirewa-sub2": 2,
+    "alirewa-sub3": 2,
+    "iboxz-vless": 2,
+    "matin-all": 6,            # vmess泛滥、量大靠截断
+    "4n0nymou3": 6,
 }
 
 
@@ -993,6 +1028,12 @@ def select_top(nodes, limit, min_alive=20):
     # Reality 上限 limit/2，另一半给 ws-tls/tls(trojan/vmess+TLS)，
     # ss/hy2 各限 10；非 Reality 不足时 Reality 回填补满。
     reality_cap = max(1, limit // 2)
+    # 扩300（2026-12-23）：单源上限缩放——80时与修复5一致(20/30)，
+    # 300时收紧为50/75/100，防单源克隆占大半；/24<=4、同凭据<=2、
+    # 同端点1 等多样性硬上限不缩放。选不满不凑克隆。
+    src_cap1 = max(8, limit // 4) if limit <= 80 else limit // 6
+    src_cap2 = max(12, limit * 3 // 8) if limit <= 80 else limit // 4
+    src_cap3 = None if limit <= 80 else max(20, limit // 3)
     # 国内反馈活节点优先入选（解锁最高），不受地区层与 Reality 上限
     # 挤压：国内实测活 > 海外分层猜测。多样性硬上限仍生效。
     for n in ranked:
@@ -1006,7 +1047,7 @@ def select_top(nodes, limit, min_alive=20):
                    if n["tier"] < 3 and not n.get("fb_rank")) >= reality_cap
     for tier in (0, 1, 2):
         for host_cap, net_cap, endpoint_cap, source_cap in (
-                (2, 3, 1, max(8, limit//4)), (2, 4, 1, max(12, limit*3//8)), (4, 4, 2, None)):
+                (2, 3, 1, src_cap1), (2, 4, 1, src_cap2), (4, 4, 2, src_cap3)):
             for n in ranked:
                 if reality_full():
                     break
@@ -1023,11 +1064,12 @@ def select_top(nodes, limit, min_alive=20):
                        0 if effective_region(n) in NEAR_CN else 1,
                        score(n)))
     tclass_count = Counter()
-    for host_cap, net_cap, endpoint_cap, source_cap in ((2, 3, 1, max(8, limit//4)), (4, 4, 2, max(12, limit*3//8))):
+    for host_cap, net_cap, endpoint_cap, source_cap in ((2, 3, 1, src_cap1), (4, 4, 2, src_cap2)):
         for n in backfill:
             if len(selected) >= limit:
                 break
-            cap = {"ss": 10, "hy2": 10, "plain": 5}.get(n["tclass"])
+            cap = {"ss": max(10, limit // 8), "hy2": max(10, limit // 8),
+                   "plain": max(5, limit // 16)}.get(n["tclass"])
             if cap and tclass_count[n["tclass"]] >= cap:
                 continue
             if try_add(n, host_cap, net_cap, endpoint_cap, source_cap):
@@ -1040,7 +1082,7 @@ def select_top(nodes, limit, min_alive=20):
                     if len(selected) >= limit:
                         break
                     if n["tier"] == tier and latency_ok(n):
-                        try_add(n, host_cap, net_cap, endpoint_cap)
+                        try_add(n, host_cap, net_cap, endpoint_cap, src_cap3)
     floor = min(limit, min_alive)
     if len(selected) < floor:
         backfill = sorted(
@@ -1057,7 +1099,7 @@ def select_top(nodes, limit, min_alive=20):
     return selected[:limit]
 
 
-def select_dual(passed, limit, min_alive=20):
+def select_dual(passed, limit, min_alive=20, qx_limit=None):
     """双订阅优选，返回 (通用, QX专用)，两边各尽量选满 limit。
 
     - QX 专用：全量 passed（含 reality+ws）按 select_top 优选。
@@ -1066,7 +1108,7 @@ def select_dual(passed, limit, min_alive=20):
       算多少，passed 里非 ws 足够时通用同样满 limit。
     两次 select_top 共用同一批 node dict（只写 tier/region_eff
     等派生字段），互不影响。"""
-    qx_selected = select_top(passed, limit, min_alive=min_alive)
+    qx_selected = select_top(passed, qx_limit or limit, min_alive=min_alive)
     common_pool = [n for n in passed if not is_reality_ws(n)]
     common_selected = select_top(common_pool, limit, min_alive=min_alive)
     return common_selected, qx_selected
@@ -1750,9 +1792,10 @@ def select_candidates(nodes, cap):
 
     # 修复3：先预留 350 个真测名额给非 Reality（ws-tls/tls/ss/hy2），
     # 否则 Reality 填满候选池、协议配额无米下锅
-    fill(lambda n: n["tclass"] in ("ws-tls", "tls"), target=min(cap, 250))
+    fill(lambda n: n["tclass"] in ("ws-tls", "tls"),
+         target=min(cap, cap * 250 // 1200))
     fill(lambda n: n["tclass"] in ("ss", "hy2", "plain"),
-         target=min(cap, 350))
+         target=min(cap, cap * 350 // 1200))
     fill(lambda n: n["cgroup"] == 0)                     # JP/HK Reality
     fill(lambda n: n["cgroup"] == 1)                     # 未知 Reality
     fill(lambda n: n["cgroup"] == 2)                     # SG/KR/TW/MO
@@ -1785,14 +1828,17 @@ def main():
                          "传空字符串禁用")
     ap.add_argument("--plain-out", default="", help="可选：同时输出明文节点列表")
     ap.add_argument("--report", default="harvest-report.md", help="报告文件")
-    ap.add_argument("--limit", type=int, default=80, help="保留节点数")
+    ap.add_argument("--limit", type=int, default=80,
+                    help="通用/Loon保留节点数")
+    ap.add_argument("--qx-limit", type=int, default=300,
+                    help="QX专用保留节点数（2026-12-23扩300靠数量补有效率）")
     ap.add_argument("--timeout", type=float, default=3.0, help="TCP 测速超时秒")
-    ap.add_argument("--workers", type=int, default=100, help="测速并发")
+    ap.add_argument("--workers", type=int, default=150, help="测速并发")
     ap.add_argument("--max-per-source", type=int, default=800,
                     help="单源最多取多少个节点进测速池")
     ap.add_argument("--deadline", type=float, default=420,
                     help="测速阶段总时限秒，超时用已完成结果优选")
-    ap.add_argument("--max-pool", type=int, default=6000, help="测速池上限")
+    ap.add_argument("--max-pool", type=int, default=9000, help="测速池上限")
     ap.add_argument("--no-geo", action="store_true",
                     help="跳过 IP 地理批量查询（只用节点名/域名判定地区）")
     ap.add_argument("--state", default="harvest-state.json")
@@ -1802,16 +1848,24 @@ def main():
                     help="真测通过少于此数则不覆盖输出（防把好订阅冲掉）")
     ap.add_argument("--sing-box", default="sing-box",
                     help="sing-box 二进制路径（真连通测试必需）")
-    ap.add_argument("--real-candidates", type=int, default=1200,
+    ap.add_argument("--real-candidates", type=int, default=2000,
                     help="进入 sing-box 真测的候选数")
-    ap.add_argument("--real-workers", type=int, default=32,
+    ap.add_argument("--real-workers", type=int, default=48,
                     help="真测并发（每节点一个 sing-box 进程）")
     ap.add_argument("--real-timeout", type=float, default=7.0,
                     help="真测单请求超时秒")
     args = ap.parse_args()
+    # 扩300下限（2026-12-23）：现行 workflow 仍传旧值
+    # (--real-candidates 1200 --real-workers 32 --workers 100)，
+    # 只换本文件也要扩得动，故在此抬下限；workflow 改新值后可删。
+    args.qx_limit = max(args.qx_limit, 300)
+    args.real_candidates = max(args.real_candidates, 2000)
+    args.real_workers = max(args.real_workers, 48)
+    args.workers = max(args.workers, 150)
 
     started = datetime.now(timezone.utc)
-    log(f"[{started:%Y-%m-%d %H:%M:%S} UTC] 开始收割，目标 {args.limit} 个")
+    log(f"[{started:%Y-%m-%d %H:%M:%S} UTC] 开始收割，"
+        f"目标 Loon {args.limit} / QX {args.qx_limit} 个")
 
     # 1) 抓取 + 解析
     pool, seen = [], {}
@@ -2006,9 +2060,10 @@ def main():
     # min-alive）：通用过滤 reality+ws、QX 专用全量，两边各尽量
     # 选满 limit（见 select_dual）。
     selected, qx_selected = select_dual(
-        passed, args.limit, min_alive=args.min_alive)
+        passed, args.limit, min_alive=args.min_alive,
+        qx_limit=args.qx_limit)
     if should_fail_closed(len(passed), len(qx_selected),
-                          args.limit, args.min_alive):
+                          args.qx_limit, args.min_alive):
         log(f"错误：真测通过 {len(passed)} / QX 选出 {len(qx_selected)}，"
               f"低于 min-alive {args.min_alive}，保留旧订阅不覆盖。",
             file=sys.stderr)
@@ -2027,8 +2082,10 @@ def main():
         f"通用选出 {len(selected)} 个（已过滤 reality+ws）")
     # 解锁测试只测入选节点（海外口径判 Google/AI 出口封锁），
     # 结果回写反馈库 unlock 维；国内活/死仍以 QX 反馈为准。
+    # 扩300后解锁测试只测 QX 前80（排序靠前最可能活）∪ Loon入选，
+    # 控制运行时长；其余 QX 节点不测解锁、不写反馈库防 churn。
     union_sel = list({dedupe_key(n): n
-                      for n in selected + qx_selected}.values())
+                      for n in selected + qx_selected[:80]}.values())
     unlock_test(union_sel, singbox_bin)
     unlock_both = sum(1 for n in union_sel
                       if n.get("unlock", {}).get("google")
@@ -2112,7 +2169,7 @@ def main():
         f"- 国内反馈：黑名单排除 {fb_dead}，活命中 {fb_alive}，"
         f"源外保留 {fb_injected}，反馈库 {len(feedback)} 条"
         f"（QX 手机真测回写，dead 7天/alive 14天过期）",
-        f"- 解锁（入选 {len(union_sel)} 海外经节点测）："
+        f"- 解锁（QX前80∪Loon入选共 {len(union_sel)} 海外经节点测）："
         f"Google {unlock_google}，Google+AI {unlock_both}"
         f"（api.openai.com 401=可达，403=地区封锁）",
         f"- 协议：{dict(Counter(n['proto'] for n in selected))}",
