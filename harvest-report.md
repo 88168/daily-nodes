@@ -1,16 +1,16 @@
 # 节点收割报告
 
-- 时间：2026-12-23 02:20 UTC
-- TCP 预筛存活：5886 个进池；sing-box 真测通过：846/1200（generate_204 三目标任二 204，协议鉴权+转发全链路）
-- 测速池分层：{0: 63, 1: 72, 2: 2166, 3: 3695}；TCP 存活分层：{0: 52, 1: 62, 2: 1724, 3: 2885}
+- 时间：2026-12-23 02:34 UTC
+- TCP 预筛存活：5886 个进池；sing-box 真测通过：657/1200（generate_204 三目标任二 204，协议鉴权+转发全链路）
+- 测速池分层：{0: 63, 1: 72, 2: 2166, 3: 3695}；TCP 存活分层：{0: 52, 1: 62, 2: 1753, 3: 2875}
 - 未知地区 Reality：geo 前 1712 -> geo 后 63
-- 真测候选分层：{0: 49, 1: 53, 2: 1098}；通过分层：{0: 37, 1: 51, 2: 758}（0=JP/HK Reality，1=SG/KR/TW/MO Reality，2=其它 Reality，3=非 Reality）；候选分组 {0: 49, 2: 53, 3: 19, 4: 1079}（0=JP/HK，1=未知，2=SG/KR/TW/MO，3=亚洲其它，4=远地区，5=非 Reality，均为 Reality 除 5）
-- 选出：通用 80 个（过滤 reality+ws，Loon/QX 通用），分层 {0: 21, 1: 19, 2: 40}；QX 专用 80 个（含 reality+ws 1 个），分层 {0: 22, 1: 19, 2: 39}
-- 协议：{'vless': 80}
-- 传输：{'reality': 80}（v6 只选 reality；出现其它传输说明 Reality 通过数低于 min-alive、触发了补位）
-- 地区：{'JP': 15, 'HK': 6, 'KR': 3, 'SG': 16, 'IN': 2, 'AL': 2, 'EE': 2, 'RO': 1, 'GR': 1, 'SK': 1, 'BG': 1, 'NE': 2, 'LV': 2, 'BA': 1, 'US': 18, 'RU': 2, 'CA': 1, 'DE': 2, 'GB': 1, 'NL': 1}（近大陆 HK/TW/JP/SG/KR/MO=40，亚洲其它=2，未知 OTHER=0，远地区=25）
-- 协议×地区：{('vless', 'JP'): 15, ('vless', 'HK'): 6, ('vless', 'KR'): 3, ('vless', 'SG'): 16, ('vless', 'IN'): 2, ('vless', 'AL'): 2, ('vless', 'EE'): 2, ('vless', 'RO'): 1, ('vless', 'GR'): 1, ('vless', 'SK'): 1, ('vless', 'BG'): 1, ('vless', 'NE'): 2, ('vless', 'LV'): 2, ('vless', 'BA'): 1, ('vless', 'US'): 18, ('vless', 'RU'): 2, ('vless', 'CA'): 1, ('vless', 'DE'): 2, ('vless', 'GB'): 1, ('vless', 'NL'): 1}
-- 延迟 ms：min 51 / median 696 / max 1801
+- 真测候选分层：{0: 45, 1: 21, 2: 784, 3: 350}；通过分层：{0: 33, 1: 19, 2: 489, 3: 116}（0=JP/HK Reality，1=SG/KR/TW/MO Reality，2=其它 Reality，3=非 Reality）；候选分组 {0: 45, 2: 21, 3: 13, 4: 771, 5: 350}（0=JP/HK，1=未知，2=SG/KR/TW/MO，3=亚洲其它，4=远地区，5=非 Reality，均为 Reality 除 5）
+- 选出：通用 80 个（过滤 reality+ws，Loon/QX 通用），分层 {0: 21, 1: 12, 2: 7, 3: 40}；QX 专用 80 个（含 reality+ws 1 个），分层 {0: 22, 1: 12, 2: 6, 3: 40}
+- 协议：{'vless': 54, 'trojan': 13, 'vmess': 5, 'ss': 8}
+- 传输：{'reality': 40, 'ws-tls': 16, 'tls': 11, 'plain': 5, 'ss': 8}（v6 只选 reality；出现其它传输说明 Reality 通过数低于 min-alive、触发了补位）
+- 地区：{'JP': 34, 'HK': 10, 'KR': 4, 'SG': 19, 'IN': 2, 'EE': 2, 'AL': 1, 'GR': 1, 'SK': 1, 'OTHER': 5, 'TW': 1}（近大陆 HK/TW/JP/SG/KR/MO=68，亚洲其它=2，未知 OTHER=5，远地区=0）
+- 协议×地区：{('vless', 'JP'): 20, ('vless', 'HK'): 7, ('vless', 'KR'): 4, ('vless', 'SG'): 14, ('vless', 'IN'): 2, ('vless', 'EE'): 2, ('vless', 'AL'): 1, ('vless', 'GR'): 1, ('vless', 'SK'): 1, ('trojan', 'JP'): 3, ('trojan', 'HK'): 3, ('trojan', 'SG'): 3, ('vless', 'OTHER'): 2, ('trojan', 'OTHER'): 3, ('vmess', 'JP'): 5, ('trojan', 'TW'): 1, ('ss', 'JP'): 6, ('ss', 'SG'): 2}
+- 延迟 ms：min 75 / median 709 / max 3182
 
 ## 各源抓取
 
@@ -51,83 +51,83 @@
 
 ## 入选节点（延迟/协议/地区/来源）
 
-- 644ms vless/reality JP 158.101.151.157:443 ← barabama
-- 659ms vless/reality JP 158.101.151.157:443 ← barabama
-- 661ms vless/reality JP 38.207.136.179:443 ← barabama
-- 696ms vless/reality JP 103.137.215.121:443 ← barabama
-- 697ms vless/reality JP 116.206.93.33:443 ← barabama
-- 710ms vless/reality JP 103.137.215.121:443 ← barabama
-- 656ms vless/reality JP 38.207.136.179:443 ← node-sub-zixf
-- 762ms vless/reality HK 82.24.145.119:443 ← barabama
-- 752ms vless/reality JP 116.206.93.33:443 ← node-sub-zixf
-- 825ms vless/reality HK 82.24.145.31:443 ← barabama
-- 696ms vless/reality JP 88.216.193.204:443 ← ghafas-all-plain
-- 1531ms vless/reality HK 82.24.145.31:443 ← barabama
-- 1801ms vless/reality JP 23.175.24.80:443 ← ghafas-all-plain
-- 888ms vless/reality HK 8.217.1.203:8443 ← ermaozi
-- 677ms vless/reality JP 82.47.148.25:52014 ← barabama
-- 706ms vless/reality JP 82.47.148.7:52014 ← barabama
-- 1255ms vless/reality JP 177.3.88.104:46977 ← barry-far
-- 1016ms vless/reality JP 140.238.55.215:46935 ← barabama
-- 790ms vless/reality HK cdn-usa.peregrine-sub.net:25323 ← tgparse-mixed
-- 1215ms vless/reality JP 177.3.88.104:46977 ← node-sub-zixf
-- 1477ms vless/reality HK 156.226.168.221:35193 ← tgparse-mixed
-- 820ms vless/reality KR 8.220.198.29:443 ← barabama
-- 853ms vless/reality KR 203.227.191.97:443 ← barabama
-- 832ms vless/reality KR 203.227.191.97:443 ← barry-far
-- 963ms vless/reality SG 163.128.98.245:443 ← barry-far
-- 955ms vless/reality SG 66.90.116.135:443 ← barabama
-- 964ms vless/reality SG 66.90.116.78:443 ← barabama
-- 965ms vless/reality SG 66.90.116.78:443 ← barabama
-- 1146ms vless/reality SG 163.128.99.186:443 ← barry-far
-- 1098ms vless/reality SG 163.128.99.186:443 ← barry-far
-- 983ms vless/reality SG 140.245.113.33:443 ← barabama
-- 986ms vless/reality SG 66.90.116.135:443 ← barabama
-- 938ms vless/reality SG 163.128.98.104:443 ← barry-far
-- 948ms vless/reality SG 163.128.98.104:443 ← barry-far
-- 1012ms vless/reality SG 5.34.177.164:443 ← barry-far
-- 987ms vless/reality SG 163.128.98.245:443 ← tgparse-mixed
-- 994ms vless/reality SG 5.34.177.164:443 ← tgparse-mixed
-- 1374ms vless/reality SG sg.075661.xyz:47776 ← barry-far
-- 1402ms vless/reality SG sg.075661.xyz:47776 ← barabama
-- 1222ms vless/reality SG 103.106.229.177:21001 ← tgparse-mixed
-- 841ms vless/reality IN in.smrtai.top:443 ← barabama
-- 985ms vless/reality IN 178.212.35.198:443 ← node-sub-zixf
-- 469ms vless/reality AL 144.31.129.48:443 ← barry-far
-- 472ms vless/reality EE 79.182.72.98:443 ← barry-far
-- 463ms vless/reality EE 79.182.72.77:443 ← barabama
-- 557ms vless/reality RO 46.28.67.55:443 ← barabama
-- 581ms vless/reality GR 85.90.197.220:443 ← barry-far
-- 562ms vless/reality SK 196.245.153.104:443 ← barabama
-- 591ms vless/reality BG 195.123.226.21:443 ← barry-far
-- 522ms vless/reality AL leviko-al2406.shopingggg.ir:443 ← barry-far
-- 613ms vless/reality NE 196.196.148.85:443 ← barabama
-- 516ms vless/reality LV 72.56.53.26:443 ← barry-far
-- 811ms vless/reality NE 196.196.148.227:443 ← node-sub-zixf
-- 788ms vless/reality BA 45.8.147.155:443 ← barry-far
-- 1006ms vless/reality LV 94.183.234.245:443 ← barabama
-- 56ms vless/reality US 47.253.226.114:443 ← pattn-verified
-- 51ms vless/reality US 5.161.16.83:443 ← barabama
-- 68ms vless/reality US 5.161.29.23:443 ← barabama
-- 71ms vless/reality US 185.95.231.156:443 ← barabama
-- 154ms vless/reality RU 45.128.131.24:443 ← pattn-verified
-- 114ms vless/reality US 45.144.112.55:443 ← barabama
-- 131ms vless/reality US 38.125.120.177:443 ← barabama
-- 139ms vless/reality CA 209.200.246.148:443 ← barabama
-- 179ms vless/reality US 5.34.178.120:443 ← barabama
-- 190ms vless/reality US 154.40.137.87:443 ← barabama
-- 211ms vless/reality US 82.148.230.249:443 ← barabama
-- 195ms vless/reality US 217.177.75.164:443 ← node-sub-zixf
-- 265ms vless/reality US 23.238.110.6:443 ← barabama
-- 267ms vless/reality US 82.148.230.250:443 ← barabama
-- 272ms vless/reality US 179.254.92.134:443 ← barabama
-- 281ms vless/reality US 38.76.150.25:443 ← barabama
-- 239ms vless/reality US 38.145.220.193:443 ← node-sub-zixf
-- 312ms vless/reality US 5.161.18.186:443 ← barabama
-- 395ms vless/reality RU 189.74.117.42:443 ← pattn-verified
-- 374ms vless/reality DE 9.247.23.209:443 ← barry-far
-- 377ms vless/reality GB 104.164.82.74:443 ← barry-far
-- 297ms vless/reality US 179.254.94.184:443 ← node-sub-zixf
-- 384ms vless/reality DE 144.31.125.60:443 ← barry-far
-- 389ms vless/reality NL 195.206.235.74:443 ← barry-far
-- 321ms vless/reality US 15.204.73.189:443 ← node-sub-zixf
+- 416ms vless/reality JP 38.207.136.179:443 ← barabama
+- 427ms vless/reality JP 158.101.151.157:443 ← barabama
+- 441ms vless/reality JP 158.101.151.157:443 ← barabama
+- 416ms vless/reality JP 38.207.136.179:443 ← node-sub-zixf
+- 540ms vless/reality JP 116.206.93.33:443 ← barabama
+- 478ms vless/reality JP 103.137.215.121:443 ← barry-far
+- 504ms vless/reality JP 116.206.93.33:443 ← node-sub-zixf
+- 614ms vless/reality JP 103.137.215.121:443 ← barabama
+- 494ms vless/reality JP 88.216.193.204:443 ← ghafas-all-plain
+- 478ms vless/reality JP 23.175.24.80:443 ← ghafas-all-plain
+- 947ms vless/reality HK 82.24.145.119:443 ← barabama
+- 1353ms vless/reality HK 82.24.145.31:443 ← barabama
+- 1516ms vless/reality HK 82.24.145.31:443 ← barabama
+- 476ms vless/reality JP 177.3.88.104:46977 ← barry-far
+- 500ms vless/reality JP 82.47.148.25:52014 ← barabama
+- 515ms vless/reality JP 82.47.148.7:52014 ← barabama
+- 479ms vless/reality JP 177.3.88.104:46977 ← node-sub-zixf
+- 411ms vless/reality JP 82.41.50.104:20057 ← barabama
+- 742ms vless/reality JP 140.238.55.215:46935 ← barabama
+- 1022ms vless/reality HK cdn-usa.peregrine-sub.net:25323 ← tgparse-mixed
+- 632ms vless/reality KR 8.220.198.29:443 ← barabama
+- 709ms vless/reality SG 163.128.99.186:443 ← barry-far
+- 728ms vless/reality SG 163.128.98.245:443 ← barry-far
+- 710ms vless/reality SG 140.245.113.33:443 ← barabama
+- 723ms vless/reality SG 66.90.116.78:443 ← barabama
+- 697ms vless/reality SG 163.128.98.104:443 ← barry-far
+- 733ms vless/reality SG 163.128.98.104:443 ← barry-far
+- 867ms vless/reality SG 5.34.177.164:443 ← barry-far
+- 1046ms vless/reality KR 203.227.191.97:443 ← barabama
+- 3182ms vless/reality HK 156.226.168.221:35193 ← tgparse-mixed
+- 1173ms vless/reality SG sg.075661.xyz:47776 ← barry-far
+- 1138ms vless/reality SG sg.075661.xyz:47776 ← barabama
+- 977ms vless/reality SG 103.106.229.177:21001 ← tgparse-mixed
+- 942ms vless/reality IN in.smrtai.top:443 ← barabama
+- 890ms vless/reality IN 178.212.35.198:443 ← node-sub-zixf
+- 687ms vless/reality EE 79.182.72.98:443 ← barry-far
+- 685ms vless/reality EE 79.182.72.77:443 ← barabama
+- 775ms vless/reality AL 144.31.129.48:443 ← barry-far
+- 779ms vless/reality GR 85.90.197.220:443 ← barry-far
+- 759ms vless/reality SK 196.245.153.104:443 ← barabama
+- 687ms vless/ws-tls JP 45.32.250.130:443 ← barabama
+- 825ms vless/ws-tls HK 124.244.55.157:443 ← barabama
+- 410ms trojan/tls JP 94.177.131.173:443 ← barabama
+- 917ms vless/ws-tls HK 43.159.1.170:443 ← barabama
+- 429ms trojan/tls JP logical-kodiak.otter826.click:443 ← barabama
+- 800ms trojan/tls HK 185.14.47.138:443 ← barabama
+- 825ms trojan/tls HK peaceful-lamprey.otter826.click:443 ← barabama
+- 901ms vless/ws-tls SG 209.97.163.209:443 ← barabama
+- 1654ms vless/ws-tls KR 123.111.169.70:443 ← barabama
+- 665ms trojan/tls SG 45.135.228.80:443 ← barabama
+- 2026ms vless/ws-tls SG 43.174.195.1:443 ← barabama
+- 166ms vless/ws-tls OTHER 104.18.41.157:443 ← morpheusadam-best
+- 1059ms trojan/ws-tls OTHER proxy.csctvawtfagent.com:443 ← morpheusadam-lite
+- 698ms vless/ws-tls OTHER 104.17.3.81:443 ← morpheusadam-best
+- 729ms trojan/ws-tls OTHER 190.93.246.83:443 ← morpheusadam-best
+- 909ms trojan/ws-tls OTHER 172.67.155.224:443 ← morpheusadam-best
+- 531ms trojan/tls JP 193.123.160.109:8443 ← barabama
+- 117ms trojan/ws-tls SG www.wto.org:8443 ← morpheusadam-best
+- 726ms trojan/tls SG 86.38.247.109:2087 ← barabama
+- 710ms vless/ws-tls JP 107.191.53.86:4798 ← barabama
+- 484ms vmess/tls JP 82.47.148.26:1270 ← barabama
+- 503ms vmess/tls JP 163.8.44.17:1270 ← barabama
+- 1620ms vless/ws-tls SG 142.91.101.39:627 ← barabama
+- 860ms trojan/tls TW iikk.j7qe.47mb.a.rros.cc:9444 ← barabama
+- 414ms vmess/plain JP 168.110.63.247:8081 ← ghafas-all-plain
+- 433ms vmess/plain JP 161.33.20.255:8880 ← ghafas-all-plain
+- 1434ms vmess/plain JP 168.138.43.75:80 ← ghafas-all-plain
+- 317ms ss/ss JP 8.216.17.86:6666 ← ghafas-all-plain
+- 454ms ss/ss JP 8.216.18.170:5555 ← openproxylist
+- 549ms ss/ss JP 8.209.236.2:5555 ← ghafas-all-plain
+- 719ms ss/ss JP 84.247.155.196:80 ← ghafas-all-plain
+- 75ms vless/plain SG 104.26.13.31:8080 ← ermaozi
+- 2406ms ss/ss JP 8.211.174.60:5555 ← openproxylist
+- 633ms vless/ws-tls JP 203.137.165.164:57554 ← barabama
+- 783ms vless/ws-tls JP 154.31.112.237:26418 ← barabama
+- 1250ms trojan/tls HK 152.175.12.244:55619 ← ghafas-all-plain
+- 306ms ss/ss JP 149.88.103.207:19999 ← ghafas-all-plain
+- 637ms vless/plain KR 152.69.226.63:25555 ← ermaozi
+- 500ms ss/ss SG 149.88.107.74:19999 ← ermaozi
+- 502ms ss/ss SG 149.88.107.47:19999 ← ermaozi
