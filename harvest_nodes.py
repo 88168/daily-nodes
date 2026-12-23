@@ -145,6 +145,29 @@ SOURCES = [
     # free-nodes/v2rayfree：量小、Reality 占比高（实拉 61 个中 27）
     ("free-nodes",
      "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
+    # ---- 修复4新增（2026-12-23 实拉验证，QX现池仅1有效后扩源）----
+    # passionsu-su：每8小时、mihomo真连接+国内目标复测，cn=国内优选
+    # （实拉37个，443占20，ss/vless/vmess/trojan/hy2多协议，与现池零重叠）
+    ("passionsu-cn",
+     "https://raw.githubusercontent.com/passionsu-su/free-nodes/main/v2ray/cn.txt"),
+    # passionsu地区分文件：真近地区（JP实拉16、SG实拉8，ss为主）
+    ("passionsu-jp",
+     "https://raw.githubusercontent.com/passionsu-su/free-nodes/main/region/jp.txt"),
+    ("passionsu-sg",
+     "https://raw.githubusercontent.com/passionsu-su/free-nodes/main/region/sg.txt"),
+    # Alirewa sub1：30分钟更新、质量排序前100（实拉100，443占79，
+    # trojan54/vless46，TLS/Reality为主）
+    ("alirewa-sub1",
+     "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt"),
+    # iboxz mix：2小时更新（实拉346，443占97，vless/ss/vmess/trojan）
+    ("iboxz-mix",
+     "https://raw.githubusercontent.com/iboxz/free-v2ray-collector/main/main/mix.txt"),
+    # shaoyouvip：每日更新（实拉46，443占18，vmess/vless/ss）
+    ("shaoyouvip",
+     "https://raw.githubusercontent.com/shaoyouvip/free/refs/heads/main/base64.txt"),
+    # WLget：每日更新（实拉24，443占9，ss/vmess/vless）
+    ("wlget",
+     "https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/ConfigSub_list.txt"),
     # 注：mahdibland Eternity（ss 148/200、偏美国）与 ALIILAPRO
     # （vmess 泛滥、亚洲命名 1/348）实拉后判定不适合国内筛选，未加。
 ]
