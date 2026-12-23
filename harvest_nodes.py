@@ -664,7 +664,8 @@ def score(n):
             sc += min(n["latency"] - 1500, 5000) * 0.06
     else:
         sc += 50  # 未测（预筛阶段）中性值
-    sc += SOURCE_RANK.get(n["source"], 9) * 6
+    sc += SOURCE_RANK.get(n.get("source", ""), 9) * 6
+    sc -= n.get("fb_boost", 0)  # 国内反馈活/解锁加权（衰减）
     # 多源同时出现/历史入选也意味着公开曝光久、更易被墙；
     # 2026-12-21 前加分过重（最高 -80/-75）会把同一批老节点
     # 轮轮留住。只保留弱信号，不再压过延迟与多样性。
@@ -904,7 +905,8 @@ def select_top(nodes, limit, min_alive=20):
     def rank_key(n):
         lat = n.get("latency") or 0
         bump = 2 if lat > 4000 else (1 if lat > 2500 else 0)
-        return (n["tier"] + bump, port_rank(n), score(n))
+        return (-n.get("fb_rank", 0), n["tier"] + bump,
+                port_rank(n), score(n))
 
     ranked = sorted(nodes, key=rank_key)
     selected, chosen = [], set()
@@ -991,17 +993,28 @@ def select_top(nodes, limit, min_alive=20):
     # Reality 上限 limit/2，另一半给 ws-tls/tls(trojan/vmess+TLS)，
     # ss/hy2 各限 10；非 Reality 不足时 Reality 回填补满。
     reality_cap = max(1, limit // 2)
+    # 国内反馈活节点优先入选（解锁最高），不受地区层与 Reality 上限
+    # 挤压：国内实测活 > 海外分层猜测。多样性硬上限仍生效。
+    for n in ranked:
+        if len(selected) >= limit:
+            break
+        if n.get("fb_rank"):
+            try_add(n, 2, 4, 1)
+    def reality_full():
+        # Reality 上限只约束无反馈节点；反馈活节点不占上限名额
+        return sum(1 for n in selected
+                   if n["tier"] < 3 and not n.get("fb_rank")) >= reality_cap
     for tier in (0, 1, 2):
         for host_cap, net_cap, endpoint_cap, source_cap in (
                 (2, 3, 1, max(8, limit//4)), (2, 4, 1, max(12, limit*3//8)), (4, 4, 2, None)):
             for n in ranked:
-                if len(selected) >= reality_cap:
+                if reality_full():
                     break
                 if n["tier"] == tier and latency_ok(n):
                     try_add(n, host_cap, net_cap, endpoint_cap, source_cap)
-            if len(selected) >= reality_cap:
+            if reality_full():
                 break
-        if len(selected) >= reality_cap:
+        if reality_full():
             break
     # 非 Reality 配额填充到 limit
     backfill = sorted(
@@ -1164,6 +1177,102 @@ def ss_credentials(uri):
         method, password = decoded.rsplit("@", 1)[0].split(":", 1)
     return method.strip().lower(), password, plugin
 
+
+
+# ---------------------------------------------------------------------------
+# 国内反馈黑名单（2026-12-23）：QX 脚本 node-feedback.js 在手机上逐节点
+# 指定 policy 真测（generate_204 活/死 + Google/AI 解锁），结果合并进
+# 仓库 node-feedback.json。海外真测测不出国内被墙，手机反馈是唯一
+# 国内口径：dead(7天内) 直接排除，alive 保留加权，alive+解锁最高。
+# key 只含 host:port + 凭据 djb2 摘要，不存明文凭据；uri 字段存的是
+# 已在公开订阅里出现过的公开节点 URI（源下架后靠它保留活节点）。
+# ---------------------------------------------------------------------------
+FB_DEAD_TTL = 7 * 86400
+FB_ALIVE_TTL = 14 * 86400
+
+def _djb2(text):
+    h = 5381
+    for ch in text.encode("utf-8", "ignore"):
+        h = ((h * 33) + ch) & 0xFFFFFFFF
+    return format(h, "08x")
+
+def feedback_key(node):
+    """跨批次稳定键，QX 脚本同算法复刻。"""
+    proto, uri = node["proto"], node["uri"]
+    cred, pbk = "", ""
+    try:
+        if proto == "vmess":
+            cred = str((vmess_cfg(uri) or {}).get("id", "")).lower()
+        elif proto == "ss":
+            c = ss_credentials(uri)
+            cred = f"{c[0]}:{c[1]}" if c else ""
+        else:
+            cred = urllib.parse.unquote(
+                urllib.parse.urlparse(uri).username or "")
+            pbk = (qparams(uri).get("pbk") or "").strip()
+    except Exception:
+        pass
+    return (f"{node['host']}:{node['port']}/"
+            + _djb2(f"{proto}|{cred}|{pbk}"))
+
+def load_feedback(path):
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+        nodes = data.get("nodes") if isinstance(data, dict) else None
+        return nodes if isinstance(nodes, dict) else {}
+    except Exception:
+        return {}
+
+def fb_annotate(node, feedback, now=None):
+    """给节点打 fb_rank(0无/1活/2活+解锁) 与 fb_boost(评分减分)；
+    返回 'dead' 表示黑名单内应排除。"""
+    now = now or time.time()
+    node["fb_rank"] = 0
+    node["fb_boost"] = 0
+    entry = feedback.get(feedback_key(node))
+    if not isinstance(entry, dict):
+        return None
+    age = now - float(entry.get("ts") or 0)
+    if entry.get("s") == "dead":
+        return "dead" if age < FB_DEAD_TTL else None
+    if entry.get("s") == "alive" and age < FB_ALIVE_TTL:
+        decay = max(0.0, 1.0 - age / FB_ALIVE_TTL)
+        unlock = entry.get("unlock") or {}
+        both = bool(unlock.get("google") and unlock.get("ai"))
+        node["fb_rank"] = 2 if both else 1
+        node["fb_boost"] = (700 if both else 400) * decay
+        if unlock.get("google") and not both:
+            node["fb_boost"] += 100 * decay
+    return None
+
+def merge_feedback(feedback, updates, now=None):
+    """updates: {key: entry}，最新 ts 胜；清理过期，封顶 2000 条。"""
+    now = now or time.time()
+    out = dict(feedback)
+    for key, entry in updates.items():
+        old = out.get(key)
+        if not old or float(entry.get("ts") or 0) >= float(old.get("ts") or 0):
+            merged = dict(old or {})
+            merged.update(entry)
+            if old and "unlock" in old and "unlock" not in entry:
+                merged["unlock"] = old["unlock"]
+            out[key] = merged
+    out = {k: v for k, v in out.items()
+           if now - float(v.get("ts") or 0) <
+           (FB_DEAD_TTL if v.get("s") == "dead" else FB_ALIVE_TTL)}
+    if len(out) > 2000:
+        keep = sorted(out.items(),
+                      key=lambda kv: float(kv[1].get("ts") or 0),
+                      reverse=True)[:2000]
+        out = dict(keep)
+    return out
+
+def save_feedback(path, feedback, now=None):
+    data = {"version": 1, "updated": int(now or time.time()),
+            "nodes": feedback}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, sort_keys=True)
+        fh.write("\n")
 
 def is_reality_ws(node):
     """security=reality 且 type=ws 的节点：Loon 不支持该组合，
@@ -1381,6 +1490,8 @@ def _http_via_proxy(port, url, timeout):
         with opener.open(req, timeout=timeout) as resp:
             resp.read(4096)
             return resp.status, round((time.perf_counter() - start) * 1000)
+    except urllib.error.HTTPError as exc:
+        return exc.code, round((time.perf_counter() - start) * 1000)
     except Exception:
         return None, round((time.perf_counter() - start) * 1000)
 
@@ -1500,6 +1611,82 @@ def real_test(nodes, singbox_bin, workers, timeout, deadline_s):
     return done[0]
 
 
+
+def unlock_test_one(node, singbox_bin, timeout=6):
+    """经节点测 Google/AI 解锁（海外口径，判出口地区封锁）：
+    google=generate_204 通；ai=api.openai.com 返回 401/200
+    （403=地区不支持）。写 node['unlock']。"""
+    node["unlock"] = {"google": False, "ai": False}
+    outbound = to_singbox_outbound(node)
+    if not outbound:
+        return
+    port = _free_port()
+    config = {"log": {"disabled": True},
+              "inbounds": [{"type": "mixed", "tag": "in",
+                            "listen": "127.0.0.1", "listen_port": port}],
+              "outbounds": [outbound, {"type": "direct", "tag": "direct"}],
+              "route": {"final": "out"}}
+    proc = cfg_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+                "w", suffix=".json", delete=False) as fh:
+            json.dump(config, fh)
+            cfg_path = fh.name
+        proc = subprocess.Popen([singbox_bin, "run", "-c", cfg_path],
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+        deadline = time.time() + 3
+        while time.time() < deadline:
+            if proc.poll() is not None:
+                return
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+                    break
+            except OSError:
+                time.sleep(0.05)
+        else:
+            return
+        status, _ = _http_via_proxy(
+            port, "https://www.google.com/generate_204", timeout)
+        node["unlock"]["google"] = status == 204
+        status, _ = _http_via_proxy(
+            port, "https://api.openai.com/v1/models", timeout)
+        node["unlock"]["ai"] = status in (200, 401)
+    except Exception:
+        pass
+    finally:
+        if proc is not None:
+            try:
+                proc.terminate(); proc.wait(timeout=2)
+            except Exception:
+                try: proc.kill()
+                except Exception: pass
+        if cfg_path:
+            try: os.unlink(cfg_path)
+            except OSError: pass
+
+def unlock_test(nodes, singbox_bin, workers=16, deadline_s=240):
+    q = queue.Queue()
+    for n in nodes:
+        q.put(n)
+    def worker():
+        while True:
+            try:
+                node = q.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                unlock_test_one(node, singbox_bin)
+            except Exception:
+                node.setdefault("unlock", {"google": False, "ai": False})
+    threads = [threading.Thread(target=worker, daemon=True)
+               for _ in range(max(1, workers))]
+    for t in threads:
+        t.start()
+    end = time.time() + deadline_s
+    for t in threads:
+        t.join(timeout=max(0, end - time.time()))
+
 def select_candidates(nodes, cap):
     """真测候选优选（v6）：按 candidate_group 分组填充，扩 JP/HK
     Reality 供给。v5 顺序 tier0 -> 5% 保险 -> tier1 -> tier2
@@ -1524,7 +1711,8 @@ def select_candidates(nodes, cap):
         n["region_eff"] = effective_region(n)
         n["tier"] = selection_tier(n)
         n["cgroup"] = candidate_group(n)
-    ranked = sorted(nodes, key=lambda n: (n["cgroup"], score(n)))
+    ranked = sorted(nodes, key=lambda n: (
+        -n.get("fb_rank", 0), n["cgroup"], score(n)))
     selected, chosen = [], set()
     host_count, net_count = Counter(), Counter()
 
@@ -1608,6 +1796,8 @@ def main():
     ap.add_argument("--no-geo", action="store_true",
                     help="跳过 IP 地理批量查询（只用节点名/域名判定地区）")
     ap.add_argument("--state", default="harvest-state.json")
+    ap.add_argument("--feedback", default="node-feedback.json",
+                    help="国内反馈黑名单（QX 脚本回写）")
     ap.add_argument("--min-alive", type=int, default=20,
                     help="真测通过少于此数则不覆盖输出（防把好订阅冲掉）")
     ap.add_argument("--sing-box", default="sing-box",
@@ -1672,8 +1862,41 @@ def main():
     pool = [n for n in pool if validate_qx(n)]
     log(f"QX 合法性过滤：{before} -> {len(pool)}"
           f"（丢畸形 ss/vmess、grpc/xhttp 等 QX 不支持传输）")
+    # 国内反馈：dead 排除、alive 标注、源已下架的活节点靠 uri 保留
+    feedback = load_feedback(args.feedback)
+    fb_dead = fb_alive = fb_injected = 0
+    kept_pool = []
+    for n in pool:
+        if fb_annotate(n, feedback) == "dead":
+            fb_dead += 1
+        else:
+            if n.get("fb_rank"):
+                fb_alive += 1
+            kept_pool.append(n)
+    pool = kept_pool
+    seen_keys = {feedback_key(n) for n in pool}
+    now_ts = time.time()
+    for key, entry in feedback.items():
+        if (entry.get("s") != "alive" or key in seen_keys
+                or now_ts - float(entry.get("ts") or 0) >= FB_ALIVE_TTL
+                or not entry.get("uri")):
+            continue
+        node = parse_node(entry["uri"])
+        if not node or not validate_qx(node):
+            continue
+        node.update(seen=1, latency=None, history=0, source="feedback",
+                    region=detect_region(node["name"]))
+        node["tclass"] = transport_class(node)
+        node["region_eff"] = effective_region(node)
+        if fb_annotate(node, feedback) == "dead":
+            continue
+        pool.append(node)
+        seen_keys.add(key)
+        fb_injected += 1
+    log(f"国内反馈：黑名单排除 {fb_dead}，活节点命中 {fb_alive}，"
+        f"源外保留注入 {fb_injected}（反馈库 {len(feedback)} 条）")
     log(f"测速池共 {len(pool)} 个节点（协议分布 "
-          f"{dict(Counter(n['proto'] for n in pool))}）")
+        f"{dict(Counter(n['proto'] for n in pool))}）")
     if len(pool) > args.max_pool:
         pool.sort(key=score)
         pool = pool[:args.max_pool]
@@ -1802,6 +2025,33 @@ def main():
     qx_ws = sum(1 for n in qx_selected if is_reality_ws(n))
     log(f"QX 专用选出 {len(qx_selected)} 个（含 reality+ws {qx_ws} 个）；"
         f"通用选出 {len(selected)} 个（已过滤 reality+ws）")
+    # 解锁测试只测入选节点（海外口径判 Google/AI 出口封锁），
+    # 结果回写反馈库 unlock 维；国内活/死仍以 QX 反馈为准。
+    union_sel = list({dedupe_key(n): n
+                      for n in selected + qx_selected}.values())
+    unlock_test(union_sel, singbox_bin)
+    unlock_both = sum(1 for n in union_sel
+                      if n.get("unlock", {}).get("google")
+                      and n.get("unlock", {}).get("ai"))
+    unlock_google = sum(1 for n in union_sel
+                        if n.get("unlock", {}).get("google"))
+    log(f"解锁测试（入选 {len(union_sel)}）：Google {unlock_google}，"
+        f"Google+AI {unlock_both}")
+    try:
+        updates = {}
+        for n in union_sel:
+            key = feedback_key(n)
+            old = feedback.get(key) or {}
+            updates[key] = {
+                "s": old.get("s") or "seen",  # 无国内反馈不冒充 alive
+                "ts": old.get("ts") or int(now_ts),
+                "unlock": n.get("unlock") or {},
+                "uri": rename_with_latency(n),
+            }
+        feedback = merge_feedback(feedback, updates, now_ts)
+        save_feedback(args.feedback, feedback, now_ts)
+    except Exception as exc:
+        log(f"警告：反馈库回写失败 {exc}")
     alive = passed
     pool = passed
     latencies = sorted(n["latency"] for n in selected if n["latency"] is not None)
@@ -1859,6 +2109,12 @@ def main():
         f"Loon/QX 通用{'' if write_common else '，本轮未覆盖旧文件'}），"
         f"分层 {tier_of(selected)}；QX 专用 {len(qx_selected)} 个"
         f"（含 reality+ws {qx_ws} 个），分层 {tier_of(qx_selected)}",
+        f"- 国内反馈：黑名单排除 {fb_dead}，活命中 {fb_alive}，"
+        f"源外保留 {fb_injected}，反馈库 {len(feedback)} 条"
+        f"（QX 手机真测回写，dead 7天/alive 14天过期）",
+        f"- 解锁（入选 {len(union_sel)} 海外经节点测）："
+        f"Google {unlock_google}，Google+AI {unlock_both}"
+        f"（api.openai.com 401=可达，403=地区封锁）",
         f"- 协议：{dict(Counter(n['proto'] for n in selected))}",
         f"- 传输：{dict(Counter(n['tclass'] for n in selected))}"
         f"（v6 只选 reality；出现其它传输说明 Reality 通过数"
