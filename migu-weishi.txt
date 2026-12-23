@@ -1,10 +1,8 @@
-# generated=1798046617
-# retained: 广东卫视=1798038101,湖北卫视=1798038101
+# generated=1798047316
 湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
 浙江卫视,http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
-广东卫视,http://gslbmgsplive.miguvideo.com/ws_w/2018/gdws/gdws2000/2000/index.m3u8?msisdn=e44b878de64c4d9493c6a25944086564&mdspid=&spid=699054&netType=4&sid=2202428795&pid=2028597139&timestamp=20261223200306&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=608831231&ParentNodeID=-99&assertID=2202428795&client_ip=110.188.235.55&SecurityKey=20261223200306&promotionId=&mvid=2202428795&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=7cde0075be091f8fa59e91dc805936b4&ddCalcu=47bcs6dd3ec90a500785cbde1099e19f58af&sv=10003&ct=ios&jid=ca4d3d489e07d599198d2d9144db721c&sjid=subsession_1798027386729
-湖北卫视,http://gslbmgsplive.miguvideo.com/wd_r2/2018/ocn/hubeiwshd/2000/index.m3u8?msisdn=e44b878de64c4d9493c6a25944086564&mdspid=&spid=600633&netType=4&sid=5910022163&pid=2028597139&timestamp=20261223200338&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=947472496&ParentNodeID=-99&assertID=5910022163&client_ip=110.188.235.55&SecurityKey=20261223200338&promotionId=&mvid=5900004355&mcid=500020&playurlVersion=WX-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=04c62687335f4f37be9ba922392149b0&ddCalcu=00b4s9cd46i12a269837232395afb49fe3b7&sv=10003&ct=ios&jid=ae1685220502026eaa9f61b2614c4257&sjid=subsession_1798027418848
+广东卫视,http://173.208.212.130:8181/720p/gdws.m3u8
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=3e1797d3ceca66955e8e881a64ab114d&time=6b2c0399
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=fb84c3654e25965efe88dd8c35d03cf9&time=6b2c0650
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
