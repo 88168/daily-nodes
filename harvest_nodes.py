@@ -425,18 +425,49 @@ _FP_PARAM_RE = re.compile(
     r"(?i)(^|[?&])(fp|fingerprint|tls-profile)=[^&#]*")
 
 
-def normalize_fp_uri(uri):
-    """输出订阅时把 TLS 指纹统一降级为 chrome。
+_VALID_ALPN = {"h2", "http/1.1", "h3", "http/1.0", "spdy/3.1"}
+_DROP_PARAMS = {"packetencoding", "packet-encoding", "headertype",
+                "header-type"}
 
-    上游节点常带 fp=chrome147 等新指纹：QX 能认，Loon 旧版不认
-    tls-profile=chrome147，整批节点延迟测试全 Timeout（2026-12-19
-    实测，改 chrome 即通）。只改 query 里的 fp/fingerprint/
-    tls-profile 参数值，其余参数与编码原样保留；没有指纹参数的
-    节点不硬加。vmess 的指纹在 JSON 的 fp 字段里，由调用处改。
+
+def clean_alpn(value):
+    """只保留合法 ALPN token；乱码/空值返回空串（调用处删参数）。"""
+    keep = [a.strip().lower() for a in
+            urllib.parse.unquote(str(value or "")).split(",")
+            if a.strip().lower() in _VALID_ALPN]
+    return ",".join(dict.fromkeys(keep))
+
+
+def normalize_fp_uri(uri):
+    """输出订阅时规范化 query（2026-12-23 QX 仅 1 有效诊断修复）：
+    - TLS 指纹统一降级 chrome（Loon 旧版不认 chrome147）；
+    - 删除 packetEncoding/headerType（QX 不认/语义冲突）；
+    - alpn 只留合法 token，乱码整项删除；
+    - type=raw 归一为 type=tcp（QX 认 tcp，raw 兼容不一）。
+    其余参数与编码原样保留；vmess JSON 字段由调用处同样清理。
     """
     base, sep, frag = uri.partition("#")
     base = _FP_PARAM_RE.sub(
         lambda m: f"{m.group(1)}{m.group(2).lower()}=chrome", base)
+    if "?" in base:
+        head, _, query = base.partition("?")
+        pairs = []
+        for pair in query.split("&"):
+            if not pair:
+                continue
+            key, eq, val = pair.partition("=")
+            lk = urllib.parse.unquote(key).strip().lower()
+            if lk in _DROP_PARAMS:
+                continue
+            if lk == "alpn":
+                cleaned = clean_alpn(val)
+                if not cleaned:
+                    continue
+                pair = key + "=" + urllib.parse.quote(cleaned, safe=",/")
+            elif lk == "type" and urllib.parse.unquote(val).lower() == "raw":
+                pair = key + "=tcp"
+            pairs.append(pair)
+        base = head + ("?" + "&".join(pairs) if pairs else "")
     return base + sep + frag
 
 
@@ -454,6 +485,15 @@ def rename_with_latency(node):
         if cfg is not None:
             if cfg.get("fp"):
                 cfg["fp"] = "chrome"
+            for k in list(cfg):
+                if str(k).lower() in _DROP_PARAMS:
+                    del cfg[k]
+            if "alpn" in cfg:
+                cfg["alpn"] = clean_alpn(cfg.get("alpn"))
+                if not cfg["alpn"]:
+                    del cfg["alpn"]
+            if str(cfg.get("net", "")).lower() == "raw":
+                cfg["net"] = "tcp"
             cfg["ps"] = (prefix + str(cfg.get("ps", ""))).strip()
             body = base64.b64encode(
                 json.dumps(cfg, ensure_ascii=False).encode()).decode()
@@ -819,14 +859,42 @@ def select_top(nodes, limit, min_alive=20):
         n["region_eff"] = effective_region(n)
         n["tier"] = selection_tier(n)
 
+    def port_rank(n):
+        # 443 优先（最像正常 HTTPS），其次 CF HTTPS 端口/普通端口，
+        # 高位端口最后且另有限额（见 try_add）。
+        if n["port"] == 443:
+            return 0
+        if n["port"] in CF_HTTPS_PORTS:
+            return 1
+        return 3 if n["port"] > 10000 else 2
+
     def rank_key(n):
         lat = n.get("latency") or 0
         bump = 2 if lat > 4000 else (1 if lat > 2500 else 0)
-        return (n["tier"] + bump, score(n))
+        return (n["tier"] + bump, port_rank(n), score(n))
 
     ranked = sorted(nodes, key=rank_key)
     selected, chosen = [], set()
     host_count, net_count, endpoint_count = Counter(), Counter(), Counter()
+    cred_count = Counter()
+    high_port_count = [0]
+    high_port_cap = max(1, limit // 4)  # 高位端口最多占 1/4
+
+    def cred_of(n):
+        """同 uuid+pbk = 同一服务端凭据（换 IP/端口的镜像），最多 2。
+        无 uuid 的协议不套此限额。"""
+        try:
+            if n["proto"] == "vmess":
+                cfg = vmess_cfg(n["uri"]) or {}
+                uuid = str(cfg.get("id", "")).lower()
+                return (uuid, "") if uuid else None
+            uuid = urllib.parse.unquote(
+                urllib.parse.urlparse(n["uri"]).username or "").lower()
+            if not UUID_RE.match(uuid):
+                return None
+            return (uuid, (qparams(n["uri"]).get("pbk") or "").strip())
+        except Exception:
+            return None
 
     def net_of(n):
         host = n.get("resolved_ip") or n["host"]
@@ -846,13 +914,26 @@ def select_top(nodes, limit, min_alive=20):
             return False
         if host_cap and host_count[n["host"]] >= host_cap:
             return False
-        if net_cap and net_count[net_of(n)] >= net_cap:
+        # 硬上限（任何放宽轮都不突破）：单 /24 <=4、同 uuid+pbk <=2、
+        # 高位端口 <= limit/4。2026-12-23 QX 仅 1 有效：旧版最后
+        # 一轮 (0,0,0) 无限制放宽，同凭据镜像+同网段扎堆把 80
+        # 名额填满，服务端/网段被墙即成片失效。
+        if net_count[net_of(n)] >= min(net_cap or 4, 4):
+            return False
+        cred = cred_of(n)
+        if cred and cred_count[cred] >= 2:
+            return False
+        if n["port"] > 10000 and high_port_count[0] >= high_port_cap:
             return False
         chosen.add(key)
         selected.append(n)
         host_count[n["host"]] += 1
         net_count[net_of(n)] += 1
         endpoint_count[endpoint] += 1
+        if cred:
+            cred_count[cred] += 1
+        if n["port"] > 10000:
+            high_port_count[0] += 1
         return True
 
     # 2026-12-23 修复：逐层放宽限额后再进下一层。旧逻辑先用
@@ -871,7 +952,7 @@ def select_top(nodes, limit, min_alive=20):
         return True
     for tier in (0, 1, 2):
         for host_cap, net_cap, endpoint_cap in (
-                (2, 3, 1), (2, 6, 1), (4, 10, 2), (0, 0, 0)):
+                (2, 3, 1), (2, 4, 1), (4, 4, 2)):
             for n in ranked:
                 if len(selected) >= limit:
                     break
@@ -887,7 +968,7 @@ def select_top(nodes, limit, min_alive=20):
         backfill = sorted(
             (n for n in ranked if n["tier"] == 3),
             key=lambda n: (BACKFILL_ORDER.get(n["tclass"], 9), score(n)))
-        for host_cap, net_cap, endpoint_cap in ((2, 3, 1), (0, 0, 0)):
+        for host_cap, net_cap, endpoint_cap in ((2, 3, 1), (4, 4, 2)):
             for n in backfill:
                 if len(selected) >= floor:
                     break
@@ -1423,7 +1504,8 @@ def select_candidates(nodes, cap):
     fill(lambda n: n["cgroup"] in (2, 3, 4), 4, 10)      # 放宽回填其余 Reality
     fill(lambda n: n["tclass"] in ("ws-tls", "tls"))     # 保险：剩余填充
     fill(lambda n: True)                                 # plain/ss/hy2
-    fill(lambda n: True, 0, 0)                           # 限额挡死时填满
+    # 2026-12-23: 取消无限制填满——同网段镜像占真测名额无益，
+    # 候选池宁可不满；最终 select_top 另有 /24<=4 硬上限。
     # 诊断：JP/HK/未知 Reality 有多少被候选上限挡在门外，
     # 下一轮判断瓶颈是供给不足还是 cap 不够
     left0 = sum(1 for n in ranked if n["cgroup"] == 0
