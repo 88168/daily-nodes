@@ -9,3 +9,6 @@
 20261220-王子归来-2,https://github.com/88168/daily-nodes/releases/download/opera/20261220-opera-2.ts
 20261223-兴宋风云-1,https://github.com/88168/daily-nodes/releases/download/opera/20261223-opera-1.ts
 20261223-兴宋风云-2,https://github.com/88168/daily-nodes/releases/download/opera/20261223-opera-2.ts
+20261224-财丁贵-1,https://github.com/88168/daily-nodes/releases/download/opera/20261224-opera-1.ts
+20261224-财丁贵-2,https://github.com/88168/daily-nodes/releases/download/opera/20261224-opera-2.ts
+20261224-财丁贵-3,https://github.com/88168/daily-nodes/releases/download/opera/20261224-opera-3.ts
