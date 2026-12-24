@@ -17,7 +17,7 @@ import argparse, json, os, re, subprocess, sys, tempfile, time, urllib.parse
 from collections import Counter, defaultdict
 
 FPS = 25
-YELLOW_TH = 0.004      # 右侧竖排剧名黄字占比下限（实测戏曲0.011-0.018，广告~0）
+YELLOW_TH = 0.0012     # 右侧竖排剧名黄字占比下限：条带32x90=2880px，0.0012约3.5px；实测4字《兴宋风云》条带内3字中位0.0066、单字约5-9px(0.0017-0.0031)，2字剧名若靠下排只有1字进条带(y.15-.65)也须认出，故压到单稀疏字(4px=0.0014)以下；广告采样中位0.0007、p25=0，靠MIN_AD/MERGE_GAP/YELLOW_MAX防误判
 YELLOW_MAX = 0.04      # 上限：戏曲竖排剧名实测0.011-0.018；广告黄绿景0.083(2026-12-18《牧郎情怨》片头广告误判戏曲留5秒)；特写短时超限由MIN_AD/MERGE_GAP保护不误切
 AD_HEAD_MARGIN = 5     # 广告段头提前5秒切（转场帧黄字指标滞后，宁丢几秒戏曲不留广告头）
 MIN_AD = 15            # 广告段最短秒数（场次字卡/黑场过渡约11秒，不切）
