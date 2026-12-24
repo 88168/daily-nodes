@@ -44,7 +44,7 @@ def analyze(path):
     W, H = 320, 180
     cmd = ["ffmpeg", "-v", "error", "-i", path, "-map", "0:v:0",
            "-vf", "select='not(mod(n\\,%d))',scale=%d:%d,format=rgb24" % (FPS, W, H),
-           "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+           "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     fs = W * H * 3
     rows, i = [], 0
@@ -71,8 +71,9 @@ def _opening_keep_start(rows, run_s, run_e):
     返回开场起始秒（只切它之前的真广告）；没有则返回 None（整段按广告切）。
 
     判定：红幕秒（red>=RED_TH，间隔<=3秒桥接，如片头白闪1秒）连成的红幕段，
-    须一直接到戏曲开始附近（段尾距 run_e <=6秒：第一场幕全拉开后红幕消失、
-    竖排黄字还没出现的空台约2-4秒，实测2026-12-19为110-113秒共4秒），
+    须一直接到戏曲开始附近（段尾距 run_e <=20秒：第一场幕拉开后空台2-4秒，
+    且开演特写黄字超YELLOW_MAX会被判坏段把run_e推后，2026-12-24《财丁贵》
+    303-308秒特写推迟13秒，6秒门槛误拒开场保护），
     且长度>=5秒；长段（>MIN_AD）还须含演职表级红幕（red>=RED_CREDITS_TH
     持续>=10秒），防整段红色广告误留；短段（如录制正好从第一场字卡开始，
     红幕约8秒）不要求演职表。rows 无红幕指标（旧3元组）时返回 None，老行为。"""
@@ -89,7 +90,7 @@ def _opening_keep_start(rows, run_s, run_e):
         else:
             stretches.append([sec, sec + 1])
     for s, e in stretches:
-        if e - s < 5 or run_e - e > 6:
+        if e - s < 5 or run_e - e > 20:
             continue
         if e - s > MIN_AD:
             credits = sum(1 for sec in range(s, e) if red.get(sec, 0) >= RED_CREDITS_TH)
@@ -238,7 +239,7 @@ def detect_title(segments):
             vf = ("select='eq(n\\,750)+eq(n\\,1500)+eq(n\\,3000)+eq(n\\,4500)',"
                   "crop=iw*0.12:ih*0.76:iw*0.84:ih*0.12,transpose=1")
             subprocess.run(["ffmpeg", "-v", "error", "-i", seg, "-map", "0:v:0",
-                            "-vf", vf, "-vsync", "0",
+                            "-vf", vf, "-fps_mode", "passthrough",
                             "-y", os.path.join(td, "strip%d-%%d.png" % si)], capture_output=True)
             for png in sorted(__import__("glob").glob(os.path.join(td, "strip%d-*.png" % si))):
                 frame_no = os.path.basename(png)
