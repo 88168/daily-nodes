@@ -31,7 +31,7 @@ RED_CREDITS_TH = 0.65  # 演职表红幕占比（实测0.66-0.74）；长红幕�
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
-def analyze(path):
+def analyze(path, strip_x0=0.84, strip_x1=0.94):
     """逐秒采样，返回 [(sec, yellow_ratio, is_slate, red_ratio)]。
     用帧号计时（TS时间戳会重置，不可信）。red_ratio 为全帧红幕占比（开场保护用）。"""
     import numpy as np
@@ -55,7 +55,7 @@ def analyze(path):
         a = np.frombuffer(buf, dtype=np.uint8).reshape(H, W, 3).astype(int)
         mean = a.reshape(-1, 3).mean(0)
         # 只认右侧竖排剧名位置(画面中段 y.15-.65)：纪录片右下角金框 y>0.65 会误判戏曲(2026-12-19尾巴教训)
-        strip = a[int(H * .15):int(H * .65), int(W * .84):int(W * .94)]
+        strip = a[int(H * .15):int(H * .65), int(W * strip_x0):int(W * strip_x1)]
         r, g, b = strip[:, :, 0], strip[:, :, 1], strip[:, :, 2]
         yellow = float(((r > 150) & (g > 120) & (b < 110)).mean())
         slate = bool(mean[2] > 150 and mean[1] > 110 and mean[0] < 80)  # 蓝色版权垫片
@@ -66,7 +66,7 @@ def analyze(path):
     p.wait()
     return rows
 
-def _opening_keep_start(rows, run_s, run_e):
+def _opening_keep_start(rows, run_s, run_e, red_credits_th=RED_CREDITS_TH):
     """头段坏段 [run_s, run_e) 里若含开场（红幕片头/剧名/演职表/第一场字卡），
     返回开场起始秒（只切它之前的真广告）；没有则返回 None（整段按广告切）。
 
@@ -93,13 +93,13 @@ def _opening_keep_start(rows, run_s, run_e):
         if e - s < 5 or run_e - e > 20:
             continue
         if e - s > MIN_AD:
-            credits = sum(1 for sec in range(s, e) if red.get(sec, 0) >= RED_CREDITS_TH)
+            credits = sum(1 for sec in range(s, e) if red.get(sec, 0) >= red_credits_th)
             if credits < 10:
                 continue
         return s
     return None
 
-def opera_ranges(rows):
+def opera_ranges(rows, red_credits_th=RED_CREDITS_TH):
     """返回 (戏曲区间[(start_sec,end_sec)], 广告区间)。end为不含的秒。"""
     if not rows:
         return [], []
@@ -121,7 +121,7 @@ def opera_ranges(rows):
             if idx == 0 and s <= 2:
                 # 开场保护：头段坏段含红幕开场（片头/剧名/演职/第一场）时
                 # 只切开场之前的真广告，开场并入戏曲区间
-                keep = _opening_keep_start(rows, s, e)
+                keep = _opening_keep_start(rows, s, e, red_credits_th)
                 if keep is not None:
                     ad_e = keep
             if ad_e > ad_s:
@@ -271,6 +271,10 @@ def main():
     ap.add_argument("--title", default="", help="剧名，如 牧郎情怨；不给则自动识别")
     ap.add_argument("--file-base", default="", help="成品文件名前缀(ASCII，如 20261218-mulangqingyuan)；不给用日期-剧名，中文名传Release会被改名")
     ap.add_argument("--outdir", default=".")
+    ap.add_argument("--strip-x0", type=float, default=0.84, help="竖排剧名检测条带左界(画面宽占比)；仙游台剧名在最右边缘用0.90")
+    ap.add_argument("--strip-x1", type=float, default=0.94, help="竖排剧名检测条带右界；仙游台用1.0")
+    ap.add_argument("--red-credits-th", type=float, default=RED_CREDITS_TH,
+                    help="演职表红幕占比下限；仙游台上下黑边稀释红幕(实测0.50-0.52)用0.45")
     ap.add_argument("--release-base", default="",
                     help="Release直链前缀，如 https://github.com/88168/daily-nodes/releases/download/opera"
                          "；给了清单行写直链，否则写文件名")
@@ -290,8 +294,8 @@ def main():
 
     parts, total_src, total_ad = [], 0, 0
     for seg in args.segments:
-        rows = analyze(seg)
-        opera, ads = opera_ranges(rows)
+        rows = analyze(seg, args.strip_x0, args.strip_x1)
+        opera, ads = opera_ranges(rows, args.red_credits_th)
         total_src += rows[-1][0] + 1 if rows else 0
         total_ad += sum(e - s for s, e in ads)
         log(os.path.basename(seg), "总长%d秒 广告%d段%d秒 戏曲区间%s" %
