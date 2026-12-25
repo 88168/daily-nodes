@@ -70,9 +70,11 @@ jobs:
             SEGS=$(ls segs/${DATE}-*-${CODE}-*.ts 2>/dev/null | awk -F- '$2>="1100" && $2<="1759"' | sort || true)
             if [ -z "$SEGS" ]; then echo "::warning::${DATE} $STATION 无午间段，跳过"; continue; fi
             echo "== $STATION 合成段:"; echo "$SEGS"
+            EXTRA=""
+            if [ "$CODE" = "xytv" ]; then EXTRA="--strip-x0 0.90 --strip-x1 1.0 --red-credits-th 0.45"; fi
             FIRST=$(echo "$SEGS"|head -1|cut -d- -f2)
             if [ "$FIRST" \> "1400" ]; then echo "::warning::$STATION 首段 $FIRST 偏晚，可能缺开头"; fi
-            python3 strip_ads.py --date "$DATE" --station "$STATION" --file-base "${DATE}-opera-${CODE}" --outdir opera-out --release-base "https://github.com/${{ github.repository }}/releases/download/opera" $SEGS && OK=1 || echo "::warning::$STATION 合成失败"
+            python3 strip_ads.py --date "$DATE" --station "$STATION" --file-base "${DATE}-opera-${CODE}" --outdir opera-out --release-base "https://github.com/${{ github.repository }}/releases/download/opera" $EXTRA $SEGS && OK=1 || echo "::warning::$STATION 合成失败"
           done
           if [ "$OK" != "1" ]; then echo "::error::两台都无成品"; exit 1; fi
           ls -lh opera-out/
