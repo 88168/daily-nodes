@@ -1,56 +1,56 @@
 # 节点收割报告
 
-- 时间：2026-12-25 10:25 UTC
-- TCP 预筛存活：6427 个进池；sing-box 真测通过：1065/2000（generate_204 三目标任二 204，协议鉴权+转发全链路）
-- 测速池分层：{0: 44, 1: 47, 2: 1386, 3: 5066}；TCP 存活分层：{0: 37, 1: 41, 2: 1072, 3: 4117}
-- 未知地区 Reality：geo 前 1025 -> geo 后 43
-- 真测候选分层：{0: 32, 1: 39, 2: 965, 3: 964}；通过分层：{0: 26, 1: 37, 2: 675, 3: 327}（0=JP/HK Reality，1=SG/KR/TW/MO Reality，2=其它 Reality，3=非 Reality）；候选分组 {0: 32, 2: 39, 3: 12, 4: 953, 5: 964}（0=JP/HK，1=未知，2=SG/KR/TW/MO，3=亚洲其它，4=远地区，5=非 Reality，均为 Reality 除 5）
-- 选出：通用 80 个（过滤 reality+ws，Loon/QX 通用），分层 {0: 14, 1: 11, 2: 15, 3: 40}；QX 专用 267 个（含 reality+ws 2 个），分层 {0: 16, 1: 11, 2: 130, 3: 110}
-- 国内反馈：黑名单排除 0，活命中 0，源外保留 0，反馈库 315 条（QX 手机真测回写，dead 7天/alive 14天过期）
-- 解锁（QX前80∪Loon入选共 120 海外经节点测）：Google 118，Google+AI 115（api.openai.com 401=可达，403=地区封锁）
-- 协议：{'vless': 71, 'hysteria2': 1, 'vmess': 4, 'trojan': 4}
-- 传输：{'reality': 40, 'ws-tls': 37, 'hy2': 1, 'tls': 2}（v6 只选 reality；出现其它传输说明 Reality 通过数低于 min-alive、触发了补位）
-- 地区：{'JP': 14, 'KR': 2, 'SG': 8, 'TW': 4, 'IN': 1, 'TH': 1, 'LT': 2, 'EE': 2, 'NE': 2, 'BG': 1, 'AL': 1, 'GR': 1, 'IL': 1, 'US': 21, 'HK': 2, 'OTHER': 13, 'IE': 2, 'CA': 2}（近大陆 HK/TW/JP/SG/KR/MO=30，亚洲其它=2，未知 OTHER=13，远地区=23）
-- 协议×地区：{('vless', 'JP'): 14, ('vless', 'KR'): 2, ('vless', 'SG'): 8, ('vless', 'TW'): 1, ('vless', 'IN'): 1, ('vless', 'TH'): 1, ('vless', 'LT'): 2, ('vless', 'EE'): 2, ('vless', 'NE'): 2, ('vless', 'BG'): 1, ('vless', 'AL'): 1, ('vless', 'GR'): 1, ('vless', 'IL'): 1, ('vless', 'US'): 15, ('vless', 'HK'): 2, ('vless', 'OTHER'): 13, ('vless', 'IE'): 2, ('vless', 'CA'): 2, ('hysteria2', 'TW'): 1, ('vmess', 'TW'): 2, ('trojan', 'US'): 4, ('vmess', 'US'): 2}
-- 延迟 ms：min 51 / median 684 / max 8400
+- 时间：2026-12-25 18:42 UTC
+- TCP 预筛存活：8158 个进池；sing-box 真测通过：1217/2000（generate_204 三目标任二 204，协议鉴权+转发全链路）
+- 测速池分层：{0: 107, 1: 153, 2: 3155, 3: 4881}；TCP 存活分层：{0: 88, 1: 140, 2: 2596, 3: 3902}
+- 未知地区 Reality：geo 前 2144 -> geo 后 81
+- 真测候选分层：{0: 64, 1: 93, 2: 1262, 3: 581}；通过分层：{0: 52, 1: 82, 2: 865, 3: 218}（0=JP/HK Reality，1=SG/KR/TW/MO Reality，2=其它 Reality，3=非 Reality）；候选分组 {0: 64, 2: 93, 3: 26, 4: 1236, 5: 581}（0=JP/HK，1=未知，2=SG/KR/TW/MO，3=亚洲其它，4=远地区，5=非 Reality，均为 Reality 除 5）
+- 选出：通用 80 个（过滤 reality+ws，Loon/QX 通用），分层 {0: 23, 1: 17, 3: 40}；QX 专用 299 个（含 reality+ws 2 个），分层 {0: 25, 1: 24, 2: 158, 3: 92}
+- 国内反馈：黑名单排除 0，活命中 0，源外保留 0，反馈库 335 条（QX 手机真测回写，dead 7天/alive 14天过期）
+- 解锁（QX前80∪Loon入选共 121 海外经节点测）：Google 120，Google+AI 114（api.openai.com 401=可达，403=地区封锁）
+- 协议：{'vless': 60, 'trojan': 5, 'vmess': 7, 'hysteria2': 2, 'ss': 6}
+- 传输：{'reality': 40, 'ws-tls': 18, 'tls': 9, 'plain': 5, 'hy2': 2, 'ss': 6}（v6 只选 reality；出现其它传输说明 Reality 通过数低于 min-alive、触发了补位）
+- 地区：{'JP': 33, 'HK': 7, 'SG': 15, 'KR': 4, 'TW': 4, 'OTHER': 14, 'IE': 2, 'KZ': 1}（近大陆 HK/TW/JP/SG/KR/MO=63，亚洲其它=0，未知 OTHER=14，远地区=0）
+- 协议×地区：{('vless', 'JP'): 20, ('vless', 'HK'): 6, ('vless', 'SG'): 12, ('vless', 'KR'): 4, ('vless', 'TW'): 1, ('trojan', 'SG'): 3, ('vless', 'OTHER'): 14, ('vless', 'IE'): 2, ('vmess', 'JP'): 6, ('hysteria2', 'TW'): 2, ('trojan', 'JP'): 1, ('vmess', 'TW'): 1, ('ss', 'JP'): 6, ('vless', 'KZ'): 1, ('trojan', 'HK'): 1}
+- 延迟 ms：min 182 / median 827 / max 7417
 
 ## 各源抓取
 
 | 源 | 抓到 | 去重新增 | 备注 |
 |---|---|---|---|
-| morpheusadam-lite | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| morpheusadam-best | 1267 | 800 |  |
-| pattn-verified | 910 | 800 |  |
-| barry-far | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
+| morpheusadam-lite | 279 | 279 |  |
+| morpheusadam-best | 1167 | 800 |  |
+| pattn-verified | 8839 | 800 |  |
+| barry-far | 8208 | 800 |  |
 | ghafas-all-plain | 1495 | 800 |  |
-| pawdroid | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| pawdroid-en | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| openproxylist | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| patterniha | 57 | 29 |  |
+| pawdroid | 11 | 11 |  |
+| pawdroid-en | 20 | 20 |  |
+| openproxylist | 31 | 29 |  |
+| patterniha | 63 | 61 |  |
 | tgparse-mixed | 7639 | 800 |  |
-| lemonnova-nodes | 0 | 0 |  |
-| free18 | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| barabama | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| ermaozi | 412 | 331 |  |
-| peasoft | 375 | 110 |  |
+| lemonnova-nodes | 7 | 5 |  |
+| free18 | 4 | 3 |  |
+| barabama | 6575 | 800 |  |
+| ermaozi | 432 | 301 |  |
+| peasoft | 309 | 38 |  |
 | node-sub-zixf | 1525 | 800 |  |
 | free-nodes | 61 | 34 |  |
-| passionsu-cn | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| passionsu-jp | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| passionsu-sg | 19 | 15 |  |
-| alirewa-sub1 | 100 | 85 |  |
-| iboxz-mix | 341 | 270 |  |
-| shaoyouvip | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| wlget | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| mhdi-mix | 1839 | 800 |  |
-| alirewa-sub2 | 100 | 97 |  |
-| alirewa-sub3 | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| iboxz-vless | 221 | 0 |  |
-| passionsu-hk | 0 | 0 | HTTP Error 503: Backend.max_conn reached |
-| passionsu-tw | 2 | 0 |  |
-| passionsu-kr | 3 | 3 |  |
-| matin-all | 3972 | 800 |  |
-| 4n0nymou3 | 1494 | 800 |  |
+| passionsu-cn | 37 | 36 |  |
+| passionsu-jp | 14 | 2 |  |
+| passionsu-sg | 18 | 13 |  |
+| alirewa-sub1 | 100 | 93 |  |
+| iboxz-mix | 344 | 275 |  |
+| shaoyouvip | 30 | 28 |  |
+| wlget | 0 | 0 |  |
+| mhdi-mix | 1816 | 800 |  |
+| alirewa-sub2 | 100 | 98 |  |
+| alirewa-sub3 | 100 | 100 |  |
+| iboxz-vless | 209 | 0 |  |
+| passionsu-hk | 1 | 0 |  |
+| passionsu-tw | 0 | 0 |  |
+| passionsu-kr | 2 | 2 |  |
+| matin-all | 3969 | 800 |  |
+| 4n0nymou3 | 1306 | 800 |  |
 
 ## 说明
 
@@ -69,83 +69,83 @@
 
 ## 入选节点（延迟/协议/地区/来源）
 
-- 461ms vless/reality JP 38.207.136.179:443 ← morpheusadam-best
-- 462ms vless/reality JP 158.101.151.157:443 ← node-sub-zixf
-- 481ms vless/reality JP 116.206.93.33:443 ← node-sub-zixf
-- 503ms vless/reality JP 103.137.215.121:443 ← node-sub-zixf
-- 463ms vless/reality JP 158.101.151.157:443 ← morpheusadam-best
-- 491ms vless/reality JP 103.137.215.121:443 ← morpheusadam-best
-- 487ms vless/reality JP 88.216.193.204:443 ← ghafas-all-plain
-- 488ms vless/reality JP 88.216.193.165:443 ← node-sub-zixf
-- 596ms vless/reality JP 23.175.24.80:443 ← ghafas-all-plain
-- 479ms vless/reality JP 23.175.24.78:443 ← 4n0nymou3
-- 1490ms vless/reality JP 31.76.91.98:443 ← 4n0nymou3
-- 447ms vless/reality JP 82.47.148.16:52014 ← node-sub-zixf
-- 476ms vless/reality JP 177.3.88.104:46977 ← morpheusadam-best
-- 480ms vless/reality JP 177.3.88.104:46977 ← ghafas-all-plain
-- 684ms vless/reality KR 203.227.191.97:443 ← node-sub-zixf
-- 671ms vless/reality KR 203.227.191.97:443 ← tgparse-mixed
-- 762ms vless/reality SG 66.90.116.78:443 ← node-sub-zixf
-- 789ms vless/reality SG 203.27.106.51:443 ← node-sub-zixf
-- 776ms vless/reality SG 140.245.113.33:443 ← morpheusadam-best
-- 966ms vless/reality SG 163.128.98.245:443 ← node-sub-zixf
-- 864ms vless/reality SG 163.128.98.245:443 ← 4n0nymou3
-- 921ms vless/reality SG 163.128.99.186:443 ← tgparse-mixed
-- 1215ms vless/reality SG 5.34.177.164:443 ← 4n0nymou3
-- 612ms vless/reality TW 136.176.200.7:52014 ← node-sub-zixf
-- 1055ms vless/reality SG 103.106.229.177:21001 ← ghafas-all-plain
-- 1015ms vless/reality IN 178.212.35.198:443 ← node-sub-zixf
-- 988ms vless/reality TH 119.59.98.52:443 ← node-sub-zixf
-- 677ms vless/reality LT 84.32.215.27:443 ← ermaozi
-- 680ms vless/reality LT 84.32.215.40:443 ← tgparse-mixed
-- 840ms vless/reality EE 79.182.72.14:443 ← ermaozi
-- 998ms vless/reality EE ad3b88t.se5.h1clayd.shop:443 ← alirewa-sub1
-- 795ms vless/reality NE 196.196.148.85:443 ← morpheusadam-best
-- 1322ms vless/reality BG 195.123.226.21:443 ← tgparse-mixed
-- 827ms vless/reality AL 144.31.129.48:443 ← tgparse-mixed
-- 770ms vless/reality GR 85.90.197.220:443 ← tgparse-mixed
-- 1148ms vless/reality IL c3c488t.de27.hopnode.icu:443 ← tgparse-mixed
-- 1314ms vless/reality NE 5889fet.es18.fenwould.pics:443 ← tgparse-mixed
-- 236ms vless/reality US 47.253.226.114:443 ← pattn-verified
-- 59ms vless/reality US 140.174.60.5:443 ← ermaozi
-- 51ms vless/reality US 23.238.110.6:443 ← morpheusadam-best
-- 369ms vless/ws-tls HK www.price.com.hk:443 ← tgparse-mixed
-- 533ms vless/ws-tls HK icook.hk:443 ← tgparse-mixed
-- 360ms vless/ws-tls OTHER aws18-b40e.ir-learn.com:443 ← alirewa-sub1
-- 466ms vless/ws-tls OTHER aws52-f20e.ir-learn.com:443 ← alirewa-sub1
-- 374ms vless/ws-tls OTHER aws36-dec3.ir-learn.com:443 ← alirewa-sub1
-- 527ms vless/ws-tls OTHER aws12-4383.ir-learn.com:443 ← alirewa-sub1
-- 675ms vless/ws-tls IE 52.210.159.34:443 ← iboxz-mix
-- 658ms vless/ws-tls OTHER aws32-6220.ir-learn.com:443 ← iboxz-mix
-- 898ms vless/ws-tls OTHER aws4873-91dd.ir-learn.com:443 ← alirewa-sub1
-- 843ms vless/ws-tls OTHER aws13-e282.ir-learn.com:443 ← alirewa-sub2
-- 966ms vless/ws-tls OTHER aws11-9f19.ir-learn.com:443 ← alirewa-sub1
-- 988ms vless/ws-tls OTHER aws29-7363.ir-learn.com:443 ← alirewa-sub1
-- 1029ms vless/ws-tls OTHER aws20-a6b4.ir-learn.com:443 ← alirewa-sub1
-- 804ms vless/ws-tls OTHER aws14-9484.ir-learn.com:443 ← 4n0nymou3
-- 891ms vless/ws-tls IE 63.33.112.153:443 ← 4n0nymou3
-- 935ms vless/ws-tls OTHER aws50-3e74.ir-learn.com:443 ← 4n0nymou3
-- 945ms vless/ws-tls OTHER aws49-1d3e.ir-learn.com:443 ← matin-all
-- 408ms vless/ws-tls US aws26-31bb.ir-learn.com:443 ← morpheusadam-best
-- 458ms vless/ws-tls US aws17-c3e7.ir-learn.com:443 ← morpheusadam-best
-- 462ms vless/ws-tls US aws25-1c33.ir-learn.com:443 ← morpheusadam-best
-- 470ms vless/ws-tls US aws48-a255.ir-learn.com:443 ← morpheusadam-best
-- 390ms vless/ws-tls US aws30-0e86.ir-learn.com:443 ← morpheusadam-best
-- 504ms vless/ws-tls CA 15.175.80.35:443 ← morpheusadam-best
-- 432ms vless/ws-tls US 77.112.179.209:443 ← morpheusadam-best
-- 592ms vless/ws-tls US aws21-d83b.ir-learn.com:443 ← morpheusadam-best
-- 406ms vless/ws-tls US 3.19.178.72:443 ← morpheusadam-best
-- 1917ms vless/ws-tls US 104.21.0.1:443 ← 4n0nymou3
-- 2394ms vless/ws-tls US 104.21.34.106:443 ← node-sub-zixf
-- 598ms hysteria2/hy2 TW 103.115.109.49:443 ← ghafas-all-plain
-- 556ms vmess/tls TW 136.176.200.17:1270 ← node-sub-zixf
-- 608ms vmess/tls TW 136.176.200.8:1270 ← node-sub-zixf
-- 2573ms vless/ws-tls CA 188.114.98.0:443 ← pattn-verified
-- 2945ms vless/ws-tls US 172.67.159.162:443 ← pattn-verified
-- 3820ms trojan/ws-tls US 104.21.13.111:443 ← morpheusadam-best
-- 4334ms trojan/ws-tls US 172.67.155.224:443 ← morpheusadam-best
-- 4777ms vmess/ws-tls US 104.21.7.133:443 ← mhdi-mix
-- 4913ms trojan/ws-tls US proxy.csctvawtfagent.com:443 ← ghafas-all-plain
-- 4949ms vmess/ws-tls US 104.27.0.1:443 ← mhdi-mix
-- 6787ms trojan/ws-tls US 188.114.99.0:443 ← pattn-verified
-- 8400ms vless/ws-tls US 104.19.0.1:443 ← 4n0nymou3
+- 671ms vless/reality JP 38.207.136.179:443 ← pattn-verified
+- 714ms vless/reality JP 88.216.193.204:443 ← pattn-verified
+- 670ms vless/reality JP 88.216.193.165:443 ← passionsu-jp
+- 663ms vless/reality JP 158.101.151.157:443 ← pattn-verified
+- 685ms vless/reality JP 103.137.215.121:443 ← pattn-verified
+- 654ms vless/reality JP 38.207.136.179:443 ← morpheusadam-best
+- 663ms vless/reality JP 158.101.151.157:443 ← pattn-verified
+- 693ms vless/reality JP 116.206.93.33:443 ← pattn-verified
+- 693ms vless/reality JP 103.137.215.121:443 ← pattn-verified
+- 666ms vless/reality JP 116.206.93.33:443 ← barabama
+- 827ms vless/reality JP 31.76.91.98:443 ← pattn-verified
+- 706ms vless/reality HK 82.24.145.119:443 ← pattn-verified
+- 985ms vless/reality JP fuji.etherhub.cc:443 ← barabama
+- 848ms vless/reality HK 8.217.1.203:8443 ← pattn-verified
+- 854ms vless/reality HK 8.217.1.203:8443 ← pattn-verified
+- 698ms vless/reality JP 82.47.148.16:52014 ← pattn-verified
+- 947ms vless/reality JP 177.3.88.104:46977 ← morpheusadam-best
+- 1022ms vless/reality JP 140.238.55.215:46935 ← pattn-verified
+- 1050ms vless/reality JP jp.075661.xyz:46935 ← pattn-verified
+- 1077ms vless/reality JP 177.3.88.104:46977 ← ghafas-all-plain
+- 3262ms vless/reality JP 23.175.24.80:443 ← ghafas-all-plain
+- 951ms vless/reality SG 163.128.98.245:443 ← pattn-verified
+- 952ms vless/reality SG 66.90.116.78:443 ← pattn-verified
+- 928ms vless/reality SG 163.128.98.245:443 ← pattn-verified
+- 930ms vless/reality SG 163.128.99.186:443 ← pattn-verified
+- 931ms vless/reality SG 163.128.99.186:443 ← pattn-verified
+- 756ms vless/reality KR b555a3t.de17.dunmore.icu:443 ← pattn-verified
+- 900ms vless/reality SG 203.27.106.51:443 ← node-sub-zixf
+- 909ms vless/reality KR 203.227.191.97:443 ← node-sub-zixf
+- 872ms vless/reality KR 8.220.198.29:443 ← pattn-verified
+- 915ms vless/reality SG 142.249.63.51:443 ← pattn-verified
+- 917ms vless/reality SG 163.128.98.104:443 ← pattn-verified
+- 940ms vless/reality SG 66.90.116.135:443 ← pattn-verified
+- 1298ms vless/reality SG 140.245.113.33:443 ← morpheusadam-best
+- 1177ms vless/reality KR c739cet.pl6.hopnode.icu:443 ← pattn-verified
+- 727ms vless/reality TW 136.176.200.7:52014 ← pattn-verified
+- 1202ms vless/reality SG 103.106.229.177:21001 ← ghafas-all-plain
+- 1198ms vless/reality SG 103.106.229.177:21003 ← pattn-verified
+- 6484ms vless/reality JP 23.175.24.78:443 ← pattn-verified
+- 7417ms vless/reality HK 156.226.168.221:35193 ← tgparse-mixed
+- 1287ms vless/ws-tls JP www.visa.com.hk:443 ← passionsu-jp
+- 1651ms vless/ws-tls HK icook.hk:443 ← barry-far
+- 842ms vless/tls HK 154.64.249.76:443 ← lemonnova-nodes
+- 903ms trojan/tls SG 43.156.36.253:443 ← tgparse-mixed
+- 918ms trojan/tls SG 45.135.228.80:443 ← ghafas-all-plain
+- 183ms vless/ws-tls OTHER aws12-4383.ir-learn.com:443 ← alirewa-sub1
+- 182ms vless/ws-tls OTHER aws48-a255.ir-learn.com:443 ← alirewa-sub1
+- 468ms vless/ws-tls IE 52.210.159.34:443 ← iboxz-mix
+- 401ms vless/ws-tls OTHER aws14-9484.ir-learn.com:443 ← alirewa-sub1
+- 497ms vless/ws-tls OTHER aws18-b40e.ir-learn.com:443 ← alirewa-sub1
+- 549ms vless/ws-tls OTHER aws4873-91dd.ir-learn.com:443 ← alirewa-sub1
+- 560ms vless/ws-tls OTHER aws36-dec3.ir-learn.com:443 ← alirewa-sub1
+- 571ms vless/ws-tls OTHER aws49-1d3e.ir-learn.com:443 ← alirewa-sub1
+- 727ms vless/ws-tls OTHER aws11-9f19.ir-learn.com:443 ← alirewa-sub1
+- 803ms vless/ws-tls OTHER aws29-7363.ir-learn.com:443 ← alirewa-sub1
+- 533ms vless/ws-tls OTHER aws13-e282.ir-learn.com:443 ← matin-all
+- 624ms vless/ws-tls OTHER aws23-5f99.ir-learn.com:443 ← alirewa-sub2
+- 588ms vless/ws-tls IE 63.33.112.153:443 ← matin-all
+- 661ms vless/ws-tls OTHER aws50-3e74.ir-learn.com:443 ← 4n0nymou3
+- 842ms vless/ws-tls OTHER aws28-0cb6.ir-learn.com:443 ← alirewa-sub1
+- 879ms vless/ws-tls OTHER aws37-7f78.ir-learn.com:443 ← alirewa-sub1
+- 504ms vmess/plain JP 116.206.92.180:443 ← 4n0nymou3
+- 794ms hysteria2/hy2 TW 160.187.100.109:443 ← ghafas-all-plain
+- 866ms hysteria2/hy2 TW vpn-tw-002.fastervpn.world:443 ← ghafas-all-plain
+- 655ms trojan/tls JP 193.123.160.109:8443 ← barabama
+- 707ms vmess/tls JP 163.8.44.17:1270 ← barabama
+- 698ms vmess/tls TW 136.176.200.8:1270 ← barabama
+- 678ms vmess/plain JP 161.33.20.255:8880 ← node-sub-zixf
+- 646ms vmess/plain JP 168.110.63.247:8081 ← 4n0nymou3
+- 707ms vmess/plain JP 172.111.146.64:80 ← ghafas-all-plain
+- 674ms vmess/plain JP 168.138.43.75:80 ← 4n0nymou3
+- 507ms ss/ss JP 47.74.27.11:5555 ← 4n0nymou3
+- 491ms ss/ss JP 8.216.17.86:6666 ← 4n0nymou3
+- 495ms ss/ss JP 8.216.4.146:5555 ← 4n0nymou3
+- 1120ms ss/ss JP 8.216.15.30:5555 ← ermaozi
+- 1320ms ss/ss JP 8.209.249.205:5555 ← 4n0nymou3
+- 2011ms ss/ss JP 47.74.18.249:5555 ← ermaozi
+- 1577ms trojan/tls SG 45.129.228.124:20003 ← morpheusadam-best
+- 3383ms vless/tls KZ 5.180.52.135:443 ← iboxz-mix
+- 6843ms trojan/tls HK 152.175.12.244:55619 ← ghafas-all-plain
