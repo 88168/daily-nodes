@@ -267,6 +267,7 @@ def detect_title(segments):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True, help="如 20261219")
+    ap.add_argument("--station", default="", help="台名，如莆田二套/仙游台，写进清单标签区分")
     ap.add_argument("--title", default="", help="剧名，如 牧郎情怨；不给则自动识别")
     ap.add_argument("--file-base", default="", help="成品文件名前缀(ASCII，如 20261218-mulangqingyuan)；不给用日期-剧名，中文名传Release会被改名")
     ap.add_argument("--outdir", default=".")
@@ -285,7 +286,7 @@ def main():
         title = "莆仙戏"
         log("[剧名] 自动识别失败，回落", title, "清单标注待改名")
     base = args.file_base.strip() or "%s-opera" % args.date
-    label_base = "%s-%s" % (args.date, title)
+    label_base = "%s-%s%s" % (args.date, (args.station.strip()+"-") if args.station.strip() else "", title)
 
     parts, total_src, total_ad = [], 0, 0
     for seg in args.segments:
