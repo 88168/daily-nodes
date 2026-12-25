@@ -32,7 +32,6 @@
   <channel id="湖北卫视"><display-name lang="zh">湖北卫视</display-name></channel>
   <channel id="吉林卫视"><display-name lang="zh">吉林卫视</display-name></channel>
   <channel id="青海卫视"><display-name lang="zh">青海卫视</display-name></channel>
-  <channel id="东南卫视"><display-name lang="zh">东南卫视</display-name></channel>
   <channel id="海南卫视"><display-name lang="zh">海南卫视</display-name></channel>
   <channel id="中国农林卫视"><display-name lang="zh">中国农林卫视</display-name></channel>
   <channel id="兵团卫视"><display-name lang="zh">兵团卫视</display-name></channel>
@@ -371,8 +370,8 @@
   <programme channel="CCTV4中文国际" start="20261225060000 +0800" stop="20261225063000 +0800"><title lang="zh">海峡两岸-2026-358</title></programme>
   <programme channel="CCTV4中文国际" start="20261225063000 +0800" stop="20261225070000 +0800"><title lang="zh">今日亚洲</title></programme>
   <programme channel="CCTV4中文国际" start="20261225070000 +0800" stop="20261225073000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261225073000 +0800" stop="20261225080000 +0800"><title lang="zh">今日关注</title></programme>
-  <programme channel="CCTV4中文国际" start="20261225080000 +0800" stop="20261225090000 +0800"><title lang="zh">今日环球</title></programme>
+  <programme channel="CCTV4中文国际" start="20261225073000 +0800" stop="20261225080200 +0800"><title lang="zh">今日关注</title></programme>
+  <programme channel="CCTV4中文国际" start="20261225080200 +0800" stop="20261225090000 +0800"><title lang="zh">今日环球</title></programme>
   <programme channel="CCTV4中文国际" start="20261225090000 +0800" stop="20261225092800 +0800"><title lang="zh">今日亚洲</title></programme>
   <programme channel="CCTV4中文国际" start="20261225092800 +0800" stop="20261225095800 +0800"><title lang="zh">中国文艺-2026-256</title></programme>
   <programme channel="CCTV4中文国际" start="20261225095800 +0800" stop="20261225100100 +0800"><title lang="zh">记住乡愁-片段展播-2024-40</title></programme>
@@ -474,8 +473,8 @@
   <programme channel="CCTV5体育" start="20261225023600 +0800" stop="20261225040000 +0800"><title lang="zh">实况录像-2026/2027赛季中国男子篮球职业联赛 第15轮 广东东阳光—北京控股</title></programme>
   <programme channel="CCTV5体育" start="20261225040000 +0800" stop="20261225053000 +0800"><title lang="zh">实况录像-2026年世界田联钻石联赛 西里西亚站</title></programme>
   <programme channel="CCTV5体育" start="20261225053000 +0800" stop="20261225060000 +0800"><title lang="zh">实况录像-精品赛事记录-2026年射箭世界杯墨西哥站 中国队金牌1</title></programme>
-  <programme channel="CCTV5体育" start="20261225060000 +0800" stop="20261225063000 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第10轮集锦（4K）</title></programme>
-  <programme channel="CCTV5体育" start="20261225063000 +0800" stop="20261225070000 +0800"><title lang="zh">健身动起来</title></programme>
+  <programme channel="CCTV5体育" start="20261225060000 +0800" stop="20261225063100 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第10轮集锦（4K）</title></programme>
+  <programme channel="CCTV5体育" start="20261225063100 +0800" stop="20261225070000 +0800"><title lang="zh">健身动起来</title></programme>
   <programme channel="CCTV5体育" start="20261225070000 +0800" stop="20261225080300 +0800"><title lang="zh">体坛晨报</title></programme>
   <programme channel="CCTV5体育" start="20261225080300 +0800" stop="20261225090100 +0800"><title lang="zh">2026/2027赛季北欧两项世界杯-奥地利拉姆绍站 男子个人标准台、10公里越野滑雪</title></programme>
   <programme channel="CCTV5体育" start="20261225090100 +0800" stop="20261225103100 +0800"><title lang="zh">国际足球赛场-26-27赛季英超联赛第16轮 曼城—赫尔城（4K）</title></programme>
@@ -3006,29 +3005,6 @@
   <programme channel="青海卫视" start="20261226222000 +0800" stop="20261226223000 +0800"><title lang="zh">今日青海</title></programme>
   <programme channel="青海卫视" start="20261226223000 +0800" stop="20261226233000 +0800"><title lang="zh">龙斗之ONE冠军赛</title></programme>
   <programme channel="青海卫视" start="20261226233000 +0800" stop="20261227010000 +0800"><title lang="zh">龙斗之ONE冠军赛</title></programme>
-  <programme channel="东南卫视" start="20261224000000 +0800" stop="20261224003100 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261224003100 +0800" stop="20261224014100 +0800"><title lang="zh">重播中国正在说</title></programme>
-  <programme channel="东南卫视" start="20261224014100 +0800" stop="20261224023800 +0800"><title lang="zh">重播山海福建</title></programme>
-  <programme channel="东南卫视" start="20261224023800 +0800" stop="20261224053800 +0800"><title lang="zh">设备检修</title></programme>
-  <programme channel="东南卫视" start="20261224053800 +0800" stop="20261224065500 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261224065500 +0800" stop="20261224070000 +0800"><title lang="zh">东南早间天气预报</title></programme>
-  <programme channel="东南卫视" start="20261224070000 +0800" stop="20261224120000 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261224120000 +0800" stop="20261224123900 +0800"><title lang="zh">海峡午报</title></programme>
-  <programme channel="东南卫视" start="20261224123900 +0800" stop="20261224180500 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261224180500 +0800" stop="20261224182400 +0800"><title lang="zh">心中有片海</title></programme>
-  <programme channel="东南卫视" start="20261224182400 +0800" stop="20261224183000 +0800"><title lang="zh">东南气象快讯</title></programme>
-  <programme channel="东南卫视" start="20261224183000 +0800" stop="20261224190000 +0800"><title lang="zh">福建卫视新闻</title></programme>
-  <programme channel="东南卫视" start="20261224190000 +0800" stop="20261224193000 +0800"><title lang="zh">转播中央台新闻联播</title></programme>
-  <programme channel="东南卫视" start="20261224193000 +0800" stop="20261224193900 +0800"><title lang="zh">《国宝时刻》(第二季):第9集</title></programme>
-  <programme channel="东南卫视" start="20261224193900 +0800" stop="20261224212400 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261224212400 +0800" stop="20261224221200 +0800"><title lang="zh">《自然公开课2》特别版</title></programme>
-  <programme channel="东南卫视" start="20261224221200 +0800" stop="20261224230200 +0800"><title lang="zh">海峡新干线</title></programme>
-  <programme channel="东南卫视" start="20261224230200 +0800" stop="20261224231800 +0800"><title lang="zh">东南晚报</title></programme>
-  <programme channel="东南卫视" start="20261224231800 +0800" stop="20261224232400 +0800"><title lang="zh">《国宝时刻》(第二季):第9集</title></programme>
-  <programme channel="东南卫视" start="20261224232400 +0800" stop="20261224234200 +0800"><title lang="zh">《创投新势力》第三季先导片</title></programme>
-  <programme channel="东南卫视" start="20261224234200 +0800" stop="20261225000000 +0800"><title lang="zh">精彩节目</title></programme>
-  <programme channel="东南卫视" start="20261225000000 +0800" stop="20261225235900 +0800"><title lang="zh"></title></programme>
-  <programme channel="东南卫视" start="20261226000000 +0800" stop="20261226235900 +0800"><title lang="zh"></title></programme>
   <programme channel="海南卫视" start="20261223232300 +0800" stop="20261224001500 +0800"><title lang="zh">卫视高尔夫</title></programme>
   <programme channel="海南卫视" start="20261224001500 +0800" stop="20261224014400 +0800"><title lang="zh">午夜剧场:六姊妹</title></programme>
   <programme channel="海南卫视" start="20261224014400 +0800" stop="20261224023000 +0800"><title lang="zh">午夜剧场:六姊妹</title></programme>
