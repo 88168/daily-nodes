@@ -656,6 +656,12 @@ def effective_region(node):
                 else region_from_host(node["host"]) or "OTHER"))
 
 
+def is_taiwan(n):
+    """台湾判定：IP 地理 TW 优先，其次名字/域名判定、台湾专源。"""
+    return (n.get("geo") == "TW" or effective_region(n) == "TW"
+            or n.get("source") == "passionsu-tw")
+
+
 def region_score(region):
     if region in JP_HK:
         return -700   # v5：实测活的 JP/HK 单独一档
@@ -834,7 +840,7 @@ def resolve_unknown_domains(nodes, max_hosts=800, workers=64,
     return done
 
 
-def enrich_geo(nodes, max_hosts=1800, deadline_s=130):
+def enrich_geo(nodes, max_hosts=1800, deadline_s=300):
     """批量查地理（ip-api.com 免费批量接口，HTTP、每批<=100、
     15 次/分钟、无需 key）。查询对象：IP 字面量主机 + v6 域名
     解析出的 resolved_ip。按 geo_priority 排序截断 max_hosts
@@ -844,15 +850,27 @@ def enrich_geo(nodes, max_hosts=1800, deadline_s=130):
     超时）直接放弃剩余批次，保留名字判定，绝不拖垮主流程。
     返回成功判定数。"""
     ip_nodes = {}
+    # 2026-12-25 台湾配额：真台湾活节点多是 vmess/ss 非 Reality，
+    # 名字常不标台湾、靠 IP 地理才认得出。Reality 名额之外再单独
+    # 给非 Reality IP 主机 2000 个 geo 名额（按评分优先），否则
+    # 台湾配额无米下锅。批间 sleep 4.2s，总时长约 +90s，deadline
+    # 已放宽到 300s，workflow 30 分钟时限内。
+    non_reality_hosts = 0
     for n in sorted_for_geo(nodes):
         lookup = n.get("resolved_ip") or n["host"]
         try:
             ipaddress.ip_address(lookup)
         except ValueError:
             continue
+        is_reality = (n.get("tclass") or transport_class(n)) == "reality"
+        if lookup not in ip_nodes:
+            if is_reality and len(ip_nodes) - non_reality_hosts >= max_hosts:
+                continue
+            if not is_reality and non_reality_hosts >= 2000:
+                continue
+            if not is_reality:
+                non_reality_hosts += 1
         ip_nodes.setdefault(lookup, []).append(n)
-        if len(ip_nodes) >= max_hosts:
-            break
     hosts = list(ip_nodes)
     if not hosts:
         return 0
@@ -976,7 +994,8 @@ def select_top(nodes, limit, min_alive=20):
         except ValueError:
             return n["host"]
 
-    def try_add(n, host_cap=2, net_cap=3, endpoint_cap=1, source_cap=None):
+    def try_add(n, host_cap=2, net_cap=3, endpoint_cap=1, source_cap=None,
+                quota=False):
         key = dedupe_key(n)
         if key in chosen:
             return False
@@ -996,7 +1015,8 @@ def select_top(nodes, limit, min_alive=20):
         cred = cred_of(n)
         if cred and cred_count[cred] >= 2:
             return False
-        if n["port"] > 10000 and high_port_count[0] >= high_port_cap:
+        if (not quota and n["port"] > 10000
+                and high_port_count[0] >= high_port_cap):
             return False
         chosen.add(key)
         selected.append(n)
@@ -1034,6 +1054,19 @@ def select_top(nodes, limit, min_alive=20):
     src_cap1 = max(8, limit // 4) if limit <= 80 else limit // 6
     src_cap2 = max(12, limit * 3 // 8) if limit <= 80 else limit // 4
     src_cap3 = None if limit <= 80 else max(20, limit // 3)
+    # 2026-12-25 台湾配额（用户要求加池实测）：真测通过的台湾节点
+    # 先保 7 个不同端点（同端点只取 1，克隆不占位），绕过高位
+    # 端口/ss 等配额上限（台湾活节点全是高位端口 vmess/ss，不绕
+    # 永远进不来）；同主机<=2、单/24<=4、同凭据<=2 仍生效。
+    # QX(300) 与 Loon(通用) 两边 select_top 都保，用户两边可测。
+    tw_got = 0
+    for n in ranked:
+        if tw_got >= 7 or len(selected) >= limit:
+            break
+        if is_taiwan(n) and try_add(n, 2, 4, 1, quota=True):
+            tw_got += 1
+    if tw_got:
+        log(f"  台湾配额入选 {tw_got} 个（不同端点）")
     # 国内反馈活节点优先入选（解锁最高），不受地区层与 Reality 上限
     # 挤压：国内实测活 > 海外分层猜测。多样性硬上限仍生效。
     for n in ranked:
@@ -1790,6 +1823,12 @@ def select_candidates(nodes, cap):
                 got += 1
         return got
 
+    # 2026-12-25 台湾配额：台湾候选先保 80 个进真测（不同主机/
+    # 网段限额仍生效，克隆端点靠最终选择层同端点1收口），
+    # 否则非 Reality 台湾节点被 Reality 候选挤出、真测不到。
+    tw_cand = fill(lambda n: is_taiwan(n), target=min(cap, 80))
+    if tw_cand:
+        log(f"  台湾候选进真测 {tw_cand} 个")
     # 修复3：先预留 350 个真测名额给非 Reality（ws-tls/tls/ss/hy2），
     # 否则 Reality 填满候选池、协议配额无米下锅
     fill(lambda n: n["tclass"] in ("ws-tls", "tls"),
