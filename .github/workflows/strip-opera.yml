@@ -13,6 +13,18 @@ on:
         description: '可选：录制运行ID，从其leftover artifact补段'
         required: false
         default: ''
+      extra_seg_manifest_url:
+        description: '可选：补段分片清单URL（每行: 片名 URL，拼成 extra_seg_name）'
+        required: false
+        default: ''
+      extra_seg_name:
+        description: '可选：补段拼成的文件名，如 20261225-1300-xytv-1.ts'
+        required: false
+        default: ''
+      extra_seg_sha256:
+        description: '可选：补段整文件sha256，填了就校验'
+        required: false
+        default: ''
 permissions:
   contents: write
   actions: read
@@ -41,6 +53,14 @@ jobs:
             for f in ${DATE}-*-莆田二套-*.ts; do [ -e "$f" ] || continue; t=$(echo "$f"|cut -d- -f2); n=$(echo "$f"|sed 's/.*-\([0-9]*\)\.ts/\1/'); mv -n "$f" "${DATE}-${t}-pttv2-${n}.ts" || true; done
             for f in ${DATE}-*-仙游*-*.ts; do [ -e "$f" ] || continue; t=$(echo "$f"|cut -d- -f2); n=$(echo "$f"|sed 's/.*-\([0-9]*\)\.ts/\1/'); mv -n "$f" "${DATE}-${t}-xytv-${n}.ts" || true; done
             cd ..
+          fi
+          if [ -n "${{ inputs.extra_seg_manifest_url }}" ] && [ -n "${{ inputs.extra_seg_name }}" ]; then
+            mkdir -p extra-parts
+            curl -fsSL --retry 3 "${{ inputs.extra_seg_manifest_url }}" -o extra-manifest.txt
+            while read -r name url; do curl -fsSL --retry 3 "$url" -o "extra-parts/$name"; echo "$name $(stat -c%s extra-parts/$name)"; done < extra-manifest.txt
+            cat extra-parts/* > "segs/${{ inputs.extra_seg_name }}"
+            ls -lh "segs/${{ inputs.extra_seg_name }}"
+            if [ -n "${{ inputs.extra_seg_sha256 }}" ]; then echo "${{ inputs.extra_seg_sha256 }}  segs/${{ inputs.extra_seg_name }}" | sha256sum -c -; fi
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q numpy rapidocr-onnxruntime
