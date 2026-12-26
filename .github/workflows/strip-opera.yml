@@ -25,6 +25,30 @@ on:
         description: '可选：补段整文件sha256，填了就校验'
         required: false
         default: ''
+      extra_seg2_manifest_url:
+        description: '可选：补段2分片清单URL（每行: 片名 URL，拼成 extra_seg2_name）'
+        required: false
+        default: ''
+      extra_seg2_name:
+        description: '可选：补段2拼成的文件名'
+        required: false
+        default: ''
+      extra_seg2_sha256:
+        description: '可选：补段2整文件sha256，填了就校验'
+        required: false
+        default: ''
+      extra_seg3_manifest_url:
+        description: '可选：补段3分片清单URL（每行: 片名 URL，拼成 extra_seg3_name）'
+        required: false
+        default: ''
+      extra_seg3_name:
+        description: '可选：补段3拼成的文件名'
+        required: false
+        default: ''
+      extra_seg3_sha256:
+        description: '可选：补段3整文件sha256，填了就校验'
+        required: false
+        default: ''
 permissions:
   contents: write
   actions: read
@@ -61,6 +85,22 @@ jobs:
             cat extra-parts/* > "segs/${{ inputs.extra_seg_name }}"
             ls -lh "segs/${{ inputs.extra_seg_name }}"
             if [ -n "${{ inputs.extra_seg_sha256 }}" ]; then echo "${{ inputs.extra_seg_sha256 }}  segs/${{ inputs.extra_seg_name }}" | sha256sum -c -; fi
+          fi
+          if [ -n "${{ inputs.extra_seg2_manifest_url }}" ] && [ -n "${{ inputs.extra_seg2_name }}" ]; then
+            mkdir -p extra2-parts
+            curl -fsSL --retry 3 "${{ inputs.extra_seg2_manifest_url }}" -o extra2-manifest.txt
+            while read -r name url; do curl -fsSL --retry 3 "$url" -o "extra2-parts/$name"; echo "$name $(stat -c%s extra2-parts/$name)"; done < extra2-manifest.txt
+            cat extra2-parts/* > "segs/${{ inputs.extra_seg2_name }}"
+            ls -lh "segs/${{ inputs.extra_seg2_name }}"
+            if [ -n "${{ inputs.extra_seg2_sha256 }}" ]; then echo "${{ inputs.extra_seg2_sha256 }}  segs/${{ inputs.extra_seg2_name }}" | sha256sum -c -; fi
+          fi
+          if [ -n "${{ inputs.extra_seg3_manifest_url }}" ] && [ -n "${{ inputs.extra_seg3_name }}" ]; then
+            mkdir -p extra3-parts
+            curl -fsSL --retry 3 "${{ inputs.extra_seg3_manifest_url }}" -o extra3-manifest.txt
+            while read -r name url; do curl -fsSL --retry 3 "$url" -o "extra3-parts/$name"; echo "$name $(stat -c%s extra3-parts/$name)"; done < extra3-manifest.txt
+            cat extra3-parts/* > "segs/${{ inputs.extra_seg3_name }}"
+            ls -lh "segs/${{ inputs.extra_seg3_name }}"
+            if [ -n "${{ inputs.extra_seg3_sha256 }}" ]; then echo "${{ inputs.extra_seg3_sha256 }}  segs/${{ inputs.extra_seg3_name }}" | sha256sum -c -; fi
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q numpy rapidocr-onnxruntime
