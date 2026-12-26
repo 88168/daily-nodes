@@ -1,11 +1,11 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=6711b0fe1798307460
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=191c1d951798307460
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=db6bd3ba1798307460
-东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=c9cce6ff1798307469
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=d962a8361798307476
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=a31177fb1798307478
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=e901c5991798308190
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=efaed2ae1798308190
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=bfeaad071798308190
+东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=73b9a3a51798308202
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=0942ef9d1798308207
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=02c6d33f1798308209
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -63,9 +63,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=6314706fc9d60538357aa6254e758ec6&txTime=6b2fe585
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=697cd85e5934f3c8f3d27c32d557d267&txTime=6b2fe588
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=744cb08431370bae8a73d6676833c9b6&txTime=6b2fe58a
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=7a8cd87943f797a8e211263495114c95&txTime=6b2fe860
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=9bc4f68aa2e811bfd929fb0d52801b21&txTime=6b2fe863
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=fd7a50a2f0c858ba2b26bd5b2e2cb31b&txTime=6b2fe865
 
 💝🇨🇳 华视界-央视卫视稳定版,#genre#
 
@@ -149,7 +149,7 @@ CCTV17,http://gslbmgsplive.miguvideo.com/migu/kailu/20200324/cctv17hd/51/index.m
 湖北卫视,http://gslbmgsplive.miguvideo.com/wd_r2/2018/ocn/hubeiwshd/2000/index.m3u8?msisdn=c61ddfcb7813a99d5e44ea6187e1595c&mdspid=&spid=600633&netType=0&sid=5910022163&pid=2028597139&timestamp=20261226230153&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=947472496&ParentNodeID=-99&assertID=5910022163&client_ip=123.189.189.209&SecurityKey=20261226230153&promotionId=&mvid=5900004355&mcid=500020&playurlVersion=ZQ-A1-9.12.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=0fa92eebd1f48f100458e2ab20dca416&ddCalcu=601fv4aaa9yc2ade0e2bbda12fe4885f4100&sv=10004&ct=android
 天津卫视,http://38.75.136.137:98/gslb/dsdqpub/tjwshd.m3u8?auth=testpub
 陕西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/shan3xiws/51/20220809/index.m3u8?msisdn=c61ddfcb7813a99d5e44ea6187e1595c&mdspid=&spid=600633&netType=0&sid=5910020475&pid=2028597139&timestamp=20261226230146&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=738910838&ParentNodeID=-99&assertID=5910020475&client_ip=123.189.189.209&SecurityKey=20261226230146&promotionId=&mvid=5900004331&mcid=500020&playurlVersion=ZQ-A1-9.12.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=0055518c74f236d3d04526df05b42bf3&ddCalcu=30f0vb5a25k45ab1580cf7d46f2253460dd3&sv=10004&ct=android
-西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=df7e55e79ebffb36b4b975ff4482a4dd&time=6b2fd726
+西藏卫视,https://tv.vtibet.cn/live/h701F9MpxzPDyE.m3u8?secret=b431a2206641d0a43762b180376fcecd&time=6b2fda01
 贵州卫视,https://qnhi-hls.gzstv.com/livegztv-hi/CH01_hd.m3u8
 深圳卫视,http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub
 江西卫视,http://gslbmgsplive.miguvideo.com/migu/kailu/jxwshd/51/20190820/index.m3u8?msisdn=c61ddfcb7813a99d5e44ea6187e1595c&mdspid=&spid=600633&netType=0&sid=5910021492&pid=2028597139&timestamp=20261226230139&Channel_ID=0116_2600034600-99000-201600010010028&ProgramID=783847495&ParentNodeID=-99&assertID=5910021492&client_ip=123.189.189.209&SecurityKey=20261226230139&promotionId=&mvid=5900004351&mcid=500020&playurlVersion=ZQ-A1-9.12.2-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&puData=23ed873b7729dcac3d782c8a79f340ed&ddCalcu=d2e3v0ea4dy38af7937ba787c2298d7cda3c&sv=10004&ct=android
