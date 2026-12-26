@@ -114,18 +114,23 @@ def opera_ranges(rows, red_credits_th=RED_CREDITS_TH):
             else:
                 runs.append([i, i + 1])
     ads = []
+    opening_keep = None
+    bad_before = 0
     for idx, (s, e) in enumerate(runs):
         # 头尾坏段无论多短都切（片头/片尾广告、垫片）；中间坏段>=MIN_AD才切（场次字卡不切）
         if e - s >= MIN_AD or idx == 0 and s <= 2 or idx == len(runs) - 1 and e >= total - 2:
             ad_s, ad_e = (max(0, s - AD_HEAD_MARGIN) if s > 2 else 0), e
-            if idx == 0 and s <= 2:
-                # 开场保护：头段坏段含红幕开场（片头/剧名/演职/第一场）时
-                # 只切开场之前的真广告，开场并入戏曲区间
+            # 开场保护不能只认第一个坏段：2026-12-26仙游台43-51秒公益广告
+            # 黄字误判戏曲，把含红幕开场的长坏段挤成第二个，剧名/演员表被切。
+            # 开场前好秒<=30才认，防段中场次字卡误删前面戏曲。
+            if opening_keep is None and s - bad_before <= 30 and s < 1200:
                 keep = _opening_keep_start(rows, s, e, red_credits_th)
                 if keep is not None:
+                    opening_keep = keep
                     ad_e = keep
             if ad_e > ad_s:
                 ads.append((ad_s, ad_e))
+        bad_before += e - s
     opera, prev = [], 0
     for s, e in ads:
         if s > prev:
@@ -133,6 +138,9 @@ def opera_ranges(rows, red_credits_th=RED_CREDITS_TH):
         prev = max(prev, e)
     if prev < total:
         opera.append((prev, total))
+    if opening_keep is not None:
+        # 开场之前的碎片（如广告黄字误判的几秒）不是戏曲，整段丢弃
+        opera = [(max(s, opening_keep), e) for s, e in opera if e > opening_keep]
     # 去掉过短戏曲碎片（<5秒，多半是误检）
     opera = [(s, e) for s, e in opera if e - s >= 5]
     return opera, ads
@@ -222,7 +230,7 @@ def probe_duration(path):
     except (ValueError, IndexError):
         return 0.0
 
-def detect_title(segments):
+def detect_title(segments, strip_x0=0.84, strip_x1=0.94):
     """自动识别剧名：抽高清帧裁右侧竖排黄字条带、旋转90°后OCR，多帧投票。
     实测样本（12-18午间段6，1920x1080）：旋转后识别《牧郎情怨》置信0.91-0.94。
     返回剧名或 None（识别失败）。"""
@@ -234,10 +242,13 @@ def detect_title(segments):
     eng = RapidOCR()
     votes, conf_sum = Counter(), defaultdict(float)
     with tempfile.TemporaryDirectory() as td:
+        crop_x = max(0.0, strip_x0 - 0.02)
+        crop_w = min(1.0 - crop_x, (strip_x1 - strip_x0) + 0.04)
         for si, seg in enumerate(segments[:3]):
             # 一遍解码抽4帧(25fps: 30/60/120/180秒处)，裁右侧条带旋转90°使竖排字变横排
-            vf = ("select='eq(n\\,750)+eq(n\\,1500)+eq(n\\,3000)+eq(n\\,4500)',"
-                  "crop=iw*0.12:ih*0.76:iw*0.84:ih*0.12,transpose=1")
+            vf = ("select='eq(n\\,750)+eq(n\\,1500)+eq(n\\,3000)+eq(n\\,4500)"
+                  "+eq(n\\,7500)+eq(n\\,15000)+eq(n\\,22500)+eq(n\\,30000)',"
+                  "crop=iw*%.3f:ih*0.76:iw*%.3f:ih*0.12,transpose=1" % (crop_w, crop_x))
             subprocess.run(["ffmpeg", "-v", "error", "-i", seg, "-map", "0:v:0",
                             "-vf", vf, "-fps_mode", "passthrough",
                             "-y", os.path.join(td, "strip%d-%%d.png" % si)], capture_output=True)
@@ -249,7 +260,9 @@ def detect_title(segments):
                     log("[剧名] OCR异常", e); continue
                 for item in res or []:
                     text = re.sub(r"[^一-鿿]", "", item[1])
-                    if 2 <= len(text) <= 8 and text not in ("莆仙戏", "莆田二套", "晚间剧场"):
+                    if (2 <= len(text) <= 8
+                            and text not in ("莆仙戏", "莆田二套", "晚间剧场")
+                            and not any(w in text for w in ("鼓浪", "厦门", "公益", "广告"))):
                         votes[text] += 1
                         conf_sum[text] += float(item[2])
                         log("[剧名] 候选", text, "置信%.2f" % float(item[2]),
@@ -261,6 +274,10 @@ def detect_title(segments):
     if not votes:
         return None
     best = max(votes, key=lambda t: (votes[t], conf_sum[t]))
+    if votes[best] < 2 and conf_sum[best] / votes[best] < 0.85:
+        log("[剧名] 候选不可靠", best, "票数", votes[best],
+            "置信%.2f" % (conf_sum[best] / votes[best]), "不采用")
+        return None
     log("[剧名] 识别结果", best, "票数", votes[best])
     return best
 
@@ -284,7 +301,7 @@ def main():
     title = re.sub(r'[\\/:*?"<>|]', "", args.title).strip()
     title_ok = bool(title)
     if not title:
-        title = detect_title(args.segments) or ""
+        title = detect_title(args.segments, args.strip_x0, args.strip_x1) or ""
         title_ok = bool(title)
     if not title:
         title = "莆仙戏"

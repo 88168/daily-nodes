@@ -49,6 +49,14 @@ on:
         description: '可选：补段3整文件sha256，填了就校验'
         required: false
         default: ''
+      title_pttv2:
+        description: '可选：莆田二套剧名覆盖（OCR误识时填，如 刘邦斩内侄）'
+        required: false
+        default: ''
+      title_xytv:
+        description: '可选：仙游台剧名覆盖（OCR误识时填，如 姑孙怨）'
+        required: false
+        default: ''
 permissions:
   contents: write
   actions: read
@@ -112,15 +120,26 @@ jobs:
             echo "== $STATION 合成段:"; echo "$SEGS"
             EXTRA=""
             if [ "$CODE" = "xytv" ]; then EXTRA="--strip-x0 0.90 --strip-x1 1.0 --red-credits-th 0.45"; fi
+            TITLE=""
+            if [ "$CODE" = "pttv2" ] && [ -n "${{ inputs.title_pttv2 }}" ]; then TITLE="--title ${{ inputs.title_pttv2 }}"; fi
+            if [ "$CODE" = "xytv" ] && [ -n "${{ inputs.title_xytv }}" ]; then TITLE="--title ${{ inputs.title_xytv }}"; fi
             FIRST=$(echo "$SEGS"|head -1|cut -d- -f2)
             if [ "$FIRST" \> "1400" ]; then echo "::warning::$STATION 首段 $FIRST 偏晚，可能缺开头"; fi
-            python3 strip_ads.py --date "$DATE" --station "$STATION" --file-base "${DATE}-opera-${CODE}" --outdir opera-out --release-base "https://github.com/${{ github.repository }}/releases/download/opera" $EXTRA $SEGS && OK=1 || echo "::warning::$STATION 合成失败"
+            python3 strip_ads.py --date "$DATE" --station "$STATION" --file-base "${DATE}-opera-${CODE}" --outdir opera-out --release-base "https://github.com/${{ github.repository }}/releases/download/opera" $EXTRA $TITLE $SEGS && OK=1 || echo "::warning::$STATION 合成失败"
           done
           if [ "$OK" != "1" ]; then echo "::error::两台都无成品"; exit 1; fi
           ls -lh opera-out/
           gh release view opera >/dev/null 2>&1 || gh release create opera --title "莆仙戏完整版" --notes "每天午间莆田二套+仙游台去广告合成完整版，清单见 opera-list.txt"
           gh release upload opera opera-out/*.ts --clobber
-          touch opera-list.txt; cat opera-out/清单.txt >> opera-list.txt; sort -u opera-list.txt -o opera-list.txt
+          touch opera-list.txt
+          # 重合成同日同台先删旧清单行（错剧名/旧卷数行不能靠sort -u清掉）
+          for ST in 莆田二套 仙游台; do
+            if grep -q "^${DATE}-${ST}-" opera-out/清单.txt; then
+              grep -v "^${DATE}-${ST}-" opera-list.txt > opera-list.tmp || true
+              mv opera-list.tmp opera-list.txt
+            fi
+          done
+          cat opera-out/清单.txt >> opera-list.txt; sort -u opera-list.txt -o opera-list.txt
           git config user.name "putian-record"; git config user.email "putian-record@users.noreply.github.com"
           git add opera-list.txt
           git diff --cached --quiet || { git commit -m "opera-list: $DATE 两台莆仙戏合成清单"; for i in 1 2 3 4 5; do git push && break || { git pull --rebase origin main; sleep 5; }; done; }
