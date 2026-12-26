@@ -1,8 +1,10 @@
-# stable-prefetch.txt — v7.19 Actions 预取（UTC 2026-12-26 05:08:47），格式：stable-id,签名清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）
+# stable-prefetch.txt — v7.19 Actions 预取（UTC 2026-12-26 05:16:40），格式：stable-id,签名清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件发 302，不再现问签名 API；v7.19 莆田存变体清单直达 hd/live.m3u8
-pttv1,https://live1.ptbtv.com/pttv1/hd/live.m3u8?_upt=91b6402f1798268931,1798268931,0
-pttv2,https://live1.ptbtv.com/pttv2/hd/live.m3u8?_upt=35a4ccf41798268937,1798268937,0
-xytv,https://live1.ptbtv.com/xytv/hd/live.m3u8?_upt=30de5bcf1798268937,1798268937,0
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=8ce005c55416f7ea49b9e198a4407ef1&txTime=6b2f5a23,1798265379,0
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=08fd5a1f05ded60154c1a9963335de01&txTime=6b2f5a26,1798265382,0
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=999a4f436e10e38b5ca4fc463a2138bc&txTime=6b2f5a29,1798265385,0
+pttv1,https://live1.ptbtv.com/pttv1/hd/live.m3u8?_upt=26ff31fc1798269417,1798269417,0
+pttv2,https://live1.ptbtv.com/pttv2/hd/live.m3u8?_upt=4b008ae21798269417,1798269417,0
+xytv,https://live1.ptbtv.com/xytv/hd/live.m3u8?_upt=ee5f0c911798269417,1798269417,0
+fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=daa135641798272254,1798272254,0
+fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=86edef8a1798272265,1798272265,0
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=6d3d2d268ce42037ad889920aab5f1b2&txTime=6b2f5c0b,1798265867,0
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=9a2b5f0f9fb53bc31ad64a1441c6c94c&txTime=6b2f5c10,1798265872,0
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=65bc8cc295fa7804d821af9177c07a23&txTime=6b2f5c14,1798265876,0
