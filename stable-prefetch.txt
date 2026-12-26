@@ -1,11 +1,11 @@
-# stable-prefetch.txt — v7.19 Actions 预取（UTC 2026-12-26 01:44:35），格式：stable-id,签名清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）
+# stable-prefetch.txt — v7.19 Actions 预取（UTC 2026-12-26 03:03:12），格式：stable-id,签名清单URL,到期epoch（秒）,forbid（0=有网播权，1=全是 /forbid/ 垫片）
 # 莆田/福建有效期约 165 分钟，凤凰 60 分钟；Actions 每 30 分钟刷新，Worker 只读本文件发 302，不再现问签名 API；v7.19 莆田存变体清单直达 hd/live.m3u8
-pttv1,https://live1.ptbtv.com/pttv1/hd/live.m3u8?_upt=7fa165821798256685,1798256685,1
-pttv2,https://live1.ptbtv.com/pttv2/hd/live.m3u8?_upt=707c7b901798256685,1798256685,0
-xytv,https://live1.ptbtv.com/xytv/hd/live.m3u8?_upt=9574de141798256685,1798256685,0
+pttv1,https://live1.ptbtv.com/pttv1/hd/live.m3u8?_upt=a0750f5c1798261401,1798261401,1
+pttv2,https://live1.ptbtv.com/pttv2/hd/live.m3u8?_upt=2b82c84e1798261401,1798261401,0
+xytv,https://live1.ptbtv.com/xytv/hd/live.m3u8?_upt=dac7dc701798261401,1798261401,0
 haixia,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=cb7934721798258038,1798258038,1
 fjxw,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=8edfeeb61798259575,1798259575,0
 fjly,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=b186ec701798259589,1798259589,0
-fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=7c24b49028f085bb4184cb0bc510ce2c&txTime=6b2f2a87,1798253191,0
-fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=1fbefd0a86a43886dc912f9df683484d&txTime=6b2f2a8a,1798253194,0
-fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=55e7d4be8aadbed0055a97da655bd798&txTime=6b2f2a8d,1798253197,0
+fhzx,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=0c99a52e231b0dbda616bb3344bd9e3a&txTime=6b2f3cf2,1798257906,0
+fhzw,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=0c753fcbfbd62bf52765170e6f8bf8a0&txTime=6b2f3cf6,1798257910,0
+fhhk,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=27de4f9657ff70d3a6527f4be26480c5&txTime=6b2f3cf9,1798257913,0
