@@ -1,1 +1,4 @@
 
+20261226-仙游台-门鼓浪山,https://github.com/88168/daily-nodes/releases/download/opera/20261226-opera-xytv.ts
+20261226-莆田二套-刘邦斩内侄-1,https://github.com/88168/daily-nodes/releases/download/opera/20261226-opera-pttv2-1.ts
+20261226-莆田二套-刘邦斩内侄-2,https://github.com/88168/daily-nodes/releases/download/opera/20261226-opera-pttv2-2.ts
