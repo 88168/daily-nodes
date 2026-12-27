@@ -363,8 +363,8 @@
   <programme channel="CCTV4中文国际" start="20261227060000 +0800" stop="20261227063000 +0800"><title lang="zh">海峡两岸-2026-360</title></programme>
   <programme channel="CCTV4中文国际" start="20261227063000 +0800" stop="20261227070000 +0800"><title lang="zh">今日亚洲</title></programme>
   <programme channel="CCTV4中文国际" start="20261227070000 +0800" stop="20261227073000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20261227073000 +0800" stop="20261227080000 +0800"><title lang="zh">今日关注</title></programme>
-  <programme channel="CCTV4中文国际" start="20261227080000 +0800" stop="20261227090000 +0800"><title lang="zh">今日环球</title></programme>
+  <programme channel="CCTV4中文国际" start="20261227073000 +0800" stop="20261227080100 +0800"><title lang="zh">今日关注</title></programme>
+  <programme channel="CCTV4中文国际" start="20261227080100 +0800" stop="20261227090000 +0800"><title lang="zh">今日环球</title></programme>
   <programme channel="CCTV4中文国际" start="20261227090000 +0800" stop="20261227092700 +0800"><title lang="zh">国家记忆-2026-180</title></programme>
   <programme channel="CCTV4中文国际" start="20261227092700 +0800" stop="20261227095700 +0800"><title lang="zh">国家记忆-2026-181</title></programme>
   <programme channel="CCTV4中文国际" start="20261227095700 +0800" stop="20261227102400 +0800"><title lang="zh">国家记忆-2026-182</title></programme>
@@ -420,8 +420,8 @@
   <programme channel="CCTV5体育" start="20261227023600 +0800" stop="20261227040000 +0800"><title lang="zh">实况录像-2026/2027赛季中国男子篮球职业联赛 第16轮 浙江稠州金租—山西汾酒</title></programme>
   <programme channel="CCTV5体育" start="20261227040000 +0800" stop="20261227053000 +0800"><title lang="zh">实况录像-2026年世界田联钻石联赛 布鲁塞尔站 1</title></programme>
   <programme channel="CCTV5体育" start="20261227053000 +0800" stop="20261227060000 +0800"><title lang="zh">实况录像-2026年射箭世界杯 中国站 1</title></programme>
-  <programme channel="CCTV5体育" start="20261227060000 +0800" stop="20261227063000 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第12轮集锦（4K）</title></programme>
-  <programme channel="CCTV5体育" start="20261227063000 +0800" stop="20261227070000 +0800"><title lang="zh">健身动起来</title></programme>
+  <programme channel="CCTV5体育" start="20261227060000 +0800" stop="20261227063100 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第12轮集锦（4K）</title></programme>
+  <programme channel="CCTV5体育" start="20261227063100 +0800" stop="20261227070000 +0800"><title lang="zh">健身动起来</title></programme>
   <programme channel="CCTV5体育" start="20261227070000 +0800" stop="20261227080300 +0800"><title lang="zh">体坛晨报</title></programme>
   <programme channel="CCTV5体育" start="20261227080300 +0800" stop="20261227083100 +0800"><title lang="zh">实况录像-2026/2027赛季跳台滑雪世界杯 奥地利欣岑巴赫站 女子个人标准台 第二场</title></programme>
   <programme channel="CCTV5体育" start="20261227083100 +0800" stop="20261227100000 +0800"><title lang="zh">2026/2027意大利足球甲级联赛-第16轮（米兰—科莫）(4K)</title></programme>
