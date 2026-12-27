@@ -193,6 +193,15 @@ SOURCES = [
     # 4n0nymou3：实拉1733/解析1727，多协议聚合
     ("4n0nymou3",
      "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt"),
+    # ---- 用户旧订阅新增（2026-12-27 实拉 Clash YAML，见 clash_to_uris）----
+    # danhu FProxies：实拉149，http97/socks5 25跳过，可用hy2/vmess/vless/
+    # trojan/ss共25，443占47、近地区命名37
+    ("danhu-fproxies",
+     "https://sub.danhu.dpdns.org/paste/TG@FProxies261024fhU8Dbp/clash"),
+    # share-daily：每日更新，实拉896，http839跳过，可用vmess40/ss11/
+    # vless3共54，443占277、近地区命名63
+    ("share-daily",
+     "https://cdn.jsdelivr.net/gh/share-daily/node/clash.yaml"),
     # 注：mahdibland Eternity（ss 148/200、偏美国）与 ALIILAPRO
     # （vmess 泛滥、亚洲命名 1/348）实拉后判定不适合国内筛选，未加。
 ]
@@ -271,9 +280,170 @@ def fetch(url, timeout=10):
     return raw.decode("utf-8", "ignore")
 
 
+# ---------------------------------------------------------------------------
+# Clash YAML 订阅 -> URI（2026-12-27 用户旧订阅 danhu/share-daily 均为 Clash）
+# 只转 QX 支持的 vmess/vless/trojan/ss/hysteria2；http/socks5/anytls 跳过
+# （QX 订阅 URI 不认 http 代理，混入恐整份导入失败）。无 pyyaml 依赖：
+# 兼容 flow 风格 {name: .., type: ..} 与 block 风格逐行键值两种写法。
+# ---------------------------------------------------------------------------
+def _clash_scalar(v):
+    v = str(v).strip().strip(",")
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+        v = v[1:-1]
+    return v.strip()
+
+
+def _clash_proxies(text):
+    """从 Clash YAML 文本抽 proxies 列表为 dict 列表（浅解析）。"""
+    lines = text.splitlines()
+    proxies, cur, in_proxies = [], None, False
+    for line in lines:
+        if re.match(r"^proxies\s*:", line):
+            in_proxies = True
+            continue
+        if in_proxies and re.match(r"^[A-Za-z][\w-]*\s*:", line):
+            break  # proxies 段结束
+        if not in_proxies:
+            continue
+        stripped = line.strip()
+        if stripped.startswith("- {") and stripped.endswith("}"):
+            inner = stripped[3:-1]
+            cur = {}
+            for part in re.split(r",\s*(?=[\w-]+\s*:)", inner):
+                if ":" in part:
+                    k, v = part.split(":", 1)
+                    cur[k.strip()] = _clash_scalar(v)
+            proxies.append(cur)
+            cur = None
+            continue
+        m = re.match(r"^-\s+([\w-]+)\s*:\s*(.*)$", stripped)
+        if m:
+            cur = {m.group(1): _clash_scalar(m.group(2))}
+            proxies.append(cur)
+            continue
+        if cur is None:
+            continue
+        # 嵌套块（ws-opts/reality-opts 等）压平成 父键.子键
+        m = re.match(r"^([\w-]+)\s*:\s*(.*)$", stripped)
+        if m:
+            key, val = m.group(1), _clash_scalar(m.group(2))
+            if val == "":
+                cur["_nest"] = key
+            elif key in ("path", "Host", "host", "public-key", "short-id"):
+                cur[f"{cur.get('_nest','')}.{key}"] = val
+            else:
+                cur[key] = val
+    for p in proxies:
+        p.pop("_nest", None)
+    return proxies
+
+
+def clash_to_uris(text):
+    uris = []
+    for p in _clash_proxies(text):
+        try:
+            uri = _clash_one(p)
+        except Exception:
+            uri = None
+        if uri:
+            uris.append(uri)
+    return uris
+
+
+def _clash_one(p):
+    typ = str(p.get("type", "")).lower()
+    host = str(p.get("server", "")).strip()
+    port = str(p.get("port", "")).strip()
+    name = str(p.get("name", "")).strip()
+    if not host or not port.isdigit() or host.endswith(".invalid"):
+        return None
+    frag = "#" + urllib.parse.quote(name) if name else ""
+    hp = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+    insecure = str(p.get("skip-cert-verify", "")).lower() in ("true", "1")
+    sni = str(p.get("sni") or p.get("servername") or "")
+    if typ == "ss":
+        cipher, password = p.get("cipher", ""), p.get("password", "")
+        if not cipher or not password:
+            return None
+        cred = base64.urlsafe_b64encode(
+            f"{cipher}:{password}".encode()).decode().rstrip("=")
+        return f"ss://{cred}@{hp}{frag}"
+    if typ == "trojan":
+        password = p.get("password", "")
+        if not password:
+            return None
+        q = {}
+        if sni:
+            q["sni"] = sni
+        if insecure:
+            q["allowInsecure"] = "1"
+        qs = ("?" + urllib.parse.urlencode(q)) if q else ""
+        return f"trojan://{urllib.parse.quote(password, safe='')}@{hp}{qs}{frag}"
+    if typ in ("hysteria2", "hy2"):
+        auth = p.get("auth") or p.get("password", "")
+        if not auth:
+            return None
+        q = {}
+        if sni:
+            q["sni"] = sni
+        if insecure:
+            q["insecure"] = "1"
+        qs = ("?" + urllib.parse.urlencode(q)) if q else ""
+        return f"hysteria2://{urllib.parse.quote(str(auth), safe='')}@{hp}{qs}{frag}"
+    if typ == "vless":
+        uuid = p.get("uuid", "")
+        if not uuid:
+            return None
+        net = str(p.get("network", "tcp")).lower()
+        q = {"encryption": "none", "type": net}
+        pbk = p.get("reality-opts.public-key", "")
+        if pbk:
+            q.update(security="reality", pbk=pbk,
+                     sid=p.get("reality-opts.short-id", ""))
+            if sni:
+                q["sni"] = sni
+            fp = p.get("client-fingerprint", "")
+            if fp:
+                q["fp"] = fp
+        elif str(p.get("tls", "")).lower() in ("true", "1"):
+            q["security"] = "tls"
+            if sni:
+                q["sni"] = sni
+            if insecure:
+                q["allowInsecure"] = "1"
+        if net == "ws":
+            q["path"] = p.get("ws-opts.path", "/")
+            wshost = p.get("ws-opts.Host") or p.get("ws-opts.host", "")
+            if wshost:
+                q["host"] = wshost
+        return (f"vless://{uuid}@{hp}?"
+                f"{urllib.parse.urlencode(q)}{frag}")
+    if typ == "vmess":
+        uuid = p.get("uuid", "")
+        if not uuid:
+            return None
+        net = str(p.get("network", "tcp")).lower()
+        cfg = {"v": "2", "ps": name, "add": host, "port": port,
+               "id": uuid, "aid": str(p.get("alterId", "0")),
+               "scy": str(p.get("cipher", "auto")).lower(),
+               "net": net, "type": "none",
+               "host": str(p.get("ws-opts.Host") or p.get("host", "")),
+               "path": str(p.get("ws-opts.path", "/")),
+               "tls": "tls" if str(p.get("tls", "")).lower()
+               in ("true", "1") else "",
+               "sni": sni}
+        body = base64.b64encode(
+            json.dumps(cfg, ensure_ascii=False).encode()).decode()
+        return f"vmess://{body}"
+    return None  # http/socks5/anytls 等跳过
+
+
+
 def extract_uris(text):
     """从订阅文本提取节点 URI；整段 base64 时先解码。"""
     uris = URI_RE.findall(text)
+    if "proxies:" in text[:2000] or "\nproxies:" in text:
+        uris = clash_to_uris(text) + uris
     if len(uris) < 5:
         compact = re.sub(r"\s+", "", text)
         decoded = b64decode_loose(compact)
@@ -399,6 +569,8 @@ SOURCE_RANK = {
     "iboxz-vless": 2,
     "matin-all": 6,            # vmess泛滥、量大靠截断
     "4n0nymou3": 6,
+    "danhu-fproxies": 3,       # 用户旧订阅，hy2/近地区占比可
+    "share-daily": 3,          # 用户旧订阅，每日更新
 }
 
 
