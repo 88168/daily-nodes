@@ -85,6 +85,13 @@ import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
+# QX url-latency-benchmark 同口径（用户配置 2026-12-27）：
+# server_check_url=http://www.gstatic.com/generate_204
+# server_check_timeout=3000ms，QX 用 HEAD 测 HTTP 响应延迟，
+# 3 秒内拿到响应才算可用。真测只保留通过者，不凑数。
+QX_CHECK_URL = "http://www.gstatic.com/generate_204"
+QX_CHECK_TIMEOUT_MS = 3000
+
 def log(*a, **kw):
     print(*a, flush=True, **kw)
 
@@ -1248,6 +1255,8 @@ def select_top(nodes, limit, min_alive=20):
 
     def try_add(n, host_cap=2, net_cap=3, endpoint_cap=1, source_cap=None,
                 quota=False):
+        if not latency_ok(n):
+            return False
         key = dedupe_key(n)
         if key in chosen:
             return False
@@ -1290,12 +1299,9 @@ def select_top(nodes, limit, min_alive=20):
     # （海外真测已这么慢，国内基本不可达）；tier0 不设硬门槛
     # （JP/HK 海外延迟高、国内反而低）。选不满 limit 不凑数。
     def latency_ok(n):
-        lat = n.get("latency") or 0
-        if n["tier"] == 2 and lat > 1500:
-            return False
-        if n["tier"] == 1 and lat > 2500:
-            return False
-        return True
+        # 仅保留 QX 可用：延迟必须实测且 <=3000ms，无实测不入选
+        lat = n.get("latency")
+        return lat is not None and lat <= QX_CHECK_TIMEOUT_MS
     # 2026-12-23 修复3：Reality 公开池国内成片被封（80 仅 2 有效），
     # Reality 上限 limit/2，另一半给 ws-tls/tls(trojan/vmess+TLS)，
     # ss/hy2 各限 10；非 Reality 不足时 Reality 回填补满。
@@ -1807,11 +1813,11 @@ def _free_port():
         return s.getsockname()[1]
 
 
-def _http_via_proxy(port, url, timeout):
+def _http_via_proxy(port, url, timeout, method="GET"):
     """经本地 mixed 入站发请求，返回 (status, elapsed_ms)。失败 (None, ms)。"""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler(
         {"http": f"http://127.0.0.1:{port}", "https": f"http://127.0.0.1:{port}"}))
-    req = urllib.request.Request(url, headers={"User-Agent": "node-harvest/3"})
+    req = urllib.request.Request(url, headers={"User-Agent": "node-harvest/3"}, method=method)
     start = time.perf_counter()
     try:
         with opener.open(req, timeout=timeout) as resp:
@@ -1824,7 +1830,7 @@ def _http_via_proxy(port, url, timeout):
 
 
 def real_test_one(node, singbox_bin, timeout):
-    """sing-box 真连通：generate_204 两次成功才算有效。写 node 字段。"""
+    """sing-box 真连通：QX 同口径 HEAD generate_204，3秒内204才可用。"""
     node["real_ok"] = False
     node["real_latency"] = None
     outbound = to_singbox_outbound(node)
@@ -1863,22 +1869,17 @@ def real_test_one(node, singbox_bin, timeout):
         else:
             node["real_err"] = "no-listen"
             return
-        samples = []
-        # 三目标任二 204 即通过：单目标被节点地区拦截不误杀
-        for url in ("https://www.gstatic.com/generate_204",
-                    "https://cp.cloudflare.com/generate_204",
-                    "https://www.google.com/generate_204"):
-            if len(samples) >= 2:
-                break
-            status, ms = _http_via_proxy(port, url, timeout)
-            if status == 204:
-                samples.append(ms)
-        if len(samples) >= 2:
+        # QX 同口径单测：HEAD generate_204，3 秒超时（用户
+        # server_check_timeout=3000）；超时/非204 一律不可用。
+        qx_timeout = min(float(timeout), QX_CHECK_TIMEOUT_MS / 1000)
+        status, ms = _http_via_proxy(port, QX_CHECK_URL, qx_timeout,
+                                     method="HEAD")
+        if status == 204 and ms <= QX_CHECK_TIMEOUT_MS:
             node["real_ok"] = True
-            node["real_latency"] = sorted(samples)[len(samples) // 2]
-            node["latency"] = node["real_latency"]
+            node["real_latency"] = ms
+            node["latency"] = ms
         else:
-            node["real_err"] = f"204x{len(samples)}"
+            node["real_err"] = f"qx-check status={status} ms={ms}"
     except Exception as exc:
         node["real_err"] = type(exc).__name__
     finally:
@@ -2143,7 +2144,7 @@ def main():
                     help="进入 sing-box 真测的候选数")
     ap.add_argument("--real-workers", type=int, default=48,
                     help="真测并发（每节点一个 sing-box 进程）")
-    ap.add_argument("--real-timeout", type=float, default=7.0,
+    ap.add_argument("--real-timeout", type=float, default=3.0,
                     help="真测单请求超时秒")
     args = ap.parse_args()
     # 扩300下限（2026-12-23）：现行 workflow 仍传旧值
@@ -2153,6 +2154,7 @@ def main():
     args.real_candidates = max(args.real_candidates, 2000)
     args.real_workers = max(args.real_workers, 48)
     args.workers = max(args.workers, 150)
+    args.real_timeout = min(args.real_timeout, QX_CHECK_TIMEOUT_MS / 1000)
 
     started = datetime.now(timezone.utc)
     log(f"[{started:%Y-%m-%d %H:%M:%S} UTC] 开始收割，"
@@ -2342,7 +2344,9 @@ def main():
     t0 = time.time()
     real_test(candidates, singbox_bin, args.real_workers,
               args.real_timeout, deadline_s=720)
-    passed = [n for n in candidates if n.get("real_ok")]
+    passed = [n for n in candidates if n.get("real_ok")
+              and n.get("latency") is not None
+              and n["latency"] <= QX_CHECK_TIMEOUT_MS]
     log(f"真测完成 {time.time() - t0:.0f}s：通过 {len(passed)}/"
         f"{len(candidates)}（协议 {dict(Counter(n['proto'] for n in passed))}，"
         f"分层 {tier_of(passed)}）")
