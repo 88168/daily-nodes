@@ -20,7 +20,6 @@
   <channel id="老故事"><display-name lang="zh">老故事</display-name></channel>
   <channel id="发现之旅"><display-name lang="zh">发现之旅</display-name></channel>
   <channel id="东方卫视"><display-name lang="zh">东方卫视</display-name></channel>
-  <channel id="江苏卫视"><display-name lang="zh">江苏卫视</display-name></channel>
   <channel id="广东卫视"><display-name lang="zh">广东卫视</display-name></channel>
   <channel id="北京卫视"><display-name lang="zh">北京卫视</display-name></channel>
   <channel id="辽宁卫视"><display-name lang="zh">辽宁卫视</display-name></channel>
@@ -1874,74 +1873,6 @@
   <programme channel="东方卫视" start="20261229225100 +0800" stop="20261229230300 +0800"><title lang="zh">潮头之上长江十年大保护上海实践</title></programme>
   <programme channel="东方卫视" start="20261229230300 +0800" stop="20261229231500 +0800"><title lang="zh">潮头之上长江十年大保护上海实践</title></programme>
   <programme channel="东方卫视" start="20261229231500 +0800" stop="20261230000000 +0800"><title lang="zh">梦想改造家第十三季(13)</title></programme>
-  <programme channel="江苏卫视" start="20261227000000 +0800" stop="20261227004900 +0800"><title lang="zh">余红旧事</title></programme>
-  <programme channel="江苏卫视" start="20261227004900 +0800" stop="20261227013500 +0800"><title lang="zh">余红旧事</title></programme>
-  <programme channel="江苏卫视" start="20261227013500 +0800" stop="20261227022000 +0800"><title lang="zh">余红旧事</title></programme>
-  <programme channel="江苏卫视" start="20261227022000 +0800" stop="20261227030900 +0800"><title lang="zh">子夜外卖</title></programme>
-  <programme channel="江苏卫视" start="20261227030900 +0800" stop="20261227035300 +0800"><title lang="zh">子夜外卖</title></programme>
-  <programme channel="江苏卫视" start="20261227035300 +0800" stop="20261227042300 +0800"><title lang="zh">盐垦纪事</title></programme>
-  <programme channel="江苏卫视" start="20261227042300 +0800" stop="20261227045400 +0800"><title lang="zh">盐垦纪事</title></programme>
-  <programme channel="江苏卫视" start="20261227045400 +0800" stop="20261227054500 +0800"><title lang="zh">我在岛屿读书</title></programme>
-  <programme channel="江苏卫视" start="20261227054500 +0800" stop="20261227060400 +0800"><title lang="zh">我在岛屿读书</title></programme>
-  <programme channel="江苏卫视" start="20261227060400 +0800" stop="20261227063000 +0800"><title lang="zh">约见名医</title></programme>
-  <programme channel="江苏卫视" start="20261227063000 +0800" stop="20261227070000 +0800"><title lang="zh">江南文脉</title></programme>
-  <programme channel="江苏卫视" start="20261227070000 +0800" stop="20261227070100 +0800"><title lang="zh">中华人民共和国国歌</title></programme>
-  <programme channel="江苏卫视" start="20261227070100 +0800" stop="20261227072200 +0800"><title lang="zh">江苏新时空</title></programme>
-  <programme channel="江苏卫视" start="20261227072200 +0800" stop="20261227072900 +0800"><title lang="zh">国宝时刻第二季 第11集</title></programme>
-  <programme channel="江苏卫视" start="20261227072900 +0800" stop="20261227075000 +0800"><title lang="zh">艺江南</title></programme>
-  <programme channel="江苏卫视" start="20261227075000 +0800" stop="20261227084500 +0800"><title lang="zh">我爱古诗词</title></programme>
-  <programme channel="江苏卫视" start="20261227084500 +0800" stop="20261227092300 +0800"><title lang="zh">悬案</title></programme>
-  <programme channel="江苏卫视" start="20261227092300 +0800" stop="20261227100100 +0800"><title lang="zh">悬案</title></programme>
-  <programme channel="江苏卫视" start="20261227100100 +0800" stop="20261227120000 +0800"><title lang="zh">银荔大剧秀</title></programme>
-  <programme channel="江苏卫视" start="20261227120000 +0800" stop="20261227123100 +0800"><title lang="zh">正午江苏</title></programme>
-  <programme channel="江苏卫视" start="20261227123100 +0800" stop="20261227142800 +0800"><title lang="zh">非诚勿扰</title></programme>
-  <programme channel="江苏卫视" start="20261227142800 +0800" stop="20261227155600 +0800"><title lang="zh">非诚勿扰</title></programme>
-  <programme channel="江苏卫视" start="20261227155600 +0800" stop="20261227162500 +0800"><title lang="zh">热荔微剧场</title></programme>
-  <programme channel="江苏卫视" start="20261227162500 +0800" stop="20261227170600 +0800"><title lang="zh">蜀锦人家</title></programme>
-  <programme channel="江苏卫视" start="20261227170600 +0800" stop="20261227174700 +0800"><title lang="zh">蜀锦人家</title></programme>
-  <programme channel="江苏卫视" start="20261227174700 +0800" stop="20261227175700 +0800"><title lang="zh">国宝时刻第二季 第12集</title></programme>
-  <programme channel="江苏卫视" start="20261227175700 +0800" stop="20261227181500 +0800"><title lang="zh">润物无声 第1集</title></programme>
-  <programme channel="江苏卫视" start="20261227181500 +0800" stop="20261227183000 +0800"><title lang="zh">领航新时代</title></programme>
-  <programme channel="江苏卫视" start="20261227183000 +0800" stop="20261227190000 +0800"><title lang="zh">江苏新时空</title></programme>
-  <programme channel="江苏卫视" start="20261227190000 +0800" stop="20261227193400 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="江苏卫视" start="20261227193400 +0800" stop="20261227202400 +0800"><title lang="zh">此刻的生活 第21集</title></programme>
-  <programme channel="江苏卫视" start="20261227202400 +0800" stop="20261227211100 +0800"><title lang="zh">此刻的生活 第22集</title></programme>
-  <programme channel="江苏卫视" start="20261227211100 +0800" stop="20261227224700 +0800"><title lang="zh">非诚勿扰</title></programme>
-  <programme channel="江苏卫视" start="20261227224700 +0800" stop="20261228000000 +0800"><title lang="zh">非诚勿扰复播</title></programme>
-  <programme channel="江苏卫视" start="20261228000000 +0800" stop="20261228002200 +0800"><title lang="zh">非诚勿扰复播</title></programme>
-  <programme channel="江苏卫视" start="20261228002200 +0800" stop="20261228003800 +0800"><title lang="zh">晚间新闻</title></programme>
-  <programme channel="江苏卫视" start="20261228003800 +0800" stop="20261228013400 +0800"><title lang="zh">余红旧事</title></programme>
-  <programme channel="江苏卫视" start="20261228013400 +0800" stop="20261228022500 +0800"><title lang="zh">余红旧事</title></programme>
-  <programme channel="江苏卫视" start="20261228022500 +0800" stop="20261228030900 +0800"><title lang="zh">子夜外卖</title></programme>
-  <programme channel="江苏卫视" start="20261228030900 +0800" stop="20261228040300 +0800"><title lang="zh">子夜外卖</title></programme>
-  <programme channel="江苏卫视" start="20261228040300 +0800" stop="20261228044500 +0800"><title lang="zh">连接世界的中国湿地</title></programme>
-  <programme channel="江苏卫视" start="20261228044500 +0800" stop="20261228053300 +0800"><title lang="zh">我在岛屿读书</title></programme>
-  <programme channel="江苏卫视" start="20261228053300 +0800" stop="20261228060300 +0800"><title lang="zh">我在岛屿读书</title></programme>
-  <programme channel="江苏卫视" start="20261228060300 +0800" stop="20261228063000 +0800"><title lang="zh">约见名医</title></programme>
-  <programme channel="江苏卫视" start="20261228063000 +0800" stop="20261228070000 +0800"><title lang="zh">江南文脉</title></programme>
-  <programme channel="江苏卫视" start="20261228070000 +0800" stop="20261228070200 +0800"><title lang="zh">中华人民共和国国歌</title></programme>
-  <programme channel="江苏卫视" start="20261228070200 +0800" stop="20261228072500 +0800"><title lang="zh">江苏新时空</title></programme>
-  <programme channel="江苏卫视" start="20261228072500 +0800" stop="20261228073300 +0800"><title lang="zh">国宝时刻第二季 第12集</title></programme>
-  <programme channel="江苏卫视" start="20261228073300 +0800" stop="20261228082700 +0800"><title lang="zh">我爱古诗词</title></programme>
-  <programme channel="江苏卫视" start="20261228082700 +0800" stop="20261228091400 +0800"><title lang="zh">悬案</title></programme>
-  <programme channel="江苏卫视" start="20261228091400 +0800" stop="20261228095900 +0800"><title lang="zh">悬案</title></programme>
-  <programme channel="江苏卫视" start="20261228095900 +0800" stop="20261228120000 +0800"><title lang="zh">银荔大剧秀</title></programme>
-  <programme channel="江苏卫视" start="20261228120000 +0800" stop="20261228123200 +0800"><title lang="zh">正午江苏</title></programme>
-  <programme channel="江苏卫视" start="20261228123200 +0800" stop="20261228141500 +0800"><title lang="zh">非诚勿扰</title></programme>
-  <programme channel="江苏卫视" start="20261228141500 +0800" stop="20261228161400 +0800"><title lang="zh">新相亲大会</title></programme>
-  <programme channel="江苏卫视" start="20261228161400 +0800" stop="20261228170400 +0800"><title lang="zh">蜀锦人家</title></programme>
-  <programme channel="江苏卫视" start="20261228170400 +0800" stop="20261228175200 +0800"><title lang="zh">蜀锦人家</title></programme>
-  <programme channel="江苏卫视" start="20261228175200 +0800" stop="20261228180000 +0800"><title lang="zh">国宝时刻第二季 第13集</title></programme>
-  <programme channel="江苏卫视" start="20261228180000 +0800" stop="20261228183000 +0800"><title lang="zh">新闻眼</title></programme>
-  <programme channel="江苏卫视" start="20261228183000 +0800" stop="20261228190000 +0800"><title lang="zh">江苏新时空</title></programme>
-  <programme channel="江苏卫视" start="20261228190000 +0800" stop="20261228193200 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="江苏卫视" start="20261228193200 +0800" stop="20261228202200 +0800"><title lang="zh">此刻的生活 第23集</title></programme>
-  <programme channel="江苏卫视" start="20261228202200 +0800" stop="20261228211100 +0800"><title lang="zh">此刻的生活 第24集</title></programme>
-  <programme channel="江苏卫视" start="20261228211100 +0800" stop="20261228222300 +0800"><title lang="zh">一站到底</title></programme>
-  <programme channel="江苏卫视" start="20261228222300 +0800" stop="20261228230000 +0800"><title lang="zh">打歌2026·X舞台舞台纯享</title></programme>
-  <programme channel="江苏卫视" start="20261228230000 +0800" stop="20261228231500 +0800"><title lang="zh">晚间新闻</title></programme>
-  <programme channel="江苏卫视" start="20261228231500 +0800" stop="20261229000000 +0800"><title lang="zh">年会不能停</title></programme>
-  <programme channel="江苏卫视" start="20261229000000 +0800" stop="20261229235900 +0800"><title lang="zh"></title></programme>
   <programme channel="广东卫视" start="20261226234700 +0800" stop="20261227012200 +0800"><title lang="zh">东进序曲</title></programme>
   <programme channel="广东卫视" start="20261227012200 +0800" stop="20261227045500 +0800"><title lang="zh">重播节目、纪录片</title></programme>
   <programme channel="广东卫视" start="20261227045500 +0800" stop="20261227053800 +0800"><title lang="zh">江河日上(8)</title></programme>
