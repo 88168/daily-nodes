@@ -2,3 +2,7 @@
 20261226-仙游台-姑孙怨,https://github.com/88168/daily-nodes/releases/download/opera/20261226-opera-xytv.ts
 20261226-莆田二套-刘邦斩内侄-1,https://github.com/88168/daily-nodes/releases/download/opera/20261226-opera-pttv2-1.ts
 20261226-莆田二套-刘邦斩内侄-2,https://github.com/88168/daily-nodes/releases/download/opera/20261226-opera-pttv2-2.ts
+20261227-仙游台-孝从何来-1,https://github.com/88168/daily-nodes/releases/download/opera/20261227-opera-xytv-1.ts
+20261227-仙游台-孝从何来-2,https://github.com/88168/daily-nodes/releases/download/opera/20261227-opera-xytv-2.ts
+20261227-莆田二套-寒窑记-1,https://github.com/88168/daily-nodes/releases/download/opera/20261227-opera-pttv2-1.ts
+20261227-莆田二套-寒窑记-2,https://github.com/88168/daily-nodes/releases/download/opera/20261227-opera-pttv2-2.ts
