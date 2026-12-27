@@ -360,7 +360,7 @@ def _clash_one(p):
     frag = "#" + urllib.parse.quote(name) if name else ""
     hp = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
     insecure = str(p.get("skip-cert-verify", "")).lower() in ("true", "1")
-    sni = str(p.get("sni") or p.get("servername") or "")
+    sni = clean_sni(str(p.get("sni") or p.get("servername") or "")) or ""
     if typ == "ss":
         cipher, password = p.get("cipher", ""), p.get("password", "")
         if not cipher or not password:
@@ -608,12 +608,81 @@ def valid_sni(value):
     return value if _HOSTNAME_RE.match(value) else None
 
 
+def clean_sni(value):
+    """清洗畸形 SNI 并保留节点（2026-12-27 用户定：能修就不过滤）。
+
+    收割源常见把整条网址/频道名塞进 sni，如
+    sni=https://t.me/clashv8<emoji>，QX 直接报 SNI 无效。
+    清洗顺序：百分号解码 -> 合法 hostname 原样（转小写）->
+    带 :// 取 URL 的 host -> 去路径/端口/用户信息 ->
+    提取最长 hostname 片段（剥 emoji/中文/下划线等非法字符）->
+    国际域名转 punycode。实在提不出合法域名返回 None，
+    调用处删 sni 参数/置空，节点本身保留不丢。
+    """
+    if not value or not isinstance(value, str):
+        return None
+    value = value.strip().strip("\"'<>")
+    for _ in range(3):  # 双重百分号编码也解开
+        decoded = urllib.parse.unquote(value)
+        if decoded == value:
+            break
+        value = decoded.strip()
+    if not value:
+        return None
+    got = valid_sni(value)
+    if got:
+        return got.lower()
+    # 整条网址：取 host 部分（https://t.me/xxx<emoji> -> t.me）
+    if "://" in value:
+        try:
+            host = urllib.parse.urlparse(value).hostname or ""
+        except ValueError:
+            host = ""
+        got = valid_sni(host)
+        if got:
+            return got.lower()
+        value = value.split("://", 1)[1]
+    # 去用户信息/路径/查询/端口，只留 authority 的 host 段
+    value = value.split("/")[0].split("?")[0].split("#")[0]
+    value = value.rsplit("@", 1)[-1]
+    if value.startswith("["):  # IPv6 字面量不是合法 SNI，提不出域名
+        return None
+    value = value.split(":")[0].strip().strip(".")
+    got = valid_sni(value)
+    if got:
+        return got.lower()
+    # 国际域名（中文等）转 punycode 再验；含 emoji/符号时不走这条，
+    # 否则 www.bing.com<emoji> 会被转成乱码 punycode label
+    if all(c.isalnum() or c in "-." for c in value):
+        try:
+            got = valid_sni(value.encode("idna").decode("ascii"))
+            if got:
+                return got.lower()
+        except (UnicodeError, ValueError):
+            pass
+    # 剥 emoji/非法字符：提取最长的 hostname 形状片段
+    cands = []
+    for raw in re.findall(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", value):
+        # label 首尾连字符剥掉（-bad-.com -> bad.com）
+        cand = ".".join(x.strip("-") for x in raw.split(".") if x.strip("-"))
+        if valid_sni(cand):
+            cands.append(cand)
+    if cands:
+        return max(cands, key=len).lower()
+    # 单 label（如 sni=bing<emoji>）：只留合法字符段
+    cands = [c for c in re.findall(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?",
+                                   value) if len(c) >= 2 and valid_sni(c)]
+    if cands:
+        return max(cands, key=len).lower()
+    return None
+
+
 def tls_sni_for(node):
     """trojan / vless+tls|reality 节点返回 TLS SNI（做握手探活），否则 None。"""
     if node["proto"] == "trojan":
         query = urllib.parse.parse_qs(
             urllib.parse.urlparse(node["uri"]).query)
-        return (valid_sni((query.get("sni") or query.get("peer") or [""])[0])
+        return (clean_sni((query.get("sni") or query.get("peer") or [""])[0])
                 or valid_sni(node["host"]))
     if node["proto"] == "vless":
         query = urllib.parse.parse_qs(
@@ -624,7 +693,7 @@ def tls_sni_for(node):
         # 超时即误杀 JP/HK 候选），而 sing-box 真测会验全链路，
         # 预筛只需过滤死 IP/端口。vless+tls 仍做握手探活。
         if security == "tls":
-            return valid_sni((query.get("sni") or [""])[0]) or valid_sni(node["host"])
+            return clean_sni((query.get("sni") or [""])[0]) or valid_sni(node["host"])
     return None
 
 
@@ -683,7 +752,9 @@ def normalize_fp_uri(uri):
     - TLS 指纹统一降级 chrome（Loon 旧版不认 chrome147）；
     - 删除 packetEncoding/headerType（QX 不认/语义冲突）；
     - alpn 只留合法 token，乱码整项删除；
-    - type=raw 归一为 type=tcp（QX 认 tcp，raw 兼容不一）。
+    - type=raw 归一为 type=tcp（QX 认 tcp，raw 兼容不一）；
+    - sni/peer 畸形（网址/emoji/非法字符）清洗为合法域名，
+      提不出就删参数，节点保留（见 clean_sni）。
     其余参数与编码原样保留；vmess JSON 字段由调用处同样清理。
     """
     base, sep, frag = uri.partition("#")
@@ -706,6 +777,13 @@ def normalize_fp_uri(uri):
                 pair = key + "=" + urllib.parse.quote(cleaned, safe=",/")
             elif lk == "type" and urllib.parse.unquote(val).lower() == "raw":
                 pair = key + "=tcp"
+            elif lk in ("sni", "peer", "servername", "server-name"):
+                # 畸形 SNI 清洗保留节点：网址取 host、剥 emoji；
+                # 提不出合法域名就删参数（客户端用 host/IP 兜底）
+                cleaned = clean_sni(val)
+                if not cleaned:
+                    continue
+                pair = key + "=" + urllib.parse.quote(cleaned, safe="")
             pairs.append(pair)
         base = head + ("?" + "&".join(pairs) if pairs else "")
     return base + sep + frag
@@ -734,6 +812,8 @@ def rename_with_latency(node):
                     del cfg["alpn"]
             if str(cfg.get("net", "")).lower() == "raw":
                 cfg["net"] = "tcp"
+            if cfg.get("sni"):
+                cfg["sni"] = clean_sni(str(cfg["sni"])) or ""
             cfg["ps"] = (prefix + str(cfg.get("ps", ""))).strip()
             body = base64.b64encode(
                 json.dumps(cfg, ensure_ascii=False).encode()).decode()
@@ -1596,7 +1676,7 @@ def _truthy(v):
 
 def tls_obj(sni, insecure=False, alpn="", fp="", reality_pbk="", reality_sid=""):
     tls = {"enabled": True}
-    sni = valid_sni(sni) if sni else None
+    sni = clean_sni(sni) if sni else None
     if sni:
         tls["server_name"] = sni
     if insecure:
