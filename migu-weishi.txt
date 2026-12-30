@@ -1,4 +1,4 @@
-# generated=1798619842
+# generated=1798621326
 湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
 浙江卫视,http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
 江苏卫视,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/jiangsuhd/1200/index.m3u8?msisdn=a410eed4742b4500a85d313819d53bef&mdspid=&spid=699067&netType=4&sid=5500199408&pid=2028597139&timestamp=20261230160311&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=623899368&ParentNodeID=-99&assertID=5500199408&client_ip=110.188.237.49&SecurityKey=20261230160311&promotionId=&mvid=5100156802&mcid=500020&playurlVersion=WX-A1-9.12.2-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=3c9a3acc7bf68d02a3ff3794a77c6535&ddCalcu=533cs59d6azc3a7a7cac479b7f36f8fd30a2&sv=10003&ct=ios&jid=7d74d5d43ef5f9819ddb3cc709dcf7a9&sjid=subsession_1798617791555
