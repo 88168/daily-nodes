@@ -1,11 +1,11 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=f169abb81798725149
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=0e20a90b1798725149
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=b81aafe51798725149
-东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=49bb94e61798725161
-福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=da83ceed1798725163
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=b33303f01798725177
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=c89e10f11798729233
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=969aff201798729233
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=f86fc9791798729233
+福建综合,https://live2-fuyun.fjtv.net/zhpd/hd/live.m3u8?_upt=0f317b4a1798728742
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=8f41705e1798729248
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=c0c4c1991798729250
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -61,9 +61,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=8f20e969df13bdfdab115be11b626de4&txTime=6b364521
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=7dc88ad81f64c41d596eef09f839f4c9&txTime=6b364524
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=133cf95c3a09b2665da2753b20d41e92&txTime=6b364526
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=5dfe2099a7c8010003d15538e0835b5b&txTime=6b365512
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=e9ee9654e802d2e179bbd247be324d52&txTime=6b365515
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=a8ea1a9ab55471e46d7d8745b24d73df&txTime=6b365517
 
 💝🇨🇳 华视界-央视卫视稳定版,#genre#
 
@@ -162,6 +162,7 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
 福建新闻,https://putian.750319.xyz/live/fjxw.m3u8
+福建旅游,https://putian.750319.xyz/live/fjly.m3u8
 
 💝🇨🇳 chen168咪咕-稳定版,#genre#
 
