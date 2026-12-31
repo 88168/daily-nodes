@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 莆仙戏自动录制：盯莆田二套+仙游台，含莆仙戏关键词才录，30分钟切段双存(GitHub Release暂存播放+阿里云盘备份)。
+# 莆仙戏自动录制：只盯莆田二套（2027-01-01用户定仙游台取消），含莆仙戏关键词才录，30分钟切段双存(GitHub Release暂存播放+阿里云盘备份)。
 # 环境变量：RECORD_TOKEN（Worker 口令）、GITHUB_TOKEN（Actions 自带，需 contents:write）、WORKER_URL
 # 参数：--minutes 窗口分钟数（默认 240）
 import argparse, json, os, queue, re, shutil, subprocess, sys, threading, time, urllib.request
@@ -13,7 +13,6 @@ UA = "node"
 WORKER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 putian-record"
 CHANNELS = [
     {"id": 5, "stream": "pttv2", "name": "莆田二套"},
-    {"id": 6, "stream": "xytv", "name": "仙游电视台"},
 ]
 KEYWORDS = ["莆仙戏", "剧场", "戏曲", "鲤声"]
 CHUNK_SECONDS = 30 * 60
