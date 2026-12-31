@@ -4,3 +4,7 @@
 20261230-莆田二套-卖子留侄-1,https://github.com/88168/daily-nodes/releases/download/opera/20261230-opera-pttv2-1.ts
 20261230-莆田二套-卖子留侄-2,https://github.com/88168/daily-nodes/releases/download/opera/20261230-opera-pttv2-2.ts
 20261230-莆田二套-卖子留侄-3,https://github.com/88168/daily-nodes/releases/download/opera/20261230-opera-pttv2-3.ts
+20261231-仙游台-梅花瑶-1,https://github.com/88168/daily-nodes/releases/download/opera/20261231-opera-xytv-1.ts
+20261231-仙游台-梅花瑶-2,https://github.com/88168/daily-nodes/releases/download/opera/20261231-opera-xytv-2.ts
+20261231-莆田二套-智取金刀-1,https://github.com/88168/daily-nodes/releases/download/opera/20261231-opera-pttv2-1.ts
+20261231-莆田二套-智取金刀-2,https://github.com/88168/daily-nodes/releases/download/opera/20261231-opera-pttv2-2.ts
