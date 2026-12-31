@@ -281,6 +281,39 @@ def detect_title(segments, strip_x0=0.84, strip_x1=0.94):
     log("[剧名] 识别结果", best, "票数", votes[best])
     return best
 
+def find_juzhong_end(path, total):
+    """末段去小尾巴（2027-01-01用户定：要完整的、不要带别的小尾巴）：
+    剧终后下一节目（如纪录片竖排人名+绿景）黄字指标会误判戏曲，靠OCR找「剧终」。
+    扫末段最后1200秒、每3秒一帧裁底部中区OCR，返回保留终点秒（首个剧终+4秒，
+    留谢幕淡出）；找不到返回None（回落原区间，靠尾帧复查兜底）。"""
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+    except ImportError:
+        log("[去尾] 未装rapidocr，跳过剧终检测"); return None
+    start = max(0, total - 1200)
+    eng = RapidOCR(); hits = []
+    with tempfile.TemporaryDirectory() as td:
+        # 帧号计时：select每75帧(3秒)一帧，crop底部中区(剧终字幕在下方居中)
+        vf = ("select='gte(n\\,%d)*not(mod(n\\,75))',"
+              "crop=iw*0.6:ih*0.35:iw*0.2:ih*0.6,scale=960:-1" % (start * FPS))
+        subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-map", "0:v:0",
+                        "-vf", vf, "-vsync", "0", "-y",
+                        os.path.join(td, "f-%04d.png")], capture_output=True)
+        import glob as _glob
+        for i, png in enumerate(sorted(_glob.glob(os.path.join(td, "f-*.png")))):
+            try:
+                res, _ = eng(png)
+            except Exception:
+                continue
+            text = "".join(re.sub(r"[^一-鿿]", "", it[1]) for it in (res or []))
+            if "剧终" in text:
+                hits.append(start + i * 3)
+    if not hits:
+        log("[去尾] 末段最后1200秒未OCR到剧终，不截尾"); return None
+    end = min(total, hits[0] + 4)
+    log("[去尾] 剧终首现约%d秒，保留到%d秒，切掉其后%d秒小尾巴" % (hits[0], end, total - end))
+    return end
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True, help="如 20261219")
@@ -310,9 +343,14 @@ def main():
     label_base = "%s-%s%s" % (args.date, (args.station.strip()+"-") if args.station.strip() else "", title)
 
     parts, total_src, total_ad = [], 0, 0
-    for seg in args.segments:
+    for si, seg in enumerate(args.segments):
         rows = analyze(seg, args.strip_x0, args.strip_x1)
         opera, ads = opera_ranges(rows, args.red_credits_th)
+        if si == len(args.segments) - 1 and rows:
+            tail_end = find_juzhong_end(seg, rows[-1][0] + 1)
+            if tail_end is not None:
+                opera = [(a, min(b, tail_end)) for a, b in opera if a < tail_end]
+                opera = [(a, b) for a, b in opera if b - a >= 3]
         total_src += rows[-1][0] + 1 if rows else 0
         total_ad += sum(e - s for s, e in ads)
         log(os.path.basename(seg), "总长%d秒 广告%d段%d秒 戏曲区间%s" %
