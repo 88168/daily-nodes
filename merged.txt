@@ -1,10 +1,11 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=bedcd86a1798696140
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=1eed62b11798696140
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=f1a620ae1798696141
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=f7fce83c1798696154
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=8c1d27f41798696155
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=1ca3e8a61798698416
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=7e941dc41798698416
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=38dabe481798698416
+海峡卫视,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=6dafe0841798698426
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=28af7b6f1798698429
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=4a6491be1798698431
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -61,9 +62,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=a3f52dc0824a2cc8943e908963db8834&txTime=6b35d3d0
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=2bbe7a38bccece4072d2b7282b476be2&txTime=6b35d3d2
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=01b0c243c8ae152e43b80d4feff5a91b&txTime=6b35d3d3
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=4747db56a4af234bd772196158fa7b28&txTime=6b35dcb1
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=7e6a2628d0685b306acdea124a993f6e&txTime=6b35dcb4
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=68189f7da25803e31cb37961e90cd577&txTime=6b35dcb7
 
 💝🇨🇳 华视界-央视卫视稳定版,#genre#
 
@@ -161,6 +162,7 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 莆田一套,https://putian.750319.xyz/live/pttv1.m3u8
 莆田二套,https://putian.750319.xyz/live/pttv2.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
+海峡卫视,https://putian.750319.xyz/live/haixia.m3u8
 福建新闻,https://putian.750319.xyz/live/fjxw.m3u8
 福建旅游,https://putian.750319.xyz/live/fjly.m3u8
 
