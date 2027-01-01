@@ -123,10 +123,7 @@
   <programme channel="CCTV1综合" start="20270102115400 +0800" stop="20270102120000 +0800"><title lang="zh">秘境之眼-2026-332</title></programme>
   <programme channel="CCTV1综合" start="20270102120000 +0800" stop="20270102123300 +0800"><title lang="zh">新闻30分</title></programme>
   <programme channel="CCTV1综合" start="20270102123300 +0800" stop="20270102141500 +0800"><title lang="zh">山水间的家（第五季）-5</title></programme>
-  <programme channel="CCTV1综合" start="20270102141500 +0800" stop="20270102150300 +0800"><title lang="zh">心诉25/30</title></programme>
-  <programme channel="CCTV1综合" start="20270102150300 +0800" stop="20270102155300 +0800"><title lang="zh">心诉26/30</title></programme>
-  <programme channel="CCTV1综合" start="20270102155300 +0800" stop="20270102164200 +0800"><title lang="zh">心诉27/30</title></programme>
-  <programme channel="CCTV1综合" start="20270102164200 +0800" stop="20270102173200 +0800"><title lang="zh">心诉28/30</title></programme>
+  <programme channel="CCTV1综合" start="20270102141500 +0800" stop="20270102173200 +0800"><title lang="zh">心诉25-28</title></programme>
   <programme channel="CCTV1综合" start="20270102173200 +0800" stop="20270102173800 +0800"><title lang="zh">三餐四季-宣传片</title></programme>
   <programme channel="CCTV1综合" start="20270102173800 +0800" stop="20270102175000 +0800"><title lang="zh">中华古树-北京北海公园古树群（4K）</title></programme>
   <programme channel="CCTV1综合" start="20270102175000 +0800" stop="20270102185100 +0800"><title lang="zh">2026花开中国-9</title></programme>
@@ -500,8 +497,8 @@
   <programme channel="CCTV5体育" start="20270101153000 +0800" stop="20270101160000 +0800"><title lang="zh">实况录像-2026年国际篮联三人篮球世界巡回赛总决赛 1</title></programme>
   <programme channel="CCTV5体育" start="20270101160000 +0800" stop="20270101170000 +0800"><title lang="zh">健康舞起来-首届CMG广场舞大赛-总决赛3 健身操舞(4K)</title></programme>
   <programme channel="CCTV5体育" start="20270101170000 +0800" stop="20270101180000 +0800"><title lang="zh">运动一起赢</title></programme>
-  <programme channel="CCTV5体育" start="20270101180000 +0800" stop="20270101183500 +0800"><title lang="zh">体育新闻</title></programme>
-  <programme channel="CCTV5体育" start="20270101183500 +0800" stop="20270101193000 +0800"><title lang="zh">篮球公园</title></programme>
+  <programme channel="CCTV5体育" start="20270101180000 +0800" stop="20270101183600 +0800"><title lang="zh">体育新闻</title></programme>
+  <programme channel="CCTV5体育" start="20270101183600 +0800" stop="20270101193000 +0800"><title lang="zh">篮球公园</title></programme>
   <programme channel="CCTV5体育" start="20270101193000 +0800" stop="20270101213000 +0800"><title lang="zh">2026/2027赛季中国男子篮球职业联赛-常规赛第21轮 (上海久事 - 北京首钢)</title></programme>
   <programme channel="CCTV5体育" start="20270101213000 +0800" stop="20270101223000 +0800"><title lang="zh">体育世界</title></programme>
   <programme channel="CCTV5体育" start="20270101223000 +0800" stop="20270101230500 +0800"><title lang="zh">舞动星河——CMG首届无人机竞演大会-3</title></programme>
@@ -816,32 +813,17 @@
   <programme channel="CCTV8电视剧" start="20270102063800 +0800" stop="20270102072500 +0800"><title lang="zh">我和我的三个姐姐22/38</title></programme>
   <programme channel="CCTV8电视剧" start="20270102072500 +0800" stop="20270102081100 +0800"><title lang="zh">我和我的三个姐姐23/38</title></programme>
   <programme channel="CCTV8电视剧" start="20270102081100 +0800" stop="20270102081600 +0800"><title lang="zh">星推荐-2027年1月-1</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102081600 +0800" stop="20270102090700 +0800"><title lang="zh">风与潮13/31</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102090700 +0800" stop="20270102095600 +0800"><title lang="zh">风与潮14/31</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102095600 +0800" stop="20270102100500 +0800"><title lang="zh">星推荐-2027年1月-1</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102100500 +0800" stop="20270102110000 +0800"><title lang="zh">风与潮15/31</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102110000 +0800" stop="20270102115100 +0800"><title lang="zh">风与潮16/31</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102115100 +0800" stop="20270102123700 +0800"><title lang="zh">风与潮17/31</title></programme>
+  <programme channel="CCTV8电视剧" start="20270102081600 +0800" stop="20270102123700 +0800"><title lang="zh">风与潮13-17</title></programme>
   <programme channel="CCTV8电视剧" start="20270102123700 +0800" stop="20270102124900 +0800"><title lang="zh">星推荐-2027年1月-1</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102124900 +0800" stop="20270102134300 +0800"><title lang="zh">小城良方25/29</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102134300 +0800" stop="20270102143600 +0800"><title lang="zh">小城良方26/29</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102143600 +0800" stop="20270102153200 +0800"><title lang="zh">小城良方27/29</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102153200 +0800" stop="20270102161800 +0800"><title lang="zh">小城良方28/29</title></programme>
+  <programme channel="CCTV8电视剧" start="20270102124900 +0800" stop="20270102161800 +0800"><title lang="zh">小城良方25-28</title></programme>
   <programme channel="CCTV8电视剧" start="20270102161800 +0800" stop="20270102162800 +0800"><title lang="zh">星推荐-2027年1月-1</title></programme>
   <programme channel="CCTV8电视剧" start="20270102162800 +0800" stop="20270102163000 +0800"><title lang="zh">插花-2026-1</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102163000 +0800" stop="20270102173200 +0800"><title lang="zh">人世间6/58</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102173200 +0800" stop="20270102182200 +0800"><title lang="zh">人世间7/58</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102182200 +0800" stop="20270102183100 +0800"><title lang="zh">星推荐-2027年1月-1</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102183100 +0800" stop="20270102192200 +0800"><title lang="zh">人世间8/58</title></programme>
+  <programme channel="CCTV8电视剧" start="20270102163000 +0800" stop="20270102192200 +0800"><title lang="zh">人世间6-8</title></programme>
   <programme channel="CCTV8电视剧" start="20270102192200 +0800" stop="20270102192800 +0800"><title lang="zh">星推荐-2027年1月-2</title></programme>
   <programme channel="CCTV8电视剧" start="20270102192800 +0800" stop="20270102193000 +0800"><title lang="zh">本集提要-芳名三九-3/30</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102193000 +0800" stop="20270102202400 +0800"><title lang="zh">芳名三九- 3/30</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102202400 +0800" stop="20270102202900 +0800"><title lang="zh">本集提要-芳名三九-4/30</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102202900 +0800" stop="20270102212200 +0800"><title lang="zh">芳名三九- 4/30</title></programme>
+  <programme channel="CCTV8电视剧" start="20270102193000 +0800" stop="20270102212200 +0800"><title lang="zh">芳名三九 3-4</title></programme>
   <programme channel="CCTV8电视剧" start="20270102212200 +0800" stop="20270102212700 +0800"><title lang="zh">本集提要-广州风云-35/36</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102212700 +0800" stop="20270102221700 +0800"><title lang="zh">广州风云35/36</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102221700 +0800" stop="20270102221900 +0800"><title lang="zh">本集提要-广州风云-36/36</title></programme>
-  <programme channel="CCTV8电视剧" start="20270102221900 +0800" stop="20270102230800 +0800"><title lang="zh">广州风云36/36</title></programme>
+  <programme channel="CCTV8电视剧" start="20270102212700 +0800" stop="20270102230800 +0800"><title lang="zh">广州风云35-36</title></programme>
   <programme channel="CCTV8电视剧" start="20270102230800 +0800" stop="20270102235400 +0800"><title lang="zh">隐身的名字27/31</title></programme>
   <programme channel="CCTV8电视剧" start="20270102235400 +0800" stop="20270103000100 +0800"><title lang="zh">星推荐-2027年1月-2</title></programme>
   <programme channel="CCTV9纪录" start="20261230232700 +0800" stop="20261231003100 +0800"><title lang="zh">寰宇视野2026-368</title></programme>
