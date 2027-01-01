@@ -1,4 +1,5 @@
-# generated=1798779667
+# generated=1798786886
+# retained: 江苏卫视=1798779667,东方卫视=1798779667,广东卫视=1798779667,湖北卫视=1798779667,陕西卫视=1798779667,江西卫视=1798779667
 湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
 浙江卫视,http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
 江苏卫视,http://gslbmgsplive.miguvideo.com/wd_r2/cctv/jiangsuhd/1200/index.m3u8?msisdn=a410eed4742b4500a85d313819d53bef&mdspid=&spid=699067&netType=4&sid=5500199408&pid=2028597139&timestamp=20270101115612&Channel_ID=0116_2505090870-99000-200300020100001&ProgramID=623899368&ParentNodeID=-99&assertID=5500199408&client_ip=110.188.237.251&SecurityKey=20270101115612&promotionId=&mvid=5100156802&mcid=500020&playurlVersion=WX-A1-9.12.2-RELEASE&userid=&jmhm=&videocodec=h264&mgdbId=&appCode=miguvideo_ipad&bean=mgspipad&tid=ipad&conFee=0&puData=b03e43bb62974e7309c450de83f04900&ddCalcu=0b00s93d4ez04af33b8be6d2095744ce9703&sv=10003&ct=ios&jid=f76e8a2798e8b3cb303fc3f46c5e34bc&sjid=subsession_1798776190654
