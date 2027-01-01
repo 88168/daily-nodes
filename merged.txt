@@ -1,10 +1,10 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=9255f36f1798797382
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=4407be851798797382
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=face63d41798797382
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=e53ccf181798797393
-福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=1338218b1798797395
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=36e4f3421798806517
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=8aa8ca851798806517
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=639843191798806517
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=81450cd21798806533
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=fb5434b91798806535
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -60,9 +60,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=6770e80ab5b6b68d50b65ddb531ae28c&txTime=6b375f48
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=673e54c462a7a79ab3945293fe9acbd9&txTime=6b375f4a
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=068fa6b28e603861edda6abdd9cc9d1e&txTime=6b375f4c
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=25a4240284f76c94b3c91303c055944d&txTime=6b3782f6
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=301ee2e32a736638dfd84f49ae865ffe&txTime=6b3782f8
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=a5bf5928910948e1518df540c6fc46b2&txTime=6b3782fa
 
 💝🇨🇳 咪咕-央卫影视签名版,#genre#
 
