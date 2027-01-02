@@ -375,8 +375,8 @@
   <programme channel="CCTV4中文国际" start="20270102060000 +0800" stop="20270102063000 +0800"><title lang="zh">海峡两岸-2027-1</title></programme>
   <programme channel="CCTV4中文国际" start="20270102063000 +0800" stop="20270102070000 +0800"><title lang="zh">今日亚洲</title></programme>
   <programme channel="CCTV4中文国际" start="20270102070000 +0800" stop="20270102073000 +0800"><title lang="zh">中国新闻</title></programme>
-  <programme channel="CCTV4中文国际" start="20270102073000 +0800" stop="20270102080000 +0800"><title lang="zh">今日关注</title></programme>
-  <programme channel="CCTV4中文国际" start="20270102080000 +0800" stop="20270102090000 +0800"><title lang="zh">今日环球</title></programme>
+  <programme channel="CCTV4中文国际" start="20270102073000 +0800" stop="20270102080100 +0800"><title lang="zh">今日关注</title></programme>
+  <programme channel="CCTV4中文国际" start="20270102080100 +0800" stop="20270102090000 +0800"><title lang="zh">今日环球</title></programme>
   <programme channel="CCTV4中文国际" start="20270102090000 +0800" stop="20270102092800 +0800"><title lang="zh">时代追梦人-21</title></programme>
   <programme channel="CCTV4中文国际" start="20270102092800 +0800" stop="20270102102700 +0800"><title lang="zh">中国文艺-致敬经典2026-52</title></programme>
   <programme channel="CCTV4中文国际" start="20270102102700 +0800" stop="20270102105500 +0800"><title lang="zh">好好安个家-11</title></programme>
@@ -477,8 +477,8 @@
   <programme channel="CCTV5体育" start="20270102035000 +0800" stop="20270102040000 +0800"><title lang="zh">实况录像-荣耀十分-2026年世界泳联短池游泳锦标赛 中国队三金</title></programme>
   <programme channel="CCTV5体育" start="20270102040000 +0800" stop="20270102052000 +0800"><title lang="zh">实况录像-2026年世界田联钻石联赛 奥斯陆站</title></programme>
   <programme channel="CCTV5体育" start="20270102052000 +0800" stop="20270102060000 +0800"><title lang="zh">实况录像-荣耀十分-2026年世界皮划艇静水锦标赛 中国队两金一银</title></programme>
-  <programme channel="CCTV5体育" start="20270102060000 +0800" stop="20270102063000 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第12轮集锦（4K）</title></programme>
-  <programme channel="CCTV5体育" start="20270102063000 +0800" stop="20270102070000 +0800"><title lang="zh">健身动起来</title></programme>
+  <programme channel="CCTV5体育" start="20270102060000 +0800" stop="20270102063100 +0800"><title lang="zh">2026/2027英格兰足球超级联赛-第12轮集锦（4K）</title></programme>
+  <programme channel="CCTV5体育" start="20270102063100 +0800" stop="20270102070000 +0800"><title lang="zh">健身动起来</title></programme>
   <programme channel="CCTV5体育" start="20270102070000 +0800" stop="20270102080500 +0800"><title lang="zh">体坛晨报</title></programme>
   <programme channel="CCTV5体育" start="20270102080500 +0800" stop="20270102090100 +0800"><title lang="zh">2026/2027赛季国际马联场地障碍世界杯-米赫伦站（4K）</title></programme>
   <programme channel="CCTV5体育" start="20270102090100 +0800" stop="20270102092000 +0800"><title lang="zh">实况录像-荣耀十分-2026年世界泳联短池游泳锦标赛 中国队三金</title></programme>
@@ -1190,8 +1190,8 @@
   <programme channel="CCTV13新闻" start="20270101193800 +0800" stop="20270101200000 +0800"><title lang="zh">焦点访谈</title></programme>
   <programme channel="CCTV13新闻" start="20270101200000 +0800" stop="20270101210000 +0800"><title lang="zh">东方时空</title></programme>
   <programme channel="CCTV13新闻" start="20270101210000 +0800" stop="20270101213200 +0800"><title lang="zh">新闻联播</title></programme>
-  <programme channel="CCTV13新闻" start="20270101213200 +0800" stop="20270101230000 +0800"><title lang="zh">新闻年鉴•世界2026-1</title></programme>
-  <programme channel="CCTV13新闻" start="20270101230000 +0800" stop="20270102000000 +0800"><title lang="zh">24小时</title></programme>
+  <programme channel="CCTV13新闻" start="20270101213200 +0800" stop="20270101232000 +0800"><title lang="zh">新闻年鉴•世界2026-1</title></programme>
+  <programme channel="CCTV13新闻" start="20270101232000 +0800" stop="20270102000000 +0800"><title lang="zh">24小时</title></programme>
   <programme channel="CCTV13新闻" start="20270102000000 +0800" stop="20270102010000 +0800"><title lang="zh">午夜新闻</title></programme>
   <programme channel="CCTV13新闻" start="20270102010000 +0800" stop="20270102012000 +0800"><title lang="zh">新闻直播间</title></programme>
   <programme channel="CCTV13新闻" start="20270102012000 +0800" stop="20270102013600 +0800"><title lang="zh">焦点访谈</title></programme>
