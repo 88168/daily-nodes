@@ -1,3 +1,6 @@
 20270101-莆田二套-金殿认母-1,https://github.com/88168/daily-nodes/releases/download/opera/20270101-opera-pttv2-1.ts
 20270101-莆田二套-金殿认母-2,https://github.com/88168/daily-nodes/releases/download/opera/20270101-opera-pttv2-2.ts
 20270101-莆田二套-金殿认母-3,https://github.com/88168/daily-nodes/releases/download/opera/20270101-opera-pttv2-3.ts
+20270102-莆田二套-四郎探母山-1,https://github.com/88168/daily-nodes/releases/download/opera/20270102-opera-pttv2-1.ts
+20270102-莆田二套-四郎探母山-2,https://github.com/88168/daily-nodes/releases/download/opera/20270102-opera-pttv2-2.ts
+20270102-莆田二套-四郎探母山-3,https://github.com/88168/daily-nodes/releases/download/opera/20270102-opera-pttv2-3.ts
