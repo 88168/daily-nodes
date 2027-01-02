@@ -1,11 +1,12 @@
 💝🇨🇳 iptv福建台-换签名版,#genre#
 
-莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=3a68d0db1798904961
-莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=49e991bd1798904961
-仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=5e94d29e1798904961
-海峡卫视,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=274122de1798904968
-福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=f688dbea1798904972
-福建少儿,https://live2-fuyun.fjtv.net/child/hd/live.m3u8?_upt=83dcffe81798904976
+莆田一套,https://live1.ptbtv.com/pttv1/playlist.m3u8?_upt=d06185521798906697
+莆田二套,https://live1.ptbtv.com/pttv2/playlist.m3u8?_upt=12841c821798906697
+仙游电视台,https://live1.ptbtv.com/xytv/playlist.m3u8?_upt=6c5f27001798906697
+东南卫视,https://live1-fuyun.fjtv.net/dnpd/hd/live.m3u8?_upt=4a6822a51798906706
+海峡卫视,https://live1-fuyun.fjtv.net/haixiapd/hd/live.m3u8?_upt=fa9b7b4d1798906708
+福建新闻,https://live1-fuyun.fjtv.net/xwpd/hd/live.m3u8?_upt=4ed1d3b71798906714
+福建旅游,https://live1-fuyun.fjtv.net/dspd/hd/live.m3u8?_upt=a8f0428d1798906716
 
 💝🇨🇳 chen168咪咕签名版+莆田稳定版,#genre#
 
@@ -57,9 +58,9 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 
 💝🇨🇳 凤凰台签名版,#genre#
 
-凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=eaefe54b1e2c2ee57ed48a1accce5d02&txTime=6b390382
-凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=d52816b16ff54a5c5abbfaa0b5e1ab4d&txTime=6b390384
-凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=31f4cda500e9b950effa2ae73fdbbab4&txTime=6b390386
+凤凰资讯,http://ilive.fengshows.cn/live/0701pin36.m3u8?txSecret=9065d4b37f34f601ee50e31145456ca7&txTime=6b390a4a
+凤凰中文,http://ilive.fengshows.cn/live/0701pcc36.m3u8?txSecret=60918aeccaa5d4eeec07a3d8232bb20c&txTime=6b390a4d
+凤凰香港,http://ilive.fengshows.cn/live/0701phk36.m3u8?txSecret=4cbfb85e1af635aab5e52c0d58efe791&txTime=6b390a4f
 
 💝🇨🇳 咪咕-央卫影视签名版,#genre#
 
@@ -104,6 +105,7 @@ CHC家庭影院,http://107.150.60.122/live/chcjt.m3u8
 仙游电视台,https://putian.750319.xyz/live/xytv.m3u8
 海峡卫视,https://putian.750319.xyz/live/haixia.m3u8
 福建新闻,https://putian.750319.xyz/live/fjxw.m3u8
+福建旅游,https://putian.750319.xyz/live/fjly.m3u8
 
 💝🇨🇳 chen168咪咕-稳定版,#genre#
 
